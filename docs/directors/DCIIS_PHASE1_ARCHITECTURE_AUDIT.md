@@ -190,10 +190,11 @@ Android summary deferred to #258.
 
 ## 9. Backlog mapping
 
-No READY slice covers DCIIS (28 slices; 24 promoted; open = `S-M20-LIVE`, `S-M19-LIVE`,
-`S-M24-LIVE`, `S-M26-LIVE`, all owner-gated). **Recommendation: one new canonical slice**
-`S-M21-…`/`S-M22-…` (owner to assign the id) titled *"Director Creative Identity & multilingual
-configuration"*, lane-3, `ownerGated: false`, depending on the registry cutover. Backlog files were
+No READY slice covers DCIIS (29 slices; 25 completed; open = `S-M20-LIVE`, `S-M19-LIVE`,
+`S-M24-LIVE`, `S-M26-LIVE`, all owner-gated, plus `S-M45-01`). **Recommendation: one new canonical slice**
+`S-M45-01` (recorded in `automation/backlog/slices.json`) titled *"Director Creative Identity & multilingual
+configuration"*, lane-3, `ownerGated: false`, depending on the registry cutover. The id must not reuse
+`S-M21-*` or `S-M22-*`: module 21 is already `S-M21-01` (AI News subtitle plan). Backlog files were
 **not modified**; the slice record must be added by the Owner or a governed feed step.
 
 ## 10. Dependency-aware roadmap

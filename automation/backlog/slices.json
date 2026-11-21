@@ -22,7 +22,12 @@
         "Unit tests cover happy path, determinism, and fail-closed rejections; npm test and npm run verify pass",
         "docs/aiNews/SUBTITLE_PLAN_CONTRACT.md documents the contract; no new dependencies"
       ],
-      "dependsOn": []
+      "dependsOn": [],
+      "status": "delivered",
+      "deliveredBy": {
+        "commit": "10bf467",
+        "pullRequest": 116
+      }
     },
     {
       "sliceId": "S-M27-01",
@@ -40,7 +45,12 @@
       ],
       "dependsOn": [
         "S-M21-01"
-      ]
+      ],
+      "status": "delivered",
+      "deliveredBy": {
+        "commit": "f51cbba",
+        "pullRequest": 122
+      }
     },
     {
       "sliceId": "S-M18-01",
@@ -55,7 +65,12 @@
         "Malformed or cross-scope requests yield clean 4xx with allowlisted error codes",
         "Unit tests cover auth, scoping, DTO allowlist, and error shapes; docs updated; no new dependencies"
       ],
-      "dependsOn": []
+      "dependsOn": [],
+      "status": "delivered",
+      "deliveredBy": {
+        "commit": "b025aab",
+        "pullRequest": 124
+      }
     },
     {
       "sliceId": "S-M18-02",
@@ -72,7 +87,12 @@
       ],
       "dependsOn": [
         "S-M18-01"
-      ]
+      ],
+      "status": "delivered",
+      "deliveredBy": {
+        "commit": "af72e4d",
+        "pullRequest": 126
+      }
     },
     {
       "sliceId": "S-M28-01",
@@ -87,7 +107,12 @@
         "Scheduled workflow runs the audit and surfaces the truthful report",
         "Unit tests cover schema validation and report classification; docs updated"
       ],
-      "dependsOn": []
+      "dependsOn": [],
+      "status": "delivered",
+      "deliveredBy": {
+        "commit": "aae3192",
+        "pullRequest": 128
+      }
     },
     {
       "sliceId": "S-AUT-01",
@@ -104,7 +129,12 @@
       ],
       "dependsOn": [
         "S-M21-01"
-      ]
+      ],
+      "status": "delivered",
+      "deliveredBy": {
+        "commit": "2386da4",
+        "pullRequest": 120
+      }
     },
     {
       "sliceId": "S-M29-01",
@@ -119,7 +149,12 @@
         "Expired-lease reclaim is safe under simulated concurrent claims (no double-claim in the deterministic model)",
         "Suite runs offline in npm test with bounded duration; docs updated"
       ],
-      "dependsOn": []
+      "dependsOn": [],
+      "status": "delivered",
+      "deliveredBy": {
+        "commit": "bf1ab96",
+        "pullRequest": 130
+      }
     },
     {
       "sliceId": "S-M02-01",
@@ -135,7 +170,13 @@
         "Internal name NEWTON never reaches public-facing serialization (Rule 15); DTO allowlists unchanged",
         "Unit tests cover registration, cap enforcement, slot invariants, and idempotent migration; PostgreSQL integration covers the new migration; docs updated"
       ],
-      "dependsOn": []
+      "dependsOn": [],
+      "status": "implemented-awaiting-ci-evidence",
+      "deliveredBy": {
+        "commit": "ace04c7",
+        "pullRequest": 134
+      },
+      "acceptanceGap": "Acceptance needs PostgreSQL migration coverage; the suite is wired into npm run test:integration but was not executed in the Day 9 audit."
     },
     {
       "sliceId": "S-M23-01",
@@ -151,7 +192,12 @@
         "No provider calls, no media generation, publication always not_requested; Rules 15/17 enforced in every serialized field",
         "Unit tests cover determinism, profile resolution, fail-closed rejections, and JARVIS compatibility; docs updated"
       ],
-      "dependsOn": []
+      "dependsOn": [],
+      "status": "delivered",
+      "deliveredBy": {
+        "commit": "f515c9d",
+        "pullRequest": 139
+      }
     },
     {
       "sliceId": "S-M30-01",
@@ -167,7 +213,12 @@
         "Deterministic: identical inputs produce byte-identical descriptors; no clocks in the identity",
         "Unit tests cover determinism, tamper detection, verification transitions, and allowlist serialization; docs updated; no new dependencies"
       ],
-      "dependsOn": []
+      "dependsOn": [],
+      "status": "delivered",
+      "deliveredBy": {
+        "commit": "2d29560",
+        "pullRequest": 136
+      }
     },
     {
       "sliceId": "S-M31-01",
@@ -181,7 +232,12 @@
         "Cross-Director access fails closed with a stable isolation code; serialization is a strict allowlist with no secrets, locators, or internal agent names (Rules 15/17)",
         "Unit tests cover scoping, determinism, tamper detection, isolation rejections, and serialization; docs updated; no new dependencies"
       ],
-      "dependsOn": []
+      "dependsOn": [],
+      "status": "delivered",
+      "deliveredBy": {
+        "commit": "72e7b8f",
+        "pullRequest": 147
+      }
     },
     {
       "sliceId": "S-M32-01",
@@ -197,7 +253,12 @@
       ],
       "dependsOn": [
         "S-M30-01"
-      ]
+      ],
+      "status": "delivered",
+      "deliveredBy": {
+        "commit": "8412654",
+        "pullRequest": 144
+      }
     },
     {
       "sliceId": "S-M33-01",
@@ -213,7 +274,12 @@
       ],
       "dependsOn": [
         "S-M30-01"
-      ]
+      ],
+      "status": "delivered",
+      "deliveredBy": {
+        "commit": "44086b0",
+        "pullRequest": 148
+      }
     },
     {
       "sliceId": "S-M34-01",
@@ -229,7 +295,12 @@
       ],
       "dependsOn": [
         "S-M23-01"
-      ]
+      ],
+      "status": "delivered",
+      "deliveredBy": {
+        "commit": "0c433d7",
+        "pullRequest": 149
+      }
     },
     {
       "sliceId": "S-M35-01",
@@ -245,7 +316,12 @@
       ],
       "dependsOn": [
         "S-M30-01"
-      ]
+      ],
+      "status": "delivered",
+      "deliveredBy": {
+        "commit": "4a4ee5f",
+        "pullRequest": 153
+      }
     },
     {
       "sliceId": "S-M36-01",
@@ -261,7 +337,12 @@
       ],
       "dependsOn": [
         "S-M33-01"
-      ]
+      ],
+      "status": "delivered",
+      "deliveredBy": {
+        "commit": "9175cc2",
+        "pullRequest": 154
+      }
     },
     {
       "sliceId": "S-M37-01",
@@ -279,7 +360,12 @@
         "S-M34-01",
         "S-M33-01",
         "S-M30-01"
-      ]
+      ],
+      "status": "delivered",
+      "deliveredBy": {
+        "commit": "82e0da6",
+        "pullRequest": 155
+      }
     },
     {
       "sliceId": "S-M38-01",
@@ -295,7 +381,13 @@
       ],
       "dependsOn": [
         "S-M37-01"
-      ]
+      ],
+      "status": "delivered",
+      "deliveredBy": {
+        "commit": "d0511ce",
+        "pullRequest": null
+      },
+      "acceptanceGap": "Merged on main; the commit subject carries no PR number, so the PR is not established from local metadata."
     },
     {
       "sliceId": "S-M39-01",
@@ -311,7 +403,13 @@
       ],
       "dependsOn": [
         "S-M38-01"
-      ]
+      ],
+      "status": "delivered",
+      "deliveredBy": {
+        "commit": "7e0dc3e",
+        "pullRequest": null
+      },
+      "acceptanceGap": "Merged on main; the commit subject carries no PR number, so the PR is not established from local metadata."
     },
     {
       "sliceId": "S-M20-LIVE",
@@ -324,7 +422,12 @@
         "Owner supplies secret-manager locators and free-tier quota metadata through the owner-controlled secret manager",
         "Live quota snapshots wired into dispatch admission are verified with real provider evidence before any claim of operation"
       ],
-      "dependsOn": []
+      "dependsOn": [],
+      "status": "owner-gated",
+      "deliveredBy": {
+        "commit": null,
+        "pullRequest": null
+      }
     },
     {
       "sliceId": "S-M19-LIVE",
@@ -336,7 +439,12 @@
       "acceptance": [
         "Owner performs OAuth connection per agent slot with rotation and revocation verified through official platform flows"
       ],
-      "dependsOn": []
+      "dependsOn": [],
+      "status": "owner-gated",
+      "deliveredBy": {
+        "commit": null,
+        "pullRequest": null
+      }
     },
     {
       "sliceId": "S-M24-LIVE",
@@ -348,7 +456,12 @@
       "acceptance": [
         "Owner approves an exact immutable publishing snapshot through the owner dashboard; receipts come only from real platform responses"
       ],
-      "dependsOn": []
+      "dependsOn": [],
+      "status": "owner-gated",
+      "deliveredBy": {
+        "commit": null,
+        "pullRequest": null
+      }
     },
     {
       "sliceId": "S-M26-LIVE",
@@ -360,7 +473,12 @@
       "acceptance": [
         "Official analytics API credentials configured by the owner; ingestion verified against real platform responses"
       ],
-      "dependsOn": []
+      "dependsOn": [],
+      "status": "owner-gated",
+      "deliveredBy": {
+        "commit": null,
+        "pullRequest": null
+      }
     },
     {
       "sliceId": "S-M40-01",
@@ -378,7 +496,13 @@
         "Offline tests cover determinism, validation, safe arguments, missing binary, failure states, matching-hash inspection, and UNVERIFIED default",
         "Focused documentation updated; npm test, npm run verify, npm run lint and plan validation pass with actual CI evidence"
       ],
-      "dependsOn": []
+      "dependsOn": [],
+      "status": "implemented-awaiting-ci-evidence",
+      "deliveredBy": {
+        "commit": "37007dc",
+        "pullRequest": 238
+      },
+      "acceptanceGap": "Acceptance requires actual exact-head CI evidence; no authenticated CI run was observable in the Day 9 audit. Binding commit 59a2a5f (PR #242) is also merged."
     },
     {
       "sliceId": "S-M41-01",
@@ -395,7 +519,13 @@
       ],
       "dependsOn": [
         "S-M33-01"
-      ]
+      ],
+      "status": "implemented-awaiting-ci-evidence",
+      "deliveredBy": {
+        "commit": "5ba62d9",
+        "pullRequest": 244
+      },
+      "acceptanceGap": "The real FFmpeg half of tests/assemblyCompletenessReal.test.js skips honestly where FFmpeg is absent, and CI installed no FFmpeg at audit time; only the pure half was continuously proven."
     },
     {
       "sliceId": "S-M42-01",
@@ -413,7 +543,12 @@
       ],
       "dependsOn": [
         "S-M41-01"
-      ]
+      ],
+      "status": "delivered",
+      "deliveredBy": {
+        "commit": "21349df",
+        "pullRequest": 267
+      }
     },
     {
       "sliceId": "S-M43-01",
@@ -430,7 +565,13 @@
       ],
       "dependsOn": [
         "S-M41-01"
-      ]
+      ],
+      "status": "acceptance-incomplete",
+      "deliveredBy": {
+        "commit": "22ced14",
+        "pullRequest": 266
+      },
+      "acceptanceGap": "AC4 requires a sandbox rehearsal that passes measured QC. artifacts/rehearsal/** is git-ignored, so the local bundle is not durable evidence, and the recorded run ended REHEARSAL_DEPENDENCY_MISSING (no espeak-ng). Follow-up commits d157340 (PR #272), 2dbfa00, 9ded492, f9fe29f and c82f5ee are merged."
     },
     {
       "sliceId": "S-M44-01",
@@ -444,7 +585,34 @@
         "a CI workflow uploads the sanitized retained artifact from a real rehearsal run; when no evidence exists the job reports skipped without uploading fabricated summaries",
         "documentation records the measurements (per-target audio coverage, settled rate, calibration attempts) as artifact-backed and the stale note is removed; npm test, npm run lint, npm run verify and npm run plan:check pass"
       ],
-      "dependsOn": []
+      "dependsOn": [],
+      "status": "acceptance-incomplete",
+      "deliveredBy": {
+        "commit": "e4d8198",
+        "pullRequest": 269
+      },
+      "acceptanceGap": "AC2 requires the Rehearsal Evidence workflow to upload a retained artifact from a real rehearsal run. The workflow is workflow_dispatch-only and has never been dispatched, so no artifact exists."
+    },
+    {
+      "sliceId": "S-M45-01",
+      "module": 45,
+      "lane": "lane-3",
+      "ownerGated": false,
+      "title": "Director creative-identity profile and independent short-form treatment contract",
+      "brief": "Every Director must carry its own creative identity, and every production run must be able to produce genuinely different creative treatments. Today this exists only as prose: directorCreativeContext allowlists five universe-level fields, creativeCharter is a free-form draft, and characterContinuity holds per-character state — no structured craft preference and no treatment model exists. Add an offline, fail-closed creative layer: a deterministic Director-scoped creative-identity profile (genre/niche, visual identity, cinematography and composition, character and animation style, editing and pacing, voice/music/sound-design expressed as locator-free references) and a short-form treatment plan contract that produces at least two independent treatments per content Short, each with its own hook and pacing/audio intent. No provider calls, no media generation, no publishing.",
+      "acceptance": [
+        "Creative-identity profiles validate bounded fields with stable error codes, are scoped to one registered Director id, and refuse cross-Director reads or writes with a stable isolation code",
+        "Identical inputs produce byte-identical profiles and treatment plans with recomputed SHA-256 identity; any field mutation is detectable as tampering",
+        "The treatment contract yields at least two genuinely independent treatments per content Short (distinct hook, pacing and audio intent); duplicate or trivially-identical treatments fail closed with a stable code",
+        "Serialization is a strict allowlist with no secrets, locators, or internal Director names (Rules 15/17); publication always not_requested and no provider call is representable",
+        "Unit tests cover determinism, Director isolation, tamper detection, duplicate-treatment rejection and allowlist serialization; docs updated; npm test, npm run lint and npm run verify pass"
+      ],
+      "dependsOn": [],
+      "status": "not-implemented",
+      "deliveredBy": {
+        "commit": null,
+        "pullRequest": null
+      }
     }
   ]
 }

@@ -4,7 +4,7 @@
 Deliver the secure production control plane through small, isolated, evidence-backed changes that can be planned, implemented, verified, recovered, and merged by automation.
 
 ## Current Baseline
-The repository contains the Phase 1 policy foundation, PostgreSQL migrations through 016, authenticated API foundations, durable worker/checkpoint contracts, provider routing, and bounded Jules recovery workflows. Phase 2 is complete: adversarial fuzzing, the SQL-injection matrix, and the production runbook (`docs/RUNBOOK.md`) close the milestone. Live providers, accounts, publishing, and production credentials remain intentionally unavailable.
+The repository contains the Phase 1 policy foundation, PostgreSQL migrations through 046, authenticated API foundations, durable worker/checkpoint contracts, provider routing, and bounded Jules recovery workflows. Phase 2 is complete: adversarial fuzzing, the SQL-injection matrix, and the production runbook (`docs/RUNBOOK.md`) close the milestone. Live providers, accounts, publishing, and production credentials remain intentionally unavailable.
 
 ## Tasks
 
@@ -77,10 +77,10 @@ The autonomous pipeline executes across three strictly isolated lanes. Each lane
 - [x] **TASK-2.8** `[lane-1]`: Adversarial fuzzing, security review & production runbook (`specs/issue-07.md`).
 
 ### Phase 3 — Media Production & Deterministic Workers (Upcoming)
-- [ ] **TASK-3.1** `[lane-3]`: ViMax Motion Adapter & deterministic frame interpolation worker.
-- [ ] **TASK-3.2** `[lane-3]`: Story Continuity Worker & scene beat planner.
-- [ ] **TASK-3.3** `[lane-2]`: Voice & TTS adapters with pronunciation validation.
-- [ ] **TASK-3.4** `[lane-3]`: MoneyPrinterTurbo assembly adapter, FFmpeg sandboxing & FFprobe verification.
+- [x] **TASK-3.1** `[lane-3]`: ViMax Motion Adapter & deterministic frame interpolation worker. (delivered: offline motion adapter + local FFmpeg minterpolate worker, `S-M40-01`, PR #238/#242)
+- [ ] **TASK-3.2** `[lane-3]`: Story Continuity Worker & scene beat planner. (partially delivered: Director-scoped character continuity, `S-M31-01`, PR #147; the scene-beat planner is outstanding)
+- [x] **TASK-3.3** `[lane-2]`: Voice & TTS adapters with pronunciation validation. (delivered: `src/media/ttsAdapter.js` voice-continuity + pronunciation-profile contract, `S-M32-01`, PR #144; live synthesis stays owner-gated)
+- [x] **TASK-3.4** `[lane-3]`: MoneyPrinterTurbo assembly adapter, FFmpeg sandboxing & FFprobe verification. (delivered: assembly-plan contract, sandboxed executor and FFprobe verification, `S-M33-01` PR #148 + `S-M41-01` PR #244)
 
 ### Phase 4 — Promotion & Publishing Gateway (Upcoming)
 - [ ] **TASK-4.1** `[lane-3]`: Campaign Intake, affiliate disclosure validation & link scanner.
@@ -89,7 +89,7 @@ The autonomous pipeline executes across three strictly isolated lanes. Each lane
 
 ### Phase 5 — Hardening & Release Gate (Upcoming)
 - [ ] **TASK-5.1** `[lane-1]`: Disaster recovery drill & migration rollback safety.
-- [ ] **TASK-5.2** `[lane-2]`: Rate-limiting & load stress suite.
+- [x] **TASK-5.2** `[lane-2]`: Rate-limiting & load stress suite. (delivered offline: quota, circuit-breaker and expired-lease stress suite, `S-M29-01`, PR #130; live load profiling against real providers remains unscoped and owner-gated)
 - [ ] **TASK-5.3** `[lane-3]`: Final SBOM compliance & release certification.
 
 ---

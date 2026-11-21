@@ -25,6 +25,17 @@ issues. Two latent first-dispatch failures were also found (missing
 | `automation/backlog/lifecycle.json` | Append-only record of completed slice ids (created on first completion) |
 | `night-shift.yml` (patched) | Truthful credential preflight; governance labels ensured before first dispatch |
 
+### Delivery-status fields on manifest slices
+
+Every slice records its delivery truth for readers, so nobody has to re-audit
+the repository to learn whether a slice is done: `status` (one of `delivered`,
+`implemented-awaiting-ci-evidence`, `acceptance-incomplete`, `owner-gated`,
+`not-implemented`), `deliveredBy` (`commit`, `pullRequest`), and
+`acceptanceGap` when acceptance evidence is still outstanding. These fields are
+**documentation only**: promotion decisions are still made exclusively from
+`lifecycle.json`, so a status label can neither skip unimplemented work nor
+re-promote a completed slice.
+
 ## Promotion rules (fail-closed)
 
 1. **Owner-gated slices are never auto-promoted.** Slices with
