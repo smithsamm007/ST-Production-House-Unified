@@ -35,6 +35,38 @@ that receipt and stores `providerResponseSha256 = sha256(rawResponse)`.
 The default `fetch` transport is only used when no transport is injected;
 tests inject a scripted transport and never touch the network.
 
+## Connecting the owner's YouTube account (OAuth environment)
+
+`src/catalog/youtubeOAuthService.js` reads three operator-supplied variables at
+call time (never cached at module load). If any is missing, the OAuth routes
+answer `OAUTH_NOT_CONFIGURED` (503) instead of implying that a connection
+exists. `.env.example` lists their names; the values belong in the environment
+or the secret manager, never in the database and never in source control.
+
+| Variable | Meaning | Constraint enforced in code |
+|---|---|---|
+| `STPH_YOUTUBE_OAUTH_CLIENT_ID` | Google OAuth 2.0 client id (`...apps.googleusercontent.com`) | non-empty |
+| `STPH_YOUTUBE_OAUTH_CLIENT_SECRET` | Matching client secret, used only in the server-side token exchange | never logged, serialized, or persisted in PostgreSQL (Rules 1, 17) |
+| `STPH_YOUTUBE_OAUTH_REDIRECT_BASE_URL` | Public HTTPS origin the owner's browser returns to | `https` only, no embedded credentials, port `443` or omitted, no query or fragment; any path is replaced by the fixed callback path |
+
+The redirect URI sent to Google is derived only from
+`STPH_YOUTUBE_OAUTH_REDIRECT_BASE_URL` (`resolveRedirectUri`) - never from
+`Host` or `X-Forwarded-*` headers, which a caller controls. Register the
+resulting `https://<host>/api/youtube/callback` as an **Authorized redirect
+URI** on a *Web application* OAuth client in Google Cloud Console, and enable
+the YouTube Data API v3 (`fetchYouTubeChannelIdentity` verifies the channel
+through it before any connection is recorded).
+
+The authorization request asks for offline access with `prompt=consent`
+(`buildGoogleAuthorizationUrl`), so a refresh token is issued. Tokens go only to
+the injected secret manager; PostgreSQL stores the returned opaque locator plus
+the verified channel identity. A Google account with no YouTube channel fails
+honestly with `OAUTH_YOUTUBE_CHANNEL_NOT_FOUND` rather than reporting the
+Director as connected.
+
+None of this uploads anything: `ALLOW_LIVE_PUBLISHING` and the owner approval
+bound to the artifact hash remain the upload boundary.
+
 ## Guardrails (stable error codes)
 
 | Code | Meaning | Retried? |
