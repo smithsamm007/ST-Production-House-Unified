@@ -30,6 +30,15 @@
  * `input_tp = 0.14` alongside `output_tp = -8.39` is genuinely clipped.
  */
 
+import { QC_LOUDNESS_TOLERANCE_LUFS } from "./episodeCompleteness.js";
+
+/**
+ * The ±LU window the completeness gate enforces around the delivery target,
+ * re-exported FROM the gate so this module can never drift from the contract it
+ * is measured against. It is not a second, looser bound.
+ */
+export { QC_LOUDNESS_TOLERANCE_LUFS };
+
 export const DELIVERY_TARGET_LUFS = -14.0;
 
 /**
@@ -119,6 +128,35 @@ export function requiresCorrectiveNormalization(
 }
 
 /**
+ * Whether the delivered file's integrated loudness missed the delivery target
+ * by more than the QC gate's own tolerance (±2.0 LU).
+ *
+ * WHY: cloud run `44066920506` delivered a peak-compliant file at −21.06 LUFS
+ * (target −14.0). Nothing in the corrective stage objected — the peak predicate
+ * was satisfied — so the run reported a generic `QC_LOUDNESS_OUT_OF_RANGE` from
+ * the completeness gate long after the only stage able to correct it had
+ * finished. This predicate lets that stage fail closed with a specific code.
+ * It does NOT relax the gate: the tolerance is imported from the gate itself.
+ */
+export function integratedLoudnessMissed(
+  loudness,
+  targetLufs = DELIVERY_TARGET_LUFS,
+  toleranceLufs = QC_LOUDNESS_TOLERANCE_LUFS,
+) {
+  if (!loudness || typeof loudness !== "object") {
+    throw loudnessError("LOUDNESS_MEASUREMENT_REQUIRED", "a measured loudness object is required");
+  }
+  if (!Number.isFinite(targetLufs) || !Number.isFinite(toleranceLufs) || toleranceLufs < 0) {
+    throw loudnessError(
+      "LOUDNESS_TARGET_INVALID",
+      "target loudness must be finite and the tolerance finite and non-negative",
+    );
+  }
+  const integratedLufs = requireFinite(loudness.integratedLufs, "integratedLufs");
+  return Math.abs(integratedLufs - targetLufs) > toleranceLufs;
+}
+
+/**
  * Compute the bounded true-peak target for corrective attempt `attempt` (1-based).
  * Attempt 1 uses `baseHeadroomDbtp` (-2.5 dBTP); subsequent attempts step down
  * by 1.0 dB (clamped to MIN_CORRECTIVE_HEADROOM_DBTP) if AAC encoding still
@@ -150,7 +188,9 @@ export function planCorrectiveHeadroomTarget({
  * any corrective remux invalidates prior inspection state and forces a fresh
  * FFprobe + loudness + hash measurement on the remuxed file. Fails closed with
  * `REHEARSAL_CORRECTIVE_LIMIT_EXCEEDED` if the file still exceeds the QC
- * true-peak contract after `maxAttempts` bounded passes.
+ * true-peak contract after `maxAttempts` bounded passes, and with
+ * `REHEARSAL_CORRECTIVE_LOUDNESS_MISSED` when the delivered file's integrated
+ * loudness sits outside the gate's own ±2.0 LU window around `targetLufs`.
  */
 export function verifyAndCorrectDeliveredAudio({
   filePath,
@@ -224,6 +264,16 @@ export function verifyAndCorrectDeliveredAudio({
     throw loudnessError(
       "REHEARSAL_CORRECTIVE_LIMIT_EXCEEDED",
       `Delivered file ${filePath} still exceeds QC true peak (${loudness.truePeakDbtp} dBTP > ${maxTruePeakDbtp} dBTP) after ${correctivePasses.length} bounded corrective passes`,
+    );
+  }
+
+  // Delivered loudness is judged with the SAME tolerance the completeness gate
+  // applies: a peak-compliant but mis-normalized file fails here, with the
+  // measured LUFS, instead of surfacing later as a generic gate rejection.
+  if (integratedLoudnessMissed(loudness, targetLufs)) {
+    throw loudnessError(
+      "REHEARSAL_CORRECTIVE_LOUDNESS_MISSED",
+      `Delivered file ${filePath} measured ${loudness.integratedLufs} LUFS against a ${targetLufs} LUFS target (allowed ±${QC_LOUDNESS_TOLERANCE_LUFS} LU)${correctivePasses.length > 0 ? ` after ${correctivePasses.length} bounded corrective passes` : ""}`,
     );
   }
 
