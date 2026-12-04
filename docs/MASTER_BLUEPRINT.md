@@ -1,6 +1,6 @@
 # ST Production House — Master Blueprint
 
-**Version:** 2.1 · **Status:** CANONICAL · **Established:** 2026-11-27
+**Version:** 2.2 · **Status:** CANONICAL · **Established:** 2026-11-27 · **Amended:** 2026-12-04
 **Owner:** the single Owner of ST Production House
 **Supersedes:** Master Blueprint v1 (2026-09), retained in Git history
 
@@ -19,7 +19,7 @@
 
 | Property | Value |
 |---|---|
-| Scope | Product vision, business model, executive organisation, authority, Director architecture, production lifecycle, cloud architecture, distribution, revenue, security, evidence, recovery, roadmap |
+| Scope | Product vision, business model, executive organisation, authority, Director architecture, production lifecycle, cloud architecture, distribution, revenue, security, evidence, recovery, roadmap; free-first operations, independent Director media businesses and capacity acceptance (§19) |
 | Audience | Owner, ECC, HERMES, Directors, coding agents, human contributors |
 | Authority | Canonical for product and business intent; subordinate to `AGENTS.md` on safety |
 | Change control | Owner-only amendment, documented in §18 |
@@ -758,6 +758,9 @@ records · audit events.
 - "Live provider generation" because executors and adapters exist.
 - "50 Directors operating" because the cap is 50.
 - "ECC/HERMES operating" because their roles exist in schema.
+- "Cinematic animation" for a stills montage, slideshow or incomplete compilation (§19.3).
+- "30–50 minute production" without a measured FFprobe duration inside the window.
+- "Sustainable volume" from an estimate rather than a measurement (§19.8).
 
 ---
 
@@ -879,10 +882,13 @@ Director cutover procedures.
 
 ### 16.4 Known blockers
 
-1. **CI is red on `main`**: `sql/047_five_platform_support.sql` exists on `main`
-   while `tests/applicationBoot.integration.js` pins the migration list at `046`;
-   a second failure is recorded in fleet orchestration. The exact-head merge gate
-   cannot pass until both are repaired at their cause.
+1. **CI red on `main` — repaired 2026-12-04.** `sql/047_five_platform_support.sql`
+   shipped while `tests/applicationBoot.integration.js` pinned the migration list at
+   `046`, and the fleet report window was derived in UTC rather than in the report's
+   own timezone. PR #308 repaired both assertions; the migrations themselves were not
+   edited (R1). `main` is `337eff6` with `PostgreSQL Integration Tests` and
+   `Unit & Policy Tests` green. Kept on record rather than deleted: the gap lasted
+   eleven days, and the lesson — a test pin can rot — still applies.
 2. **No live provider capacity is bound to any Director**, so worker-driven real
    media records an honest durable wait.
 3. **Revision drift**: `ROADMAP.md` still shows some delivered items unchecked, and
@@ -935,7 +941,7 @@ a proven offline media chain and contract-complete publishing adapters. It is **
 
 | Version | Date | Change | Author |
 |---|---|---|---|
-| 1.0 | 2026-09 | Initial master vision mapped to repository state; delivered/in-progress/not-started status map; provider fallback chain; publishing and monetisation rules; standing prohibitions | Owner instruction |
+| 2.2 | 2026-12-04 | Adds §19 (independent Director media companies and free-first cloud operations): product identity reconciliation; per-Director account estates and the three-valued capability matrix; the long-form animation capability table with the per-production measurement duty; HERMES internal and external duties under versioned policies; ECC and coding-agent duties with the durable engineering request queue; the twelve free-first principles with the trial and no-unlimited-free rules; the seven cloud planes and the resource envelope; eleven capacity measurements including maximum sustainable volume; the eight-condition acceptance definition; and a sixteen-item gap register G1–G16. Extends §13.3's non-claims and records the 2026-12-04 repair of §16.4 blocker 1. No code, schema or authority change | Owner instruction |
 | 2.1 | 2026-11-27 | Adds §10.4 per-Director multi-platform distribution profiles (profile record, six-state lifecycle with existing-enum reconciliation, credential and token lifecycle, capability record, isolation and shared platform quotas, unverified platform requirements, charter linkage, Now/Next/Later status) and §15.3 future tasks. No code or schema change | Owner instruction |
 | 2.0 | 2026-11-27 | Established as canonical. Adds: company definition and mission; business model and financial discipline; ECC/HERMES executive organisation with explicit may/may-not and communication contracts; authority matrix with routine/delegated/reserved classes and the delayed-decision procedure; Director configuration schema and 50-capacity model; multi-language and multi-niche strategy; nineteen-step lifecycle with per-stage evidence; cloud plane separation and component requirements; free-tier honesty; twelve 24/7 requirements; platform capability matrix and honesty laws; five revenue streams and nine-class financial reporting; security and compliance table; evidence classes and non-claims; recovery mechanisms; ten-phase roadmap with acceptance evidence; glossary; status re-verified and expanded. Preserves v1's status discipline, fallback chain, Reel/promotion rules and standing prohibitions | Owner instruction |
 
@@ -976,6 +982,272 @@ a proven offline media chain and contract-complete publishing adapters. It is **
    prohibited.
 4. A change that alters the operating model updates this document in the same PR
    that changes the behaviour (R7).
+
+---
+
+## 19. Addendum v2.2 — Independent Director media companies and free-first cloud operations
+
+**Normative.** This section integrates the Owner's 2026-12-04 addendum into the canonical
+blueprint. It **extends** §1, §5, §7–§11, §15 and §16; it replaces nothing. Where a clause here
+is more specific than an earlier one, the more specific clause governs for its own scope, and
+every earlier clause keeps its full force. Every statement carries a §0.3 status label; none of
+them asserts that the capability exists.
+
+### 19.1 Product identity (§1 reconciliation)
+
+ST is a cloud-based, multi-niche, multi-language **AI animation and cinematic production
+company**. It is **not** a multi-channel YouTube automation application.
+
+- The platform must support up to **50 independent AI Directors**. Each Director operates its
+  own creative universe and its own media business; HERMES manages them centrally (§3.3).
+- "Media business" is the unit of identity: a Director is not a channel of a house-wide
+  pipeline (§5.1 invariant 6). It is an autonomous brand with its own account estate, calendar,
+  media packages, analytics and commercial records (§19.2).
+- 50 stays a **cap, not a population** (§5.3, §13.3). Supporting 50 does not imply activating 50.
+
+### 19.2 Independent Director account estates
+
+Every Director holds an independent account configuration and media identity. The record set a
+Director must own:
+
+| Element | Per-Director requirement | Extends |
+|---|---|---|
+| Account connections and authorisations | One credential set per platform, held in the external secret manager, scoped by owner **and** Director | §10.4.3 |
+| Channel and page identifiers | Official-API identifiers only; never invented | §10.4.1 `accountRef` |
+| Brand identity | Public brand plus visual and narrative identity, with disclosure defaults | §5.2 |
+| Content calendar | The Director's own schedule and duration policy | §5.2, `sql/029` |
+| Publishing queue | Per-Director queue; one Director's block never stalls another | §10.4.5 |
+| Platform-specific media packages | Format, aspect, duration and metadata per destination | §10.4.4 |
+| Analytics | Per-platform, per-Director collection status; unknowns stay unknown | §10.4.4, §16.3 |
+| Monetisation records | Per-Director, classified per §11.3 | §11 (new scope) |
+| Affiliate campaigns | Per-Director campaign records, link safety, disclosure | §11.2 |
+| Sponsorship and collaboration records | Per-Director prospect, contract, deliverable, performance | §11.1 C/D |
+
+Supported destinations: YouTube (including Shorts), Instagram (including Reels), Facebook,
+Snapchat, Bilibili, and future platforms only through an approved adapter (§10.4.1). A platform
+outside the router's supported set fails closed.
+
+Ownership and access law:
+
+1. Accounts remain owned by the Owner or the Owner's organisation. A Director never owns an
+   account; it holds a least-privilege authorisation for exactly its own destinations.
+2. Credentials and publishing identities are never mixed. Publishing one Director's content to
+   another Director's account is a defect, not a configuration option (§5.1 invariant 2, Rule 16).
+3. A cross-Director credential read is indistinguishable from a missing credential (§10.4.3).
+
+**Verified capability matrix (new, normative).** Capability is tracked per **platform × feature ×
+Director** with exactly three values: `verified` (a real receipt or documented platform result
+proves it), `unsupported` (the platform does not offer it), `unknown` (not yet observed). The
+matrix is never filled by assumption, and no platform is described as supporting a feature that
+merely a sibling platform supports. §10.4.4 defines the record; §10.4.6 lists the requirements
+that stay unverified until proven. **Status: DOCUMENTED ONLY** — no persistence exists (G3).
+
+### 19.3 Long-form animation and cinematic production
+
+Core production target: original AI-generated **animated and cinematic** video, configurable to
+**30–50 minutes** per production.
+
+The canonical window is already binding: `MAIN_VIDEO_MIN_SECONDS = 1800` and
+`MAIN_VIDEO_MAX_SECONDS = 3000` in `src/media/assemblyPlan.js`, enforced by
+`QC_DURATION_OUT_OF_RANGE`, with a Director's configured target additionally bound by
+`QC_DURATION_TARGET_MISSED`. The 30/40/50-minute choices are the same set the rehearsal evidence
+bundle accepts (`EVIDENCE_TARGET_SECONDS`).
+
+| Capability | Requirement | Status (2026-12-04) |
+|---|---|---|
+| Original characters and consistent character references | Character identity anchored to reference assets; the same character stays recognisable across scenes and episodes | **NOT BUILT** — a Director-scoped visual style/continuity profile exists (`src/media/visualAdapter.js`); no character-identity or reference-locking module was found in `src/**` (G6) |
+| Persistent fictional worlds and story continuity | World bible, continuity facts, per-episode recall | **PARTIAL** — style/continuity profiles persist; no world or story-continuity store was found (G7) |
+| Multi-scene storyboards | Scene beats planned before render, with per-beat targets | **IMPLEMENTED (OFFLINE)** — deterministic plans in `src/jarvis/**` and `src/aiNews/**` |
+| Scene and shot generation | Each scene becomes media through a provider adapter | **IMPLEMENTED (OFFLINE)** — `src/media/visualExecutor.js`, free-first provider chain |
+| Animation and cinematic visual production | Real motion, not a stills montage | **IMPLEMENTED (OFFLINE), capacity unproven** — motion adapter plus FFmpeg assembly; never demonstrated at 30–50 minutes |
+| AI voice and dialogue | TTS in the Director's voice, with dialogue separation | **IMPLEMENTED (OFFLINE)** — `src/media/ttsExecutor.js`, free-first chain |
+| Music and sound design | Beds, cues and ducking under narration, licensed or original | **NOT BUILT** — no music or sound-design module was found; Rule 12 blocks bundled music without documented rights (G8) |
+| Video editing and assembly | Deterministic, reproducible assembly | **IMPLEMENTED (OFFLINE)** — `src/media/ffmpegAssemblyExecutor.js` |
+| Subtitles, dubbing and localisation | Timed subtitles; dubbed tracks; per-language packages | **Subtitles IMPLEMENTED (OFFLINE); dubbing and localisation NOT BUILT** (§16.3, G9) |
+| Shorts, Reels and promotional derivatives | Derived from the finished main video, with independent identity | **IMPLEMENTED (OFFLINE)** — deterministic shorts plans; the one-Reel rule is preserved (§11.2) |
+| Technical and creative QC | Measured, fail-closed gates | **IMPLEMENTED (OFFLINE)** — duration, loudness, clipping and completeness gates |
+| Reproducible production manifests | The same inputs reproduce the same production record | **IMPLEMENTED (OFFLINE)** — package and profile manifests |
+
+**Measurement duty (new, normative).** Every completed production records all of: measured
+render wall-clock; compute consumed (vCPU-minutes, GPU-minutes where used); storage written and
+retained (bytes and object count); provider quota units consumed per provider; and **cost per
+completed minute** on the recorded price basis. An unmeasured value is recorded as `unknown` —
+never as zero, and never as an estimate presented as a measurement. §11.3's classification rules
+apply unchanged. **Status: NOT BUILT** — no render/compute/cost accounting module was found (G10).
+
+**Finished-animation honesty (new non-claim).** A placeholder, a slideshow, a stills montage, a
+partially compiled sequence or an incomplete scene set is **never** labelled a finished cinematic
+animation, an animated film or a complete episode. §13.3's non-claim list is extended accordingly.
+
+### 19.4 HERMES — central company management
+
+HERMES remains the AI Managing Director (§3.3), accountable to the Owner and a peer of ECC.
+
+| Domain | HERMES duties | Boundary |
+|---|---|---|
+| Internal | Director management · production scheduling · work allocation · team and agent coordination · resource and quota monitoring · quality coordination · incident handling · operational reporting · engineering request coordination | May not publish, spend, change policy, or override ECC within engineering authority (§4.2–4.3) |
+| External | Social media operations · publishing coordination · audience development · brand discovery · affiliate opportunity research · collaboration and sponsorship coordination · campaign management · revenue and analytics reporting | Publishing only through the §4.5 gate and §10.4 profiles; revenue only as §11.3 records |
+
+HERMES operates under **versioned, Owner-approved** financial, security, legal and publishing
+delegation policies (§4.2). Every governed decision records the policy version it was taken
+under, so a later policy change cannot retroactively legitimise an earlier action. Preparing or
+proposing such a policy is HERMES work; approving or amending one is Owner-reserved (§4.3, §18.3).
+
+### 19.5 ECC and the coding agent
+
+ECC remains the Chief Engineering Executive (§3.2). The coding agent is ST's engineering
+developer and executor, operating under ECC governance.
+
+Duties: maintain the codebase · develop features · fix defects · maintain integrations · improve
+cloud infrastructure · maintain CI/CD · improve reliability and observability · maintain
+security · diagnose incidents · produce verifiable engineering reports.
+
+**Engineering work queue (new, normative).** HERMES submits engineering requests to ECC through
+a **durable engineering work queue**. Each request carries the requesting domain, the production
+or operational evidence that motivates it, the affected systems, its acceptance test, and the
+authority class it falls into. The queue is append-only and audited, requests are idempotent and
+triageable, and a request closes only with evidence. The queue is the only channel for
+HERMES→ECC work; a chat message or a dashboard note is not a request. **Status: NOT BUILT** —
+`src/manager/hermesJobBridge.js` bridges HERMES decisions into the **production** job queue,
+which is a different object (G11).
+
+**Hard limits on the coding agent.** No unrestricted access to social media credentials,
+financial accounts, or Owner-reserved controls (§4.3). Credentials are reachable only as opaque
+locators (§12, Rule 17); the publishing gate is never bypassed (§4.5); spending, account
+connection, live publishing and merges remain reserved.
+
+### 19.6 Free-first operating principle
+
+ST is designed around free and self-hostable capacity. The principle is normative:
+
+| # | Principle | Enforcement point |
+|---|---|---|
+| 1 | Open-source software first | Dependency choices; Rule 12 for licences |
+| 2 | Self-hostable components | §8 plane separation |
+| 3 | Free cloud tiers | §8.3 free-tier honesty |
+| 4 | Free trials where appropriate | Expiry recorded; never a dependency (§19.6.2) |
+| 5 | Free model access where available | Free-first provider chain (§8, §14) |
+| 6 | No mandatory paid API for core architecture where a viable alternative exists | Every adapter needs a free path or an honest wait |
+| 7 | No automatic paid upgrade | Plan changes are Owner-reserved (§4.3) |
+| 8 | No credit-card requirement where a viable alternative exists | Provider onboarding review |
+| 9 | No paid overages | Hard caps plus `WAITING_FOR_QUOTA` (§8.2, §14) |
+| 10 | Quota-aware scheduling | Per-provider windows, fair share across Directors (§10.4.5) |
+| 11 | Graceful degradation and queueing | `WAITING_FOR_QUOTA`, DLQ, reduced volume |
+| 12 | Replaceable provider adapters | Adapter contracts, fail-closed routing |
+
+**19.6.1 Evaluation duty.** Every free service ST depends on is registered with its measured
+limits — duration, compute, storage, bandwidth, concurrency, quota window — plus its terms of
+service, its commercial-use permission, and its behaviour at the ceiling. §8.3 requires the same
+of every always-on component.
+
+**19.6.2 A trial is never a dependency.** A trial has an expiry date recorded at adoption, and no
+component may be designed so that losing the trial stops production. When free capacity is
+exhausted ST must pause, queue, fall back to an approved free provider, or reduce production
+volume — and must say which. Incurring a cost silently is a policy violation (§2.3, §8.3).
+
+**19.6.3 No unlimited-free claim.** Unlimited free 24/7 compute at production scale is not claimed
+anywhere in this document (§13.3). GitHub Actions and Codespaces remain engineering surfaces, not
+the production control plane (§8.3).
+
+### 19.7 24/7 cloud independence
+
+The Owner's computer is never required for production or operational continuity; the browser is a
+client of the control plane. The architecture separates seven planes, refining §8.1's three-layer
+diagram without replacing it:
+
+| # | Plane | Responsibility | Today |
+|---|---|---|---|
+| 1 | Persistent control plane | policy, identity, approvals, evidence, quotas, audit, scheduling | **NOT BUILT** as a cloud runtime (G12) |
+| 2 | Director workspaces | per-Director memory, charter, calendar, queues, history | IMPLEMENTED (OFFLINE) |
+| 3 | Production workers | claim → execute → checkpoint → report; restartable | IMPLEMENTED (OFFLINE) |
+| 4 | Media storage | scripts, assets, renders, packages in cloud object storage | **NOT BUILT** — no bucket is bound |
+| 5 | Publishing workers | gate-bound submission, receipt capture, reconciliation | CONTRACT-ONLY |
+| 6 | Analytics and commercial operations | collection status, records, classified reporting | storage IMPLEMENTED (OFFLINE); no official collector |
+| 7 | Monitoring and recovery | health, watchdogs, DLQ, restore drills | mechanisms IMPLEMENTED (OFFLINE); nothing deployed |
+
+**Durable resume.** Every job carries durable state and resumes safely after worker interruption:
+leases expire and are reclaimed, work is idempotent, and a killed worker never destroys a job
+(§9 C4, §14).
+
+**Resource envelope (new, normative).** Two measured figures are documented before phase 5 is
+accepted: the **minimum** cloud resources that keep plane 1 online (a control plane answering
+HTTPS, with database, scheduler and watchdog), and the **additional** resources required for
+actual animation rendering (worker concurrency, encode duration, storage growth per finished
+minute). Both are recorded with measurement date and conditions, and re-measured when the system
+changes materially (§15.2 law 4). **Status: NOT BUILT.**
+
+### 19.8 Capacity and acceptance measurements
+
+Before ST is declared production-ready these measurements are executed and recorded. Each
+produces its own evidence; a missing measurement is a missing acceptance, not an inferred pass.
+
+| # | Measurement | Evidence produced | Pass condition |
+|---|---|---|---|
+| M1 | Complete 30-minute animated production | FFprobe duration, render manifest, QC verdict | Duration inside [1800, 3000] and inside the Director's target window; every scene real, none placeholder |
+| M2 | Complete 50-minute animated production | The same at the upper bound | Duration inside [1800, 3000] and inside the 3000 s target window |
+| M3 | Character and visual consistency | Character reference set plus frame comparisons across scenes and episodes | The same character is identifiable across scenes; no unexplained appearance drift |
+| M4 | Audio and subtitle quality | Loudness and true-peak measurements, subtitle timing check | Ceiling −1.0 dBTP, delivery −2.5 dBTP / −14.0 LUFS, gate ±2.0 LU; subtitles aligned |
+| M5 | FFprobe and technical QC | Inspection output bound to artifact hashes | Descriptor VERIFIED against a matching inspection |
+| M6 | Asset storage and retrieval | Object-store round trip: write, hash, read back, hash match | Retrieved bytes hash-match the stored artifact |
+| M7 | Worker restart and job recovery | Kill/restart drill log | No job lost, no double execution, resume from checkpoint |
+| M8 | Concurrent Director isolation | Two Directors producing at once; cross-read attempts recorded | Neither can read the other's credentials, queues, media or analytics |
+| M9 | Platform-specific packaging | Each destination package inspected against that platform's declared specifications | Each package satisfies its platform's codec, aspect, duration and metadata limits |
+| M10 | Verified publishing receipts where authorised | Platform-native receipt stored against the artifact hash | A real receipt exists; submission is never reported as publication |
+| M11 | Resource usage and actual cost | Measured compute, storage, quota and cost per completed minute | Every figure measured; unknown stays unknown |
+
+**Maximum sustainable volume.** ST reports the **real** number of productions per period it can
+sustain under available free capacity, derived from M11 and the platform quota ceiling — for
+example the roughly six uploads a day a 10,000-unit YouTube Data API quota allows at 1,600 units
+per upload — stated with its conditions. An aspirational throughput figure is prohibited (§13.3).
+
+### 19.9 Acceptance definition
+
+ST is **not** complete because the dashboard, schema, workflows or adapters exist (§15.1).
+Acceptance requires durable evidence for every row:
+
+| # | Acceptance condition | Evidence | Status (2026-12-04) |
+|---|---|---|---|
+| A1 | Cloud operations continue while the Owner's computer is off | A recorded unattended run (§9 C12) | **NOT MET** (G12) |
+| A2 | Directors operate independently | Two Directors producing with isolated histories and configurations (§15 phase 3) | **NOT MET** |
+| A3 | Social account configurations are isolated | Isolation tests, cross-read refusals, zero shared credentials | **PARTIAL** — isolation implemented and tested offline; no real account exists (G16) |
+| A4 | A complete long-form animation is rendered and quality-checked | The M1/M2/M3/M4/M5 evidence pack | **NOT MET** — both recorded rehearsals failed at QC and no passing run exists since |
+| A5 | Production jobs recover after interruption | The M7 drill | **NOT MET** — mechanisms exist offline only |
+| A6 | Quotas and costs are controlled | M11 plus enforced caps and a verified wait/resume | **NOT MET** |
+| A7 | Publishing occurs only through authorised integrations | Gate audit trail plus a real receipt | **NOT MET** — no account connected; no upload ever performed |
+| A8 | Commercial records distinguish actual revenue from estimates | §11.3 classification applied to real records | **NOT MET** — no revenue schema exists |
+
+### 19.10 Implementation gap register
+
+Extends §15.3 (F1–F7) and §16.3. Nothing here is authorised to be built by this amendment; each
+item needs an issue first (R5), and the Owner's authorisation where it touches credentials,
+publishing, spending or the operating model.
+
+| ID | Gap | Status | First action |
+|---|---|---|---|
+| G1 | Six-state distribution profile record (§10.4.2, F1) | NOT BUILT | Issue plus an additive migration; never edit 001–047 |
+| G2 | Per-Director commercial records: monetisation, affiliate, sponsorship (§19.2) | NOT BUILT | Issue; revenue schema design (OD-4) |
+| G3 | Verified capability matrix persistence (§19.2, F3) | DOCUMENTED ONLY | Issue; schema plus evidence ingestion |
+| G4 | Shared platform-level quota accounting (§10.4.5, F2) | NOT BUILT | Issue; extends the per-Director quota ledger |
+| G5 | Token refresh/rotation worker and revocation drill (F4) | NOT BUILT | Issue; needs a real credential to exercise |
+| G6 | Character identity and consistent character references (§19.3) | NOT BUILT | Issue; character reference store bound into scene generation |
+| G7 | World and story continuity beyond style profiles (§19.3) | PARTIAL | Issue; continuity store keyed per Director |
+| G8 | Music and sound design (§19.3) | NOT BUILT | Issue; documented-licence music or original generation (Rule 12) |
+| G9 | Dubbing and localisation (§19.3) | NOT BUILT | Issue; depends on multi-language production (§16.3) |
+| G10 | Render, compute, storage, quota and cost accounting per completed minute (§19.3) | NOT BUILT | Issue; measurement fields on the production record |
+| G11 | HERMES→ECC durable engineering request queue (§19.5) | NOT BUILT | Issue; append-only queue plus audit, separate from the production job queue |
+| G12 | Cloud runtime: seven planes, deployment manifest, managed database, object storage, independent scheduler, watchdog (§19.7) | NOT BUILT | Issue plus OD-2 (provider choice), then a deploy manifest |
+| G13 | Measured 30-minute and 50-minute long-form burn-in (§19.8 M1/M2) | NOT MET | Owner dispatch of `Rehearsal Evidence` at 1800 and 3000 |
+| G14 | Capacity measurement and real sustainable volume (§19.8 M11) | NOT BUILT | Follows G13 |
+| G15 | Acceptance evidence pack (§19.9 A1–A8) | NOT MET | Follows G12–G14 |
+| G16 | Platform receipts and capability verification (§10.4.6) | CONTRACT-ONLY | Owner connects the first account; adapters are already contract-tested |
+
+### 19.11 What this amendment does not do
+
+- It changes **no** code, schema, migration, credential, workflow or deployment configuration.
+- It changes **no** authority: every Owner-reserved decision in §4.3 remains reserved.
+- It claims **nothing**: ST is not 24/7 operational, not autonomous, not monetised and not
+  production-ready, and it has never completed a 30–50 minute production. The acceptance
+  conditions in §19.9 are unmet except where marked.
 
 ---
 
