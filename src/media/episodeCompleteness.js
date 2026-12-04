@@ -61,6 +61,13 @@ export const AUDIO_OVERRUN_TOLERANCE_SECONDS = 1;
 const MAX_COVERAGE_TOLERANCE_SECONDS = 15;
 
 /**
+ * The integrated-loudness window the gate enforces around the delivery target
+ * (±2.0 LU). Exported so the rehearsal's corrective stage fails closed on the
+ * SAME tolerance rather than declaring a target the gate would then reject.
+ */
+export const QC_LOUDNESS_TOLERANCE_LUFS = 2.0;
+
+/**
  * Coverage tolerance: 0.5 % of the reference program length, floored at 1 s
  * (so short Reels still get a meaningful check) and capped at 15 s (a
  * 50-minute program may end at most 15 s before its planned length).
@@ -285,7 +292,7 @@ export function evaluateEpisodeCompleteness({
       return deepFreeze({ ...measured, reasonCode: "QC_LOUDNESS_OUT_OF_RANGE" });
     }
     if (targetLufs !== null && typeof loudness.integratedLufs === "number") {
-      const toleranceLufs = 2.0;
+      const toleranceLufs = QC_LOUDNESS_TOLERANCE_LUFS;
       if (loudness.integratedLufs < targetLufs - toleranceLufs || loudness.integratedLufs > targetLufs + toleranceLufs) {
         return deepFreeze({ ...measured, reasonCode: "QC_LOUDNESS_OUT_OF_RANGE" });
       }
