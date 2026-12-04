@@ -73,6 +73,16 @@ measured numbers when a target cannot be reached. No QC limit is relaxed: the
 published ceiling stays −1.0 dBTP and the delivery target stays −2.5 dBTP at
 −14 LUFS.
 
+Peak compliance alone was not enough: run `44066920506` delivered −2.29 dBTP
+and still landed 7.06 LU below the target, so the corrective stage reported
+nothing and the completeness gate rejected it later with a generic
+`QC_LOUDNESS_OUT_OF_RANGE`. The delivered integrated loudness is now judged at
+the corrective stage against the **same** ±2.0 LU window the gate enforces
+(`QC_LOUDNESS_TOLERANCE_LUFS`, imported from `src/media/episodeCompleteness.js`
+so the two cannot drift). A miss fails closed with
+`REHEARSAL_CORRECTIVE_LOUDNESS_MISSED` and the measured LUFS, and the gate's own
+limit is unchanged.
+
 ## Artifact contract (Issue #264)
 
 `Rehearsal Evidence` uploads the sanitized bundle as
