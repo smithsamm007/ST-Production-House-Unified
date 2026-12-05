@@ -56,13 +56,16 @@ Owner-only action.
 
 ## Provider
 
-- SDK: `@google/genai` (server side only). Key: `GEMINI_API_KEY` from the server
-  environment. It is never sent to the browser, logged or serialized.
+- Transport: the documented `generateContent` REST endpoint, called with the
+  platform `fetch` (no SDK package). The key `GEMINI_API_KEY` is read from the
+  server environment only, sent as the `x-goog-api-key` header (never a query
+  string), and never sent to the browser, logged or serialized.
 - Model: `GEMINI_MODEL` (default `gemini-4-hydrogen`). The model that answered is
   recorded with the reply (`response.modelVersion`); the code never silently
   switches to a different model.
 - Timeout: `DirectorCommunicationService.timeoutMs` (default 20000 ms) aborts the
-  in-flight request (`AbortController`) and `httpOptions.timeout`.
+  in-flight request (`AbortController`), and the provider adapter applies its own
+  `timeoutMs` abort so a hung socket cannot outlive it.
 - Retries: none are automatic. A retry is only safe through the client's
   `clientMessageId`, which replays the durable result instead of calling the
   provider again.

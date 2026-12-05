@@ -161,10 +161,12 @@ Executed on the integrated branch (main `1e1044c` + this console work):
 | `npm run build` | exit 0 (2.94 s) |
 | `npm run test:integration` | **not run** — no PostgreSQL 15 instance in this environment |
 
-`npm ci` cannot run against current main: its `package-lock.json` is out of sync
-with `package.json` (the `@google/genai` dependency tree is missing from the
-lock). Dependencies were therefore installed with `npm install --no-package-lock`
-so that no tracked file changed. Repairing the lockfile is a separate change.
+At the time of that run `npm ci` could not run: `package-lock.json` was out of
+sync with `package.json` because the `@google/genai` dependency tree was missing
+from the lock. Dependencies were therefore installed with
+`npm install --no-package-lock` so that no tracked file changed. The provider now
+calls Gemini's REST endpoint with built-in `fetch` and the SDK dependency is
+gone, so `npm ci` installs the committed lockfile again.
 No PostgreSQL-backed behaviour (login, session, CSRF, persistence, durability)
 was exercised; that evidence is still owed.
 
