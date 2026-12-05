@@ -14,6 +14,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import pg from "pg";
@@ -225,7 +226,19 @@ test(
       admin.on("error", () => {});
       try {
         const applied = await admin.query("SELECT filename FROM schema_migrations ORDER BY filename DESC LIMIT 1");
-        assert.equal(applied.rows[0].filename, "049_commercial_ledger.sql");
+        // Derive the newest migration from sql/ instead of pinning a literal. A
+        // literal pin fails this acceptance test every time a migration is added
+        // (it broke on 046 and again on 047) even when nothing is actually wrong.
+        const newestMigration = readdirSync(path.join(PROJECT_ROOT, "sql"))
+          .filter((name) => /^\d{3}_[a-z0-9_]+\.sql$/.test(name))
+          .sort()
+          .at(-1);
+        assert.ok(newestMigration, "sql/ must contain at least one numbered migration");
+        assert.equal(
+          applied.rows[0].filename,
+          newestMigration,
+          `the newest migration in sql/ (${newestMigration}) must be the one applied by boot`
+        );
         const tables = await admin.query(
           "SELECT table_name FROM information_schema.tables WHERE table_name IN ('director_workers','director_task_checkpoints','director_lease_violations','director_worker_events')"
         );
