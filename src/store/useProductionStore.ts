@@ -517,6 +517,36 @@ export function useProductionStore() {
     [api, refreshAll, setSource]
   );
 
+  const register = useCallback(
+    async (email: string, password: string): Promise<LoginResult> => {
+      const trimmedEmail = email.trim();
+      if (!trimmedEmail || !password) {
+        return { error: "Enter an Owner email and password (12+ characters)." };
+      }
+      setSessionError(null);
+      setBusy(true);
+      try {
+        await api.register(trimmedEmail, password);
+        return await login(trimmedEmail, password);
+      } catch (error) {
+        const code = error instanceof ApiError ? error.code : null;
+        const message =
+          code === "OWNER_BOOTSTRAP_ALREADY_COMPLETED"
+            ? "An Owner account already exists on the backend. Sign in instead."
+            : code === "PASSWORD_TOO_SHORT_MUST_BE_AT_LEAST_12_CHARACTERS"
+            ? "Password must be at least 12 characters."
+            : code === "PASSWORD_IS_COMMON_OR_COMPROMISED"
+            ? "Choose a stronger, less common password."
+            : describeFailure(error);
+        setSessionError(message);
+        return { error: message };
+      } finally {
+        setBusy(false);
+      }
+    },
+    [api, login]
+  );
+
   const verifyMfa = useCallback(
     async (totpCode: string): Promise<LoginResult> => {
       const code = totpCode.trim();
@@ -793,6 +823,7 @@ export function useProductionStore() {
     sessionExpired,
     mfaRequired,
     login,
+    register,
     verifyMfa,
     logout,
     restoreSession,

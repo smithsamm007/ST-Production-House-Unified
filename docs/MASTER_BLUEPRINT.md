@@ -1225,8 +1225,8 @@ publishing, spending or the operating model.
 
 | ID | Gap | Status | First action |
 |---|---|---|---|
-| G1 | Six-state distribution profile record (§10.4.2, F1) | NOT BUILT | Issue plus an additive migration; never edit 001–047 |
-| G2 | Per-Director commercial records: monetisation, affiliate, sponsorship (§19.2) | NOT BUILT | Issue; revenue schema design (OD-4) |
+| G1 | Six-state distribution profile record (§10.4.2, F1) | NOT BUILT | Issue plus an additive migration; never edit 001–049 |
+| G2 | Per-Director commercial records: monetisation, affiliate, sponsorship (§19.2) | IMPLEMENTED (OFFLINE) | `sql/049_commercial_ledger.sql` + `/api/commercial` contract-tested offline; live PG15 burn-in & connected account receipts pending |
 | G3 | Verified capability matrix persistence (§19.2, F3) | DOCUMENTED ONLY | Issue; schema plus evidence ingestion |
 | G4 | Shared platform-level quota accounting (§10.4.5, F2) | NOT BUILT | Issue; extends the per-Director quota ledger |
 | G5 | Token refresh/rotation worker and revocation drill (F4) | NOT BUILT | Issue; needs a real credential to exercise |
@@ -1235,7 +1235,7 @@ publishing, spending or the operating model.
 | G8 | Music and sound design (§19.3) | NOT BUILT | Issue; documented-licence music or original generation (Rule 12) |
 | G9 | Dubbing and localisation (§19.3) | NOT BUILT | Issue; depends on multi-language production (§16.3) |
 | G10 | Render, compute, storage, quota and cost accounting per completed minute (§19.3) | NOT BUILT | Issue; measurement fields on the production record |
-| G11 | HERMES→ECC durable engineering request queue (§19.5) | NOT BUILT | Issue; append-only queue plus audit, separate from the production job queue |
+| G11 | HERMES→ECC durable engineering request queue (§19.5) | IMPLEMENTED (OFFLINE) | `sql/048_ecc_engineering_queue.sql` + `/api/ecc` contract-tested offline; live PG15 execution pending |
 | G12 | Cloud runtime: seven planes, deployment manifest, managed database, object storage, independent scheduler, watchdog (§19.7) | NOT BUILT | Issue plus OD-2 (provider choice), then a deploy manifest |
 | G13 | Measured 30-minute and 50-minute long-form burn-in (§19.8 M1/M2) | NOT MET | Owner dispatch of `Rehearsal Evidence` at 1800 and 3000 |
 | G14 | Capacity measurement and real sustainable volume (§19.8 M11) | NOT BUILT | Follows G13 |

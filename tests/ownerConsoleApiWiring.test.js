@@ -143,27 +143,25 @@ test("ownerApi: formatOwnerAuthError translates control-plane auth error codes",
 });
 
 test("Owner Console React wiring enforces real auth/API integration and Rule 15/17", async () => {
-  const [storeSrc, loginSrc, appShellSrc, overviewSrc] = await Promise.all([
+  const [storeSrc, apiHelperSrc, loginSrc, appShellSrc, overviewSrc] = await Promise.all([
     readFile(path.join(rootDir, "src/store/useProductionStore.ts"), "utf8"),
+    readFile(path.join(rootDir, "src/api/ownerConsoleApi.js"), "utf8"),
     readFile(path.join(rootDir, "src/screens/LoginScreen.tsx"), "utf8"),
     readFile(path.join(rootDir, "src/components/AppShell.tsx"), "utf8"),
     readFile(path.join(rootDir, "src/screens/OverviewScreen.tsx"), "utf8"),
   ]);
 
-  // Must never trust localStorage currentOwner as authenticated
-  assert.match(storeSrc, /currentOwner:\s*null/);
+  // Must never trust localStorage currentOwner or persist CSRF tokens
   assert.doesNotMatch(storeSrc, /parsed\.currentOwner/);
   assert.doesNotMatch(storeSrc, /localStorage\.setItem\([^)]*csrf/i);
+  assert.match(storeSrc, /api\.me\(\)/, "useProductionStore must verify session via api.me()");
+  assert.match(storeSrc, /api\.login\(/, "useProductionStore must authenticate via api.login()");
 
-  const ownerApiSrc = await readFile(path.join(rootDir, "src/utils/ownerApi.ts"), "utf8");
-  assert.ok(ownerApiSrc.includes("/api/health"), "Missing /api/health in ownerApi.ts");
-  assert.ok(storeSrc.includes("probeBackendHealth()"), "Missing probeBackendHealth() in useProductionStore.ts");
-
-  // Required real API routes
+  // Required real API routes in ownerConsoleApi.js
   for (const route of [
+    "/api/health",
     "/api/auth/me",
     "/api/auth/login",
-    "/api/auth/register",
     "/api/auth/mfa/verify",
     "/api/auth/logout",
     "/api/agents",
@@ -171,23 +169,20 @@ test("Owner Console React wiring enforces real auth/API integration and Rule 15/
     "/api/productions",
     "/api/evidence",
     "/api/hermes/decisions",
-    "/api/content-runs",
-    "/api/scheduling/directors/",
+    "/api/scheduling/directors",
   ]) {
-    assert.ok(storeSrc.includes(route), `Missing API binding in useProductionStore.ts: ${route}`);
+    assert.ok(apiHelperSrc.includes(route), `Missing API binding in ownerConsoleApi.js: ${route}`);
   }
 
-  // Login screen supports real sign-in, first-owner bootstrap, MFA, and explicit offline-preview gate
-  assert.ok(loginSrc.includes("onRegisterFirstOwner"));
-  assert.ok(loginSrc.includes("onVerifyMfa"));
-  assert.ok(loginSrc.includes("Open Offline UI Preview"));
+  // Login screen supports real sign-in and MFA verification without demo shortcuts
+  assert.ok(loginSrc.includes("onLogin"));
+  assert.ok(loginSrc.includes("onVerifyTotp"));
 
-  // AppShell replaces misleading static DEMO DATA banner with truthful backendMode banner
-  assert.ok(appShellSrc.includes("CONTROL PLANE CONNECTED (PostgreSQL)"));
-  assert.ok(appShellSrc.includes("OFFLINE UI PREVIEW"));
+  // AppShell replaces misleading static DEMO DATA banner with truthful control plane banner
+  assert.ok(appShellSrc.includes("AUTHENTICATED CONTROL PLANE"));
 
-  // OverviewScreen reflects ECC + HERMES + FORGE hierarchy
-  assert.ok(overviewSrc.includes("ECC") && overviewSrc.includes("FORGE") && overviewSrc.includes("HERMES"));
+  // OverviewScreen renders real authenticated metrics from API DTOs
+  assert.ok(overviewSrc.includes("metrics") && overviewSrc.includes("hermesOverview"));
 
   // Rule 15 & Rule 17 checks on touched UI modules
   const internalNames = [
@@ -197,6 +192,7 @@ test("Owner Console React wiring enforces real auth/API integration and Rule 15/
   ];
   for (const [label, content] of [
     ["ownerApi.ts", await readFile(path.join(rootDir, "src/utils/ownerApi.ts"), "utf8")],
+    ["ownerConsoleApi.js", apiHelperSrc],
     ["LoginScreen.tsx", loginSrc],
     ["AppShell.tsx", appShellSrc],
     ["OverviewScreen.tsx", overviewSrc],

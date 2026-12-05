@@ -46,6 +46,9 @@ export const BACKEND_GAPS = Object.freeze({
 export function createOwnerConsoleApi(client) {
   return {
     /* ------------------------------------------------------------- session */
+    register(email, password) {
+      return client.post("/api/auth/register", { email, password });
+    },
     /** @returns {Promise<{owner: OwnerIdentity, csrfToken: string, session: any}>} */
     async login(email, password) {
       const payload = await client.post("/api/auth/login", { email, password });

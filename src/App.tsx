@@ -117,6 +117,7 @@ export const App: React.FC = () => {
     return (
       <LoginScreen
         onLogin={store.login}
+        onRegister={store.register}
         onVerifyTotp={store.verifyMfa}
         mfaRequired={store.mfaRequired}
         busy={store.busy}

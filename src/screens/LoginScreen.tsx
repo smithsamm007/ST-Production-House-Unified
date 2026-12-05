@@ -3,6 +3,7 @@ import type { LoginResult } from "../store/useProductionStore";
 
 interface LoginScreenProps {
   onLogin: (email: string, password: string) => Promise<LoginResult>;
+  onRegister?: (email: string, password: string) => Promise<LoginResult>;
   onVerifyTotp: (code: string) => Promise<LoginResult>;
   mfaRequired: boolean;
   busy: boolean;
@@ -14,19 +15,20 @@ interface LoginScreenProps {
 /**
  * Real Owner authentication.
  *
- * Credentials go straight to POST /api/auth/login; the server sets the
- * HttpOnly session cookie and returns the per-session CSRF token, which is held
- * in memory by the API client. Nothing about the session is written to
- * localStorage, and no local flag can make this console look authenticated.
+ * Credentials go straight to POST /api/auth/login (or POST /api/auth/register
+ * on initial bootstrap); the server sets the HttpOnly session cookie and returns
+ * the per-session CSRF token, which is held in memory by the API client.
  */
 export const LoginScreen: React.FC<LoginScreenProps> = ({
   onLogin,
+  onRegister,
   onVerifyTotp,
   mfaRequired,
   busy,
   sessionError,
   sessionExpired,
 }) => {
+  const [mode, setMode] = useState<"login" | "register">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [totpCode, setTotpCode] = useState("");
@@ -35,7 +37,10 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    const result = await onLogin(email, password);
+    const result =
+      mode === "register" && onRegister
+        ? await onRegister(email, password)
+        : await onLogin(email, password);
     setError(result.error);
     if (!result.error) setPassword("");
   };
@@ -72,7 +77,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           <p className="text-xs text-[#8D9AB3] leading-relaxed">
             {mfaRequired
               ? "Multi-factor authentication is enabled for this Owner. Enter the current authenticator code to raise this session to high assurance."
-              : "Sign in with your Owner credentials. This console is served by the ST Production House control plane: every value you see after sign-in comes from the authenticated PostgreSQL-backed API."}
+              : mode === "register"
+              ? "Bootstrap the single Owner account (requires a strong password of at least 12 characters). Once an Owner exists, signup closes automatically."
+              : "Sign in with your Owner credentials. Every value shown after sign-in comes directly from the authenticated backend API."}
           </p>
 
           {sessionExpired && (
@@ -137,8 +144,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter password"
-                  autoComplete="current-password"
+                  placeholder={mode === "register" ? "Minimum 12 characters" : "Enter password"}
+                  autoComplete={mode === "register" ? "new-password" : "current-password"}
                   className="w-full bg-[#101A2B] border border-[#1E2A40] focus:border-[#4F8CFF] rounded-lg px-3.5 py-2.5 text-sm text-[#E8EEF8] placeholder-[#8D9AB3]/60 outline-none transition-colors"
                 />
               </div>
@@ -156,8 +163,32 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
             disabled={busy}
             className="w-full h-11 rounded-lg bg-[#4F8CFF] hover:bg-[#3B7DF8] disabled:opacity-60 text-[#070B12] font-bold text-sm transition-colors cursor-pointer"
           >
-            {busy ? "Authenticating…" : mfaRequired ? "Verify code" : "Sign in"}
+            {busy
+              ? "Authenticating…"
+              : mfaRequired
+              ? "Verify code"
+              : mode === "register"
+              ? "Create Owner account"
+              : "Sign in"}
           </button>
+
+          {!mfaRequired && onRegister && (
+            <div className="flex items-center justify-between text-[11px] text-[#8D9AB3]">
+              <span>
+                {mode === "login" ? "First-time setup on an empty database?" : "Owner already exists?"}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setMode(mode === "login" ? "register" : "login");
+                  setError(null);
+                }}
+                className="text-[#4F8CFF] hover:underline font-medium cursor-pointer"
+              >
+                {mode === "login" ? "Bootstrap Owner" : "Back to Sign in"}
+              </button>
+            </div>
+          )}
 
           <p className="text-[11px] text-[#8D9AB3] leading-relaxed">
             Sessions use an HttpOnly cookie plus a per-session CSRF token held in

@@ -86,6 +86,10 @@ import { createDirectorWorkerRuntime } from "../worker/workerRuntime.js";
 import { createDirectorCommunicationRouter } from "../communication/directorCommunicationRouter.js";
 import { DirectorCommunicationService } from "../communication/directorCommunicationService.js";
 import { PostgresConversationRepository } from "../communication/postgresConversationRepository.js";
+import { createEccQueueRouter } from "../api/eccQueueRouter.js";
+import { PostgresEccQueueRepository } from "../forge/postgresEccQueueRepository.js";
+import { createCommercialRouter } from "../api/commercialRouter.js";
+import { PostgresCommercialRepository } from "../commercial/postgresCommercialRepository.js";
 
 const app = express();
 app.disable("x-powered-by");
@@ -695,12 +699,27 @@ const DEMO_JOB_SEED = [
 // ---------------------------------------------------------------------------
 // Middleware
 // ---------------------------------------------------------------------------
+const ALLOWED_FRAME_ANCESTORS =
+  process.env.STPH_FRAME_ANCESTORS ||
+  (process.env.NODE_ENV !== "production"
+    ? "'self' https://aistudio.google.com https://*.aistudio.google.com https://*.corp.google.com"
+    : "'none'");
+
 app.use((req, res, next) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
-  res.setHeader("X-Frame-Options", "DENY");
+  const isApi = req.path.startsWith("/api/");
+  const frameAncestors = isApi ? "'none'" : ALLOWED_FRAME_ANCESTORS;
+  if (frameAncestors === "'none'") {
+    res.setHeader("X-Frame-Options", "DENY");
+  }
   res.setHeader("Referrer-Policy", "no-referrer");
   res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
-  res.setHeader("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'");
+  res.setHeader(
+    "Content-Security-Policy",
+    isApi
+      ? "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'"
+      : `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors ${frameAncestors}`
+  );
   next();
 });
 app.use(express.json({ limit: "100kb" }));
@@ -903,9 +922,17 @@ async function forgeCsrfGuard(req, res, next) {
   }
 }
 
-function secureCookieHeader(name, value, maxAgeSeconds) {
-  const secure = process.env.NODE_ENV === "production" || process.env.FORCE_SECURE_COOKIES === "1";
-  return `${name}=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAgeSeconds}${secure ? "; Secure" : ""}`;
+function secureCookieHeader(name, value, maxAgeSeconds, req = null) {
+  const forwardedProto = String(req?.headers?.["x-forwarded-proto"] || "")
+    .split(",")[0]
+    .trim()
+    .toLowerCase();
+  const isHttps = Boolean(req?.secure) || forwardedProto === "https";
+  const secure =
+    process.env.NODE_ENV === "production" || process.env.FORCE_SECURE_COOKIES === "1" || isHttps;
+  const sameSite = isHttps ? "None" : "Strict";
+  const partitioned = isHttps ? "; Partitioned" : "";
+  return `${name}=${value}; Path=/; HttpOnly; SameSite=${sameSite}; Max-Age=${maxAgeSeconds}${secure ? "; Secure" : ""}${partitioned}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -1071,7 +1098,7 @@ app.post("/api/auth/login", authLimiter, async (req, res) => {
     }
     const { owner, session } = await loginOwner(email, password);
     const csrfToken = await generateCsrfToken(session.session.id);
-    res.setHeader("Set-Cookie", secureCookieHeader("session_token", session.token, 86400));
+    res.setHeader("Set-Cookie", secureCookieHeader("session_token", session.token, 86400, req));
     return res.json({
       status: "success",
       owner: { id: owner.id, email: owner.email, role: owner.role, status: owner.status, mfaEnabled: owner.mfaEnabled },
@@ -1091,7 +1118,7 @@ app.post("/api/auth/login", authLimiter, async (req, res) => {
 app.post("/api/auth/logout", authenticateOwner, requireCsrf, async (req, res) => {
   try {
     await logoutSession(req.sessionToken);
-    res.setHeader("Set-Cookie", secureCookieHeader("session_token", "", 0));
+    res.setHeader("Set-Cookie", secureCookieHeader("session_token", "", 0, req));
     return res.json({ status: "success", message: "Successfully logged out" });
   } catch (err) {
     return res.status(400).json({ error: publicError(err) });
@@ -1176,7 +1203,7 @@ app.post("/api/auth/mfa/verify", authenticateOwner, requireCsrf, async (req, res
     const { totpCode } = req.body;
     if (!totpCode) return res.status(400).json({ error: "TOTP_CODE_REQUIRED" });
     const elevated = await verifyTotpAndElevateSession(req.ownerId, req.sessionToken, totpCode);
-    res.setHeader("Set-Cookie", secureCookieHeader("session_token", elevated.token, 86400));
+    res.setHeader("Set-Cookie", secureCookieHeader("session_token", elevated.token, 86400, req));
     return res.json({
       status: "success",
       session: {
@@ -2135,6 +2162,83 @@ function getForgeControlRouter() {
   }
   return forgeControlRouter;
 }
+
+// HERMES -> ECC Durable Engineering Request Queue (Blueprint §19.5, Gap G11).
+// Strict separation from the production job queue: all engineering requests
+// between HERMES and ECC enter here with idempotency, authority enforcement,
+// and evidence-backed closure. Fails closed (503) without a Postgres pool.
+let eccQueueRouter = null;
+function getEccQueueRouter() {
+  if (!eccQueueRouter) {
+    if (!postgres?.pool) return null;
+    eccQueueRouter = createEccQueueRouter({
+      repository: new PostgresEccQueueRepository(postgres.pool),
+      verifyCsrf: (req) => req.forgeCsrfVerified === true,
+      getOwnerId: (req) => req.forgeSession?.id ?? null,
+      recordAuditEvent,
+    });
+  }
+  return eccQueueRouter;
+}
+
+app.use(
+  "/api/ecc",
+  (req, res, next) => {
+    if (process.env.NODE_ENV === "production" && !postgres?.pool) {
+      return res.status(503).json({
+        error: "ECC_QUEUE_STORAGE_UNAVAILABLE",
+      });
+    }
+    return next();
+  },
+  authenticateOwner,
+  createForgeOwnerSessionGate({ findOwnerById: (id) => ownersRepo.findById(id) }),
+  forgeCsrfGuard,
+  (req, res, next) => {
+    const router = getEccQueueRouter();
+    if (!router) {
+      return res.status(503).json({ error: "ECC_QUEUE_STORAGE_UNAVAILABLE" });
+    }
+    return router(req, res, next);
+  }
+);
+
+// Commercial Operations & 9-Class Financial Ledger (Blueprint §11, §19.2, Gap G2).
+let commercialRouter = null;
+function getCommercialRouter() {
+  if (!commercialRouter) {
+    if (!postgres?.pool) return null;
+    commercialRouter = createCommercialRouter({
+      repository: new PostgresCommercialRepository(postgres.pool),
+      verifyCsrf: (req) => req.forgeCsrfVerified === true,
+      getOwnerId: (req) => req.forgeSession?.id ?? null,
+      recordAuditEvent,
+    });
+  }
+  return commercialRouter;
+}
+
+app.use(
+  "/api/commercial",
+  (req, res, next) => {
+    if (process.env.NODE_ENV === "production" && !postgres?.pool) {
+      return res.status(503).json({
+        error: "COMMERCIAL_STORAGE_UNAVAILABLE",
+      });
+    }
+    return next();
+  },
+  authenticateOwner,
+  createForgeOwnerSessionGate({ findOwnerById: (id) => ownersRepo.findById(id) }),
+  forgeCsrfGuard,
+  (req, res, next) => {
+    const router = getCommercialRouter();
+    if (!router) {
+      return res.status(503).json({ error: "COMMERCIAL_STORAGE_UNAVAILABLE" });
+    }
+    return router(req, res, next);
+  }
+);
 
 // ---------------------------------------------------------------------------
 // HERMES five-hour Owner publishing approvals (D5).
