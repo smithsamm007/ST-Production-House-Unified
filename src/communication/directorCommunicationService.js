@@ -2,7 +2,8 @@
  * ST Production House — Director Communication Service (Server-Side)
  *
  * Implements reliable Owner -> Director communication backed by Google AI Studio /
- * Gemini (@google/genai, default model: gemini-4-hydrogen) with:
+ * Gemini (documented REST surface via the platform `fetch`, no SDK dependency,
+ * default model: gemini-4-hydrogen) with:
  *   - Strict per-Director, per-Owner conversation isolation
  *   - Explicit outcome classification (never silently discards Owner messages)
  *   - Distinct system delivery acknowledgment vs. AI-generated Director response
@@ -20,7 +21,6 @@
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { GoogleGenAI } from "@google/genai";
 
 export const DIRECTOR_OUTCOMES = Object.freeze({
   DIRECTOR_RESPONDED: "DIRECTOR_RESPONDED",
@@ -209,10 +209,15 @@ export function redactSecrets(text) {
 }
 
 /**
- * Default server-side Google AI Studio / Gemini provider using @google/genai.
+ * Default server-side Google AI Studio / Gemini provider.
+ *
+ * It calls the documented `generateContent` REST endpoint with built-in
+ * `fetch`: no SDK package is installed, so the repository keeps installing with
+ * a plain `npm ci` against its committed lockfile.
  *
  * The API key is read only from the server environment (or an injected value);
- * it is never returned, logged or serialized.
+ * it is never returned, logged or serialized, and it travels in a header rather
+ * than a query string.
  */
 export function createGeminiDirectorProvider(options = {}) {
   const apiKey = options.apiKey ?? process.env.GEMINI_API_KEY ?? "";
@@ -231,16 +236,6 @@ export function createGeminiDirectorProvider(options = {}) {
         throw err;
       }
 
-      const ai = new GoogleGenAI({
-        apiKey,
-        httpOptions: {
-          timeout: timeoutMs,
-          headers: {
-            "User-Agent": "aistudio-build",
-          },
-        },
-      });
-
       const boundedHistory = (history ?? []).slice(-MAX_PROVIDER_HISTORY);
       const contents = [
         ...boundedHistory.map((m) => ({
@@ -253,31 +248,76 @@ export function createGeminiDirectorProvider(options = {}) {
         },
       ];
 
-      const response = await ai.models.generateContent({
-        model,
-        contents,
-        config: {
-          systemInstruction,
-          abortSignal: signal,
-        },
-      });
-
-      const text = (response.text ?? "").trim();
-      if (!text) {
-        const err = new Error("Gemini returned an empty response body.");
-        err.code = "EMPTY_PROVIDER_RESPONSE";
-        err.status = 502;
-        throw err;
+      const controller = new AbortController();
+      let timer = null;
+      const abortFromCaller = () => controller.abort();
+      if (signal) {
+        if (signal.aborted) controller.abort();
+        else signal.addEventListener("abort", abortFromCaller, { once: true });
       }
 
-      return {
-        text,
-        // The provider reports the model that actually answered; fall back to
-        // the configured id, never to a different model.
-        model: response.modelVersion || model,
-        responseId: response.responseId || null,
-        usage: response.usageMetadata ?? null,
-      };
+      try {
+        timer = setTimeout(() => controller.abort(), timeoutMs);
+        const response = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+          {
+            method: "POST",
+            headers: {
+              "content-type": "application/json",
+              // A header, never `?key=`, so the credential cannot appear in a
+              // URL, a proxy log or an error message.
+              "x-goog-api-key": apiKey,
+              "user-agent": "aistudio-build",
+            },
+            body: JSON.stringify({
+              contents,
+              ...(systemInstruction
+                ? { systemInstruction: { parts: [{ text: String(systemInstruction) }] } }
+                : {}),
+            }),
+            signal: controller.signal,
+          }
+        );
+        const rawBody = await response.text();
+
+        let payload = null;
+        try {
+          payload = rawBody ? JSON.parse(rawBody) : null;
+        } catch {
+          payload = null;
+        }
+
+        if (!response.ok) {
+          const detail = payload?.error?.message || rawBody.slice(0, 300) || "no response body";
+          const err = new Error(`Gemini request failed with HTTP ${response.status}: ${detail}`);
+          err.code = payload?.error?.status || "PROVIDER_HTTP_ERROR";
+          err.status = response.status;
+          throw err;
+        }
+
+        const text = (payload?.candidates?.[0]?.content?.parts ?? [])
+          .map((part) => part?.text ?? "")
+          .join("")
+          .trim();
+        if (!text) {
+          const err = new Error("Gemini returned an empty response body.");
+          err.code = "EMPTY_PROVIDER_RESPONSE";
+          err.status = 502;
+          throw err;
+        }
+
+        return {
+          text,
+          // The provider reports the model that actually answered; fall back to
+          // the configured id, never to a different model.
+          model: payload?.modelVersion || model,
+          responseId: payload?.responseId || null,
+          usage: payload?.usageMetadata ?? null,
+        };
+      } finally {
+        if (timer) clearTimeout(timer);
+        if (signal) signal.removeEventListener("abort", abortFromCaller);
+      }
     },
   };
 }
