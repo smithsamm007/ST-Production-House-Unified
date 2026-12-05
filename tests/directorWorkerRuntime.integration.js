@@ -1,7 +1,8 @@
 /**
  * Day 6 — durable Director worker runtime acceptance on real PostgreSQL.
  *
- * Disposable database, canonical migrations (sql/001..046), real repositories,
+ * Disposable database, the canonical migration set under `sql/` (every numbered
+ * file applied in order — no pinned range), real repositories,
  * real worker runtimes, real mounted routes. Every input document is written by
  * this test into a temporary artifact root and is labelled TEST data; the hashes
  * are computed from its actual bytes. Nothing contacts a provider, spends money,
@@ -65,6 +66,7 @@ import { createDirectorWorkerRuntime } from "../src/worker/workerRuntime.js";
 import { createStageHandlerRegistry, StageHandlerRegistry } from "../src/worker/stageHandlers.js";
 import { STAGE_ERROR } from "../src/worker/evidenceContract.js";
 import { collectForgeDailyReport, verifyReportEvidenceHash } from "../src/reporting/dailyReportGenerator.js";
+import { localDateString } from "../src/reporting/reportSchedule.js";
 
 const POSTGRES_URL = process.env.POSTGRES_TEST_URL || process.env.DATABASE_URL || "";
 const quiet = { log() {}, warn() {}, error() {} };
@@ -1136,7 +1138,9 @@ test(
       // --------------------------------------------------- AE: report
       const report = await collectForgeDailyReport({
         pool,
-        reportDate: new Date().toISOString().slice(0, 10),
+        // The report date is derived in the SAME zone the report is windowed
+        // in, so the date and the zone can never drift apart.
+        reportDate: localDateString(new Date(), "UTC"),
         timeZone: "UTC",
       });
       assert.equal(verifyReportEvidenceHash(report), true, "the report evidence hash must verify");

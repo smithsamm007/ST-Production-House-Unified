@@ -1,8 +1,9 @@
 /**
  * S-M18-01 — durable Owner read API for content package runs and evidence.
  *
- * Real PostgreSQL (disposable database, canonical migrations through 046), real
- * `PostgresContentPackageReadRepository`, real `PostgresDirectorFleetRepository`
+ * Real PostgreSQL (disposable database, the canonical migration set under
+ * `sql/`), real `PostgresContentPackageReadRepository`, real
+ * `PostgresDirectorFleetRepository`
  * and the real mounted fleet router behind the real FORGE Owner-session gate.
  * No providers, publishing, jumps or mocked rows in the read path.
  *

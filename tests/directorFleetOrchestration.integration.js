@@ -1,7 +1,8 @@
 /**
  * Day 5 / D7 — Director fleet orchestration acceptance on real PostgreSQL.
  *
- * Disposable database, canonical migrations (sql/001..045), real repositories,
+ * Disposable database, the canonical migration set under `sql/` (every numbered
+ * file applied in order — no pinned range), real repositories,
  * real mounted routes. Nothing touches a persistent database, a provider or a
  * publishing destination.
  *

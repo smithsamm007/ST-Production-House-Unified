@@ -159,9 +159,12 @@ may not work may not be rehearsed into work either. The database trigger on
 
 ## 6. Migration ordering
 
-`sql/001..034` must stay contiguous (enforced by `src/orchestration/repoLinter.js`
-and `npm run lint`). 033 (legacy retirement) precedes 034 (canonical seed) because
-034's guards assume the retirement table exists. `npm run migrate` applies all
+Every numbered migration under `sql/` must stay contiguous starting at `001`
+(enforced by `src/orchestration/repoLinter.js` and `npm run lint`). This section
+intentionally pins no upper bound: the linter derives the newest file from `sql/`
+itself, so adding a migration can never make this page wrong. 033 (legacy
+retirement) precedes 034 (canonical seed) because 034's guards assume the
+retirement table exists. `npm run migrate` applies all
 pending migrations in one transaction using an advisory lock, so concurrent
 attempts serialise: one applies, the other reports `appliedCount: 0`.
 
