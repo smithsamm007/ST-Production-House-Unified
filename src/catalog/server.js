@@ -95,6 +95,7 @@ import { PostgresTelemetryRepository } from "../production/postgresTelemetryRepo
 import { createContinuityRouter } from "../api/continuityRouter.js";
 import { PostgresContinuityRepository } from "../characters/postgresContinuityRepository.js";
 import { isObjectStorageConfigured } from "../storage/objectStorage.js";
+import { createDashboardAnalyticsRouter } from "../api/dashboardAnalyticsRouter.js";
 
 const app = express();
 app.disable("x-powered-by");
@@ -2037,6 +2038,18 @@ app.get("/api/metrics", authenticateOwner, async (req, res) => {
     return res.status(500).json({ error: "INTERNAL_SERVER_ERROR" });
   }
 });
+
+// Evidence-ledger dashboard analytics (4 live charts + Director × Platform matrix)
+app.use(
+  "/api/dashboard",
+  authenticateOwner,
+  createDashboardAnalyticsRouter({
+    db: () => postgres,
+    evidenceRepo,
+    agentsRepo,
+    productionRepo: () => getProductionRepository(),
+  })
+);
 
 // ---------------------------------------------------------------------------
 // Owner dashboard routers (content runs + control mutations)

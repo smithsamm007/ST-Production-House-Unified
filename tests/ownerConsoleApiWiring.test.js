@@ -143,12 +143,13 @@ test("ownerApi: formatOwnerAuthError translates control-plane auth error codes",
 });
 
 test("Owner Console React wiring enforces real auth/API integration and Rule 15/17", async () => {
-  const [storeSrc, apiHelperSrc, loginSrc, appShellSrc, overviewSrc] = await Promise.all([
+  const [storeSrc, apiHelperSrc, loginSrc, appShellSrc, overviewSrc, ledgerChartsSrc] = await Promise.all([
     readFile(path.join(rootDir, "src/store/useProductionStore.ts"), "utf8"),
     readFile(path.join(rootDir, "src/api/ownerConsoleApi.js"), "utf8"),
     readFile(path.join(rootDir, "src/screens/LoginScreen.tsx"), "utf8"),
     readFile(path.join(rootDir, "src/components/AppShell.tsx"), "utf8"),
     readFile(path.join(rootDir, "src/screens/OverviewScreen.tsx"), "utf8"),
+    readFile(path.join(rootDir, "src/components/OverviewLedgerCharts.tsx"), "utf8"),
   ]);
 
   // Must never trust localStorage currentOwner or persist CSRF tokens
@@ -170,6 +171,7 @@ test("Owner Console React wiring enforces real auth/API integration and Rule 15/
     "/api/evidence",
     "/api/hermes/decisions",
     "/api/scheduling/directors",
+    "/api/dashboard/ledger-charts",
   ]) {
     assert.ok(apiHelperSrc.includes(route), `Missing API binding in ownerConsoleApi.js: ${route}`);
   }
@@ -196,6 +198,7 @@ test("Owner Console React wiring enforces real auth/API integration and Rule 15/
     ["LoginScreen.tsx", loginSrc],
     ["AppShell.tsx", appShellSrc],
     ["OverviewScreen.tsx", overviewSrc],
+    ["OverviewLedgerCharts.tsx", ledgerChartsSrc],
   ]) {
     for (const name of internalNames) {
       assert.doesNotMatch(

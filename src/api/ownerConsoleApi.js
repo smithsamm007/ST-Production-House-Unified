@@ -96,6 +96,9 @@ export function createOwnerConsoleApi(client) {
     metrics() {
       return client.get("/api/metrics");
     },
+    dashboardLedgerCharts() {
+      return client.get("/api/dashboard/ledger-charts");
+    },
 
     /* ----------------------------------------------------------- directors */
     listAgents() {

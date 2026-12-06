@@ -16,6 +16,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { OwnerApiClient, ApiError, describeFailure } from "../api/client";
 import { BACKEND_GAPS, createOwnerConsoleApi } from "../api/ownerConsoleApi";
 import type {
+  DashboardLedgerChartsDto,
   HealthDto,
   HermesOverviewDto,
   MemoryEntryDto,
@@ -172,6 +173,7 @@ export function useProductionStore() {
   const [messages, setMessages] = useState<DirectorMessage[]>([]);
   const [sessions, setSessions] = useState<SessionView[]>([]);
   const [metrics, setMetrics] = useState<MetricsDto | null>(null);
+  const [ledgerAnalytics, setLedgerAnalytics] = useState<DashboardLedgerChartsDto | null>(null);
   const [health, setHealth] = useState<HealthDto | null>(null);
   const [ready, setReady] = useState<ReadyDto | null>(null);
 
@@ -255,6 +257,16 @@ export function useProductionStore() {
       setSource("overview", () => liveStatus());
     } catch (error) {
       setSource("overview", (prev) => failureStatus(error, prev));
+    }
+  }, [api, setSource]);
+
+  const refreshLedgerAnalytics = useCallback(async () => {
+    try {
+      const payload = await api.dashboardLedgerCharts();
+      setLedgerAnalytics((payload as DashboardLedgerChartsDto) ?? null);
+      setSource("ledgerAnalytics", () => liveStatus());
+    } catch (error) {
+      setSource("ledgerAnalytics", (prev) => failureStatus(error, prev));
     }
   }, [api, setSource]);
 
@@ -410,6 +422,7 @@ export function useProductionStore() {
     );
     await Promise.all([
       refreshOverview(),
+      refreshLedgerAnalytics(),
       refreshDirectors(),
       refreshSchedule(),
       refreshProduction(),
@@ -425,6 +438,7 @@ export function useProductionStore() {
     refreshDirectors,
     refreshEvidence,
     refreshHermes,
+    refreshLedgerAnalytics,
     refreshOverview,
     refreshProduction,
     refreshProviders,
@@ -635,6 +649,7 @@ export function useProductionStore() {
       setMessages([]);
       setSessions([]);
       setMetrics(null);
+      setLedgerAnalytics(null);
       setSources(initialSources());
       setCurrentSection("overview");
       setBusy(false);
@@ -875,6 +890,7 @@ export function useProductionStore() {
     messages,
     sessions,
     metrics,
+    ledgerAnalytics,
     health,
     ready,
 
@@ -928,6 +944,7 @@ export function useProductionStore() {
     refreshEvidence,
     refreshHermes,
     refreshProviders,
+    refreshLedgerAnalytics,
     markJobsUnavailable,
   };
 }

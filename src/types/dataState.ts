@@ -38,6 +38,7 @@ export type DataDomain =
   | "session"
   | "settings"
   | "overview"
+  | "ledgerAnalytics"
   | "directors"
   | "schedule"
   | "production"
@@ -54,6 +55,7 @@ export const DATA_DOMAINS: DataDomain[] = [
   "session",
   "settings",
   "overview",
+  "ledgerAnalytics",
   "directors",
   "schedule",
   "production",

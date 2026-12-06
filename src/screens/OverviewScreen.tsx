@@ -1,12 +1,22 @@
 import React from "react";
 import type { Agent, Channel, ProductionRelease, ScreenSection } from "../types/models";
-import type { ApprovalCard, HealthDto, HermesOverviewDto, MetricsDto, ReadyDto } from "../types/ownerApi";
+import type {
+  ApprovalCard,
+  DashboardLedgerChartsDto,
+  HealthDto,
+  HermesOverviewDto,
+  MetricsDto,
+  ReadyDto,
+} from "../types/ownerApi";
 import type { DataSourceStatus } from "../types/dataState";
 import { MetricCard, StatusBadge, StatusTone } from "../components/StatusBadge";
 import { DataSourceNotice, ScreenHeader } from "../components/DataSourceBadge";
+import { OverviewLedgerCharts } from "../components/OverviewLedgerCharts";
 
 interface OverviewScreenProps {
   metrics: MetricsDto | null;
+  ledgerAnalytics: DashboardLedgerChartsDto | null;
+  ledgerAnalyticsStatus: DataSourceStatus;
   health: HealthDto | null;
   ready: ReadyDto | null;
   agents: Agent[];
@@ -41,6 +51,8 @@ function formatDateTime(value: string | null): string {
 
 export const OverviewScreen: React.FC<OverviewScreenProps> = ({
   metrics,
+  ledgerAnalytics,
+  ledgerAnalyticsStatus,
   health,
   ready,
   agents,
@@ -97,6 +109,13 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
               tone={(hermesOverview?.blockedRefusals ?? 0) > 0 ? "bad" : "ok"}
             />
           </section>
+
+          <OverviewLedgerCharts
+            analytics={ledgerAnalytics}
+            status={ledgerAnalyticsStatus}
+            onRefresh={onRefresh}
+            onNavigate={onNavigate}
+          />
 
           <section className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <div className="lg:col-span-2 bg-[#0D1420] border border-[#1E2A40] rounded-xl p-5 space-y-3">

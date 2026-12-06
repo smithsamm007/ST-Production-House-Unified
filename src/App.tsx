@@ -166,6 +166,8 @@ export const App: React.FC = () => {
           {store.currentSection === "overview" && (
             <OverviewScreen
               metrics={store.metrics}
+              ledgerAnalytics={store.ledgerAnalytics}
+              ledgerAnalyticsStatus={store.sources.ledgerAnalytics}
               health={store.health}
               ready={store.ready}
               agents={store.agents}
