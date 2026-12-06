@@ -10,10 +10,18 @@
 #   With optional local self-hosted MinIO S3 profile for staging/VPS:
 #     docker compose --profile local-s3 up -d
 
+x-default-logging: &default-logging
+  driver: "json-file"
+  options:
+    max-size: "10m"
+    max-file: "5"
+
 services:
   postgres:
     image: postgres:15-alpine
     restart: unless-stopped
+    logging: *default-logging
+    mem_limit: ${PG_MEM_LIMIT:-1024m}
     environment:
       POSTGRES_DB: ${PGDATABASE:-stph}
       POSTGRES_USER: ${PGUSER:-stph}
@@ -32,6 +40,7 @@ services:
       context: .
       target: control-plane
     restart: "no"
+    logging: *default-logging
     depends_on:
       postgres:
         condition: service_healthy
@@ -46,6 +55,8 @@ services:
       context: .
       target: control-plane
     restart: unless-stopped
+    logging: *default-logging
+    mem_limit: ${CONTROL_PLANE_MEM_LIMIT:-512m}
     depends_on:
       postgres:
         condition: service_healthy
@@ -91,6 +102,8 @@ services:
       context: .
       target: scheduler
     restart: unless-stopped
+    logging: *default-logging
+    mem_limit: ${SCHEDULER_MEM_LIMIT:-384m}
     depends_on:
       postgres:
         condition: service_healthy
@@ -113,6 +126,8 @@ services:
       context: .
       target: media-worker
     restart: unless-stopped
+    logging: *default-logging
+    mem_limit: ${WORKER_MEM_LIMIT:-4096m}
     depends_on:
       postgres:
         condition: service_healthy
@@ -145,6 +160,8 @@ services:
       context: .
       target: watchdog
     restart: unless-stopped
+    logging: *default-logging
+    mem_limit: ${WATCHDOG_MEM_LIMIT:-256m}
     depends_on:
       postgres:
         condition: service_healthy

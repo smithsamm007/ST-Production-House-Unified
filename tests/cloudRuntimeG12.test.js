@@ -101,6 +101,10 @@ test("G12 Object Storage M6: SigV4 deterministic signing, upload/download round-
         arrayBuffer: async () => data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength),
       };
     }
+    if (init.method === "DELETE") {
+      backingStore.delete(url);
+      return { ok: true, status: 204, headers: new Headers() };
+    }
     throw new Error(`Unexpected method ${init.method}`);
   };
 
@@ -151,6 +155,9 @@ test("G12 Object Storage M6: SigV4 deterministic signing, upload/download round-
       }),
     (err) => err.code === "OBJECT_STORAGE_HASH_MISMATCH"
   );
+
+  const deleted = await adapter.deleteObject({ key: "owners/o1/directors/agent-01/ep.mp4" });
+  assert.equal(deleted.deleted, true);
 });
 
 test("G12 Env Contract: enforces role-based fail-closed production custody and HTTPS guards", () => {

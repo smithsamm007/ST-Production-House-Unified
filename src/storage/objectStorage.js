@@ -378,6 +378,39 @@ export class S3ObjectStorageAdapter {
     });
   }
 
+  /**
+   * Deletes an object by key (used for safe post-verification probe cleanup).
+   */
+  async deleteObject({ key }) {
+    if (typeof key !== "string" || key.length === 0 || key.includes("..")) {
+      throw storageError("OBJECT_STORAGE_KEY_INVALID", "Invalid object key", 400);
+    }
+    const url = this.#buildUrl(key);
+    const payloadHash = sha256Hex("");
+    const headers = signS3Request({
+      method: "DELETE",
+      url,
+      region: this.region,
+      accessKeyId: this.accessKeyId,
+      secretAccessKey: this.secretAccessKey,
+      payloadHash,
+    });
+    const res = await this.fetchImpl(url, {
+      method: "DELETE",
+      headers,
+      signal: AbortSignal.timeout(this.timeoutMs),
+    });
+    if (!res.ok && res.status !== 204) {
+      throw storageError("OBJECT_STORAGE_DELETE_FAILED", `HTTP ${res.status}`, res.status);
+    }
+    return Object.freeze({
+      bucket: this.bucket,
+      key,
+      deleted: true,
+      deletedAt: new Date().toISOString(),
+    });
+  }
+
   getTransferMetrics() {
     return Object.freeze({
       bytesUploaded: this.metrics.bytesUploaded,
