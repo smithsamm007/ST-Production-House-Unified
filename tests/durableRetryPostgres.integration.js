@@ -33,6 +33,7 @@ test("Durable Retry PostgreSQL Live Integration Suite", async (t) => {
   try {
     const runner = new MigrationRunner(adapter);
     await runner.runMigrations();
+    await adapter.query("DELETE FROM agents WHERE id IN ('agent-43', 'agent-44');");
 
     // Verification of Migration Immutability (001-011 preserved and 012 applied)
     await t.test("migration 012 is additive, transactional, and idempotent on rerun", async () => {

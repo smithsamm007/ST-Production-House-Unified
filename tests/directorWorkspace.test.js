@@ -30,7 +30,7 @@ async function buildHarness() {
     ["agent-01", "JARVIS", "st.agent.jarvis"],
     ["agent-02", "SHERLOCK", "st.agent.sherlock"],
   ]) {
-    await db.query("INSERT INTO agents (id, name, namespace, enabled) VALUES ($1, $2, $3, $4)", [id, name, ns, true]);
+    await db.query("INSERT INTO agents (id, name, namespace, enabled) VALUES ($1, $2, $3, $4) ON CONFLICT (id) DO NOTHING", [id, name, ns, true]);
   }
   return { db, repo, ownerId };
 }

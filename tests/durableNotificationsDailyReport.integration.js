@@ -328,6 +328,7 @@ test(
         [pullRequest.id, COMMIT, `d6-run-${Date.now()}`]
       );
 
+      await pool.query("DELETE FROM agents WHERE id = 'agent-44'");
       await pool.query(
         "INSERT INTO agents (id, name, namespace) VALUES ('agent-d6', 'Director D6', 'director-d6') ON CONFLICT (id) DO NOTHING"
       );

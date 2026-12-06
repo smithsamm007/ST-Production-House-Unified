@@ -470,6 +470,7 @@ test("Job Lifecycle Contract — Live PG Suite", async (t) => {
   try {
     const runner = new MigrationRunner(adapter);
     await runner.runMigrations();
+    await adapter.query("DELETE FROM agents WHERE id = 'agent-44';");
 
     // Verification of Item 7.1: Migration Rerun (running twice is fully idempotent)
     await t.test("migration 010 rerun is fully idempotent", async () => {

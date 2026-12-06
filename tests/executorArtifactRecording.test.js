@@ -227,7 +227,7 @@ test("recordExecutorArtifact persists real executor provenance; deterministic de
     [ownerId, "owner@rec.test", "x".repeat(64), "owner", "authenticated"],
   );
   await db.query(
-    "INSERT INTO agents (id, name, namespace, enabled) VALUES ($1, $2, $3, $4)",
+    "INSERT INTO agents (id, name, namespace, enabled) VALUES ($1, $2, $3, $4) ON CONFLICT (id) DO NOTHING",
     ["agent-01", "JARVIS", "st.agent.jarvis", true],
   );
   const channelId = randomUUID();

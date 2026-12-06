@@ -24,6 +24,7 @@ export interface HealthDto {
   status: string;
   storage: string;
   isDemoStorage: boolean;
+  bootstrapAvailable?: boolean;
   oauthSecretManager?: { declared: boolean; bound: boolean; nonDurable: boolean };
   timestamp?: string;
 }

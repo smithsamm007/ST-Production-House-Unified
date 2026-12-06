@@ -30,6 +30,7 @@ test("PostgreSQL 15 durable checkpoint restart and isolation", async (t) => {
     const ownerB = crypto.randomUUID();
     const agentId = `jarvis-checkpoint-${crypto.randomUUID().slice(0, 8)}`;
     await db.query("INSERT INTO owners(id,email,password_hash) VALUES($1,$2,'x'),($3,$4,'x')", [ownerA, `${ownerA}@test.invalid`, ownerB, `${ownerB}@test.invalid`]);
+    await db.query("DELETE FROM agents WHERE id = 'agent-44'");
     await db.query("INSERT INTO agents(id,name,namespace) VALUES($1,$2,$3)", [agentId, `JARVIS_CP_${Date.now()}`, `st.jarvis.cp.${Date.now()}`]);
 
     const taskId = crypto.randomUUID();

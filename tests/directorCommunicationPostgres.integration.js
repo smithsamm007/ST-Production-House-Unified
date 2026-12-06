@@ -46,6 +46,7 @@ test(
           ["comm-b@stproduction.test", "not-a-real-hash"]
         )
       ).rows[0].id;
+      await pool.query("DELETE FROM agents WHERE id IN ('agent-43', 'agent-44');");
       await pool.query(
         `INSERT INTO agents (id, name, namespace, enabled) VALUES
            ('agent-comm-01', 'COMM-ONE', 'st.agent.comm-one', true),

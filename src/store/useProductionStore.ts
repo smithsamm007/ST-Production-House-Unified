@@ -146,6 +146,7 @@ export function describeActionFailure(error: unknown): string {
 export function useProductionStore() {
   const apiClientRef = useRef<OwnerApiClient | null>(null);
   const sessionExpiredRef = useRef(false);
+  const hadActiveSessionRef = useRef(false);
 
   const [sessionStatus, setSessionStatus] = useState<SessionStatus>("checking");
   const [currentOwner, setCurrentOwner] = useState<Owner | null>(null);
@@ -188,8 +189,12 @@ export function useProductionStore() {
   /* ----------------------------------------------------- client + callbacks */
 
   const handleUnauthorized = useCallback(() => {
+    if (!hadActiveSessionRef.current) return;
     if (sessionExpiredRef.current) return;
     sessionExpiredRef.current = true;
+    hadActiveSessionRef.current = false;
+    apiClientRef.current?.clearBearerToken();
+    apiClientRef.current?.clearCsrfToken();
     setCurrentOwner(null);
     setSessionStatus("anonymous");
     setSessionExpired(true);
@@ -432,14 +437,22 @@ export function useProductionStore() {
 
   const restoreSession = useCallback(async () => {
     setSessionStatus("checking");
+    const healthPromise = api.health().then((h) => {
+      setHealth((h as HealthDto) ?? null);
+      return h;
+    }).catch(() => null);
     try {
       const me = await api.me();
+      await healthPromise;
       const owner = mapOwner(me);
       if (!owner) {
+        hadActiveSessionRef.current = false;
         setSessionStatus("anonymous");
         setCurrentOwner(null);
         return;
       }
+      hadActiveSessionRef.current = true;
+      sessionExpiredRef.current = false;
       setCurrentOwner(owner);
       setSessionExpired(false);
       setSessionError(null);
@@ -452,14 +465,19 @@ export function useProductionStore() {
       setSource("session", { state: "live", lastUpdatedAt: new Date().toISOString(), error: null });
       if (!needsMfa) await refreshAll();
     } catch (error) {
+      await healthPromise;
       if (error instanceof ApiError && error.kind === "unauthorized") {
+        hadActiveSessionRef.current = false;
+        sessionExpiredRef.current = false;
+        setSessionExpired(false);
+        setSessionError(null);
         setSessionStatus("anonymous");
         setCurrentOwner(null);
         setSource("session", {
           state: "unauthorized",
           lastUpdatedAt: null,
           error: null,
-          detail: "No Owner session cookie is present.",
+          detail: "No Owner session is active.",
         });
         return;
       }
@@ -484,8 +502,9 @@ export function useProductionStore() {
         if (!owner) {
           return { error: "The backend did not return an Owner identity." };
         }
-        setCurrentOwner(owner);
+        hadActiveSessionRef.current = true;
         sessionExpiredRef.current = false;
+        setCurrentOwner(owner);
         setSessionExpired(false);
         setSource("session", { state: "live", lastUpdatedAt: new Date().toISOString(), error: null });
         const assurance = typeof payload?.session?.mfaAssuranceLevel === "string"
@@ -502,10 +521,14 @@ export function useProductionStore() {
         await refreshAll();
         return { error: null };
       } catch (error) {
+        hadActiveSessionRef.current = false;
         setCurrentOwner(null);
         setSessionStatus("anonymous");
+        const code = error instanceof ApiError ? error.code : null;
         const message =
-          error instanceof ApiError && (error.kind === "validation" || error.kind === "unauthorized")
+          code === "ACCOUNT_TEMPORARILY_LOCKED"
+            ? "Account temporarily locked after repeated failed attempts. Wait 15 minutes or restart the preview server."
+            : error instanceof ApiError && (error.kind === "validation" || error.kind === "unauthorized")
             ? "Invalid email or password."
             : describeFailure(error);
         setSessionError(message);
@@ -535,8 +558,12 @@ export function useProductionStore() {
             ? "An Owner account already exists on the backend. Sign in instead."
             : code === "PASSWORD_TOO_SHORT_MUST_BE_AT_LEAST_12_CHARACTERS"
             ? "Password must be at least 12 characters."
+            : code === "PASSWORD_EXCEEDS_MAX_LENGTH"
+            ? "Password cannot exceed 128 characters."
             : code === "PASSWORD_IS_COMMON_OR_COMPROMISED"
             ? "Choose a stronger, less common password."
+            : code === "DUPLICATE_OWNER_EMAIL_REJECTED"
+            ? "An Owner account with this email already exists. Sign in instead."
             : describeFailure(error);
         setSessionError(message);
         return { error: message };
@@ -559,6 +586,7 @@ export function useProductionStore() {
         const me = await api.me();
         const owner = mapOwner(me);
         if (!owner) return { error: "The backend did not return an Owner identity." };
+        hadActiveSessionRef.current = true;
         setCurrentOwner(owner);
         setMfaRequired(false);
         setSessionStatus("authenticated");
@@ -585,6 +613,8 @@ export function useProductionStore() {
       // the server session expires on its own schedule.
     } finally {
       apiClientRef.current?.clearCsrfToken();
+      apiClientRef.current?.clearBearerToken();
+      hadActiveSessionRef.current = false;
       sessionExpiredRef.current = true;
       setCurrentOwner(null);
       setMfaRequired(false);

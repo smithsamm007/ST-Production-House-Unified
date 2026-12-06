@@ -602,11 +602,15 @@ export async function seedDemoData() {
   const jobsRepo = new JobRepository();
   const evidenceRepo = new EvidenceLedgerRepository();
 
+  const existingAgents = await agentsRepo.list();
+  const existingAgentIds = new Set(existingAgents.map((item) => item.id));
+
   for (const agent of AGENT_SEED) {
+    if (existingAgentIds.has(agent.id)) continue;
     try {
       await agentsRepo.add(agent);
     } catch (error) {
-      if (error.message !== "DUPLICATE_AGENT_IDENTITY") throw error;
+      if (error.message !== "DUPLICATE_AGENT_IDENTITY" && error.message !== "AGENT_CAP_REACHED") throw error;
     }
   }
 
@@ -927,7 +931,9 @@ function secureCookieHeader(name, value, maxAgeSeconds, req = null) {
     .split(",")[0]
     .trim()
     .toLowerCase();
-  const isHttps = Boolean(req?.secure) || forwardedProto === "https";
+  const originHeader = String(req?.headers?.origin || req?.headers?.referer || "").toLowerCase();
+  const isHttps =
+    Boolean(req?.secure) || forwardedProto === "https" || originHeader.startsWith("https://");
   const secure =
     process.env.NODE_ENV === "production" || process.env.FORCE_SECURE_COOKIES === "1" || isHttps;
   const sameSite = isHttps ? "None" : "Strict";
@@ -986,11 +992,35 @@ app.get("/", (req, res) => {
   });
 });
 
-app.get("/api/health", (req, res) => {
+async function isBootstrapAvailable() {
+  if (!postgres || storageMode === "unconfigured") return false;
+  try {
+    const res = await postgres.query(
+      "SELECT id, email, last_success_at FROM owners LIMIT 2"
+    );
+    if (res.rows.length === 0) return true;
+    if (
+      storageMode === "demo" &&
+      process.env.NODE_ENV !== "production" &&
+      res.rows.length === 1 &&
+      res.rows[0].email === "owner@stproduction.demo" &&
+      res.rows[0].last_success_at == null
+    ) {
+      return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+app.get("/api/health", async (req, res) => {
+  const bootstrapAvailable = await isBootstrapAvailable();
   res.json({
     status: storageMode === "unconfigured" ? "degraded" : "healthy",
     storage: storageMode,
     isDemoStorage: storageMode === "demo",
+    bootstrapAvailable,
     // Issue #208: truthful OAuth secret-manager wiring state (no locator,
     // no kind secrets — presence and durability class only).
     oauthSecretManager: {
@@ -1047,7 +1077,9 @@ const PUBLIC_ERROR_CODES = new Set([
   "OAUTH_PROVIDER_UNREACHABLE", "OAUTH_YOUTUBE_CHANNEL_NOT_FOUND", "OAUTH_YOUTUBE_VERIFICATION_FAILED",
   "OAUTH_YOUTUBE_IDENTITY_REQUIRED", "OAUTH_SECRET_WRITE_FAILED", "SECRET_MANAGER_LOCATOR_INVALID",
   "SECRET_MANAGER_ENTRY_NOT_FOUND", "OAUTH_REVOKE_FAILED", "OAUTH_SECRET_READ_FAILED", "SECRET_CLEANUP_FAILED",
-  "CSRF_TOKEN_INVALID",
+  "CSRF_TOKEN_INVALID", "PASSWORD_TOO_SHORT_MUST_BE_AT_LEAST_12_CHARACTERS",
+  "PASSWORD_EXCEEDS_MAX_LENGTH", "PASSWORD_IS_COMMON_OR_COMPROMISED",
+  "DUPLICATE_OWNER_EMAIL_REJECTED", "EMAIL_REQUIRED",
 ]);
 
 function safePayloadParse(value) {
@@ -1076,6 +1108,41 @@ app.post("/api/auth/register", authLimiter, async (req, res) => {
     // prevent public takeover of a single-owner production house.
     const count = await postgres.query("SELECT count(*)::integer AS count FROM owners");
     if (Number(count.rows[0]?.count ?? 0) > 0) {
+      if (await isBootstrapAvailable()) {
+        const { hashPassword } = await import("./ownerAuthentication.js");
+        const normEmail = normalizeEmail(email);
+        if (!normEmail) throw new Error("EMAIL_REQUIRED");
+        const pwdHash = await hashPassword(password);
+        const nowIso = new Date().toISOString();
+        const claimed = await postgres.query(
+          `UPDATE owners
+              SET email = $1,
+                  password_hash = $2,
+                  password_changed_at = $3,
+                  failed_login_attempts = 0,
+                  lockout_until = NULL,
+                  status = 'anonymous',
+                  updated_at = $3
+            WHERE email = 'owner@stproduction.demo'
+              AND last_success_at IS NULL
+          RETURNING id, email, role, status, created_at`,
+          [normEmail, pwdHash, nowIso]
+        );
+        if (claimed.rows[0]) {
+          const row = claimed.rows[0];
+          await recordAuditEvent(row.id, "owner_registered", {
+            email: row.email,
+            claimedPreviewBootstrap: true,
+          });
+          return res.status(201).json({
+            id: row.id,
+            email: row.email,
+            role: row.role,
+            status: row.status,
+            createdAt: new Date(row.created_at).toISOString(),
+          });
+        }
+      }
       await recordAuditEvent(null, "registration_blocked_after_bootstrap", { attemptedEmail: normalizeEmail(email) });
       return res.status(403).json({ error: "OWNER_BOOTSTRAP_ALREADY_COMPLETED" });
     }
@@ -1103,6 +1170,7 @@ app.post("/api/auth/login", authLimiter, async (req, res) => {
       status: "success",
       owner: { id: owner.id, email: owner.email, role: owner.role, status: owner.status, mfaEnabled: owner.mfaEnabled },
       csrfToken,
+      bearerToken: session.token,
       session: {
         id: session.session.id,
         mfaAssuranceLevel: session.session.mfaAssuranceLevel,
@@ -1206,6 +1274,7 @@ app.post("/api/auth/mfa/verify", authenticateOwner, requireCsrf, async (req, res
     res.setHeader("Set-Cookie", secureCookieHeader("session_token", elevated.token, 86400, req));
     return res.json({
       status: "success",
+      bearerToken: elevated.token,
       session: {
         id: elevated.session.id,
         mfaAssuranceLevel: elevated.session.mfaAssuranceLevel,

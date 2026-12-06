@@ -340,12 +340,19 @@ test("a refused manual run never reaches the scheduler tick (no queue, no audit 
 });
 
 test("a second owner cannot run another owner's Director schedule (tenant scoping)", async () => {
-  const { registerOwner } = await import("../src/catalog/ownerAuthentication.js");
+  const { hashPassword } = await import("../src/catalog/ownerAuthentication.js");
+  const { OwnerRepository } = await import("../src/catalog/repositories.js");
   const secondEmail = `audit-tenant-${Date.now()}@stproduction.demo`;
-  // The route-level register endpoint is bootstrap-only, so the second owner is
-  // created through the same owner service the route uses; it then logs in
-  // through the real login route to obtain a genuine session and CSRF token.
-  await registerOwner(secondEmail, "audit-tenant-owner-2026");
+  // The route-level register endpoint and createInitial() are bootstrap-only,
+  // so the second test owner is inserted through OwnerRepository.create with a
+  // real Argon2id hash and then signs in via POST /api/auth/login.
+  const passwordHash = await hashPassword("audit-tenant-owner-2026");
+  await new OwnerRepository().create({
+    email: secondEmail,
+    passwordHash,
+    role: "owner",
+    status: "authenticated",
+  });
   const otherAuth = await login(secondEmail, "audit-tenant-owner-2026");
 
   await supertest(app)

@@ -64,6 +64,7 @@ test("durable worker leases: contention, expiry recovery, idempotency, checkpoin
     const ownerId = crypto.randomUUID();
     const agentId = `agent-lease-${crypto.randomUUID().slice(0, 8)}`;
     await db.query("INSERT INTO owners(id,email,password_hash) VALUES($1,$2,'x')", [ownerId, `${ownerId}@test.invalid`]);
+    await db.query("DELETE FROM agents WHERE id = 'agent-44'");
     await db.query("INSERT INTO agents(id,name,namespace) VALUES($1,$2,$3)", [agentId, `LEASE_${Date.now()}`, `st.lease.${Date.now()}`]);
 
     const jobs = new JobRepository();

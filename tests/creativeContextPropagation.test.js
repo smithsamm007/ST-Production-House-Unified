@@ -52,7 +52,7 @@ async function buildHarness({ agentId = "agent-01", name = "JARVIS" } = {}) {
   await runMigrations(db);
   const production = new ProductionRepository(db);
 
-  await db.query("INSERT INTO agents (id, name, namespace, enabled) VALUES ($1,$2,$3,$4)", [
+  await db.query("INSERT INTO agents (id, name, namespace, enabled) VALUES ($1,$2,$3,$4) ON CONFLICT (id) DO NOTHING", [
     agentId, name, `st.agent.${name.toLowerCase()}`, true,
   ]);
   const ownerId = randomUUID();

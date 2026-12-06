@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import type { LoginResult } from "../store/useProductionStore";
 
 interface LoginScreenProps {
@@ -10,6 +10,8 @@ interface LoginScreenProps {
   /** Session-level message from the store (expiry, backend unreachable…). */
   sessionError: string | null;
   sessionExpired: boolean;
+  /** True when the backend has no claimed Owner account yet and allows first-run setup. */
+  bootstrapAvailable?: boolean;
 }
 
 /**
@@ -17,7 +19,8 @@ interface LoginScreenProps {
  *
  * Credentials go straight to POST /api/auth/login (or POST /api/auth/register
  * on initial bootstrap); the server sets the HttpOnly session cookie and returns
- * the per-session CSRF token, which is held in memory by the API client.
+ * the per-session CSRF token (plus an in-memory Bearer fallback for sandboxed
+ * iframes), held in memory only by the API client.
  */
 export const LoginScreen: React.FC<LoginScreenProps> = ({
   onLogin,
@@ -27,12 +30,22 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   busy,
   sessionError,
   sessionExpired,
+  bootstrapAvailable = false,
 }) => {
-  const [mode, setMode] = useState<"login" | "register">("login");
+  const [mode, setMode] = useState<"login" | "register">(
+    bootstrapAvailable && onRegister ? "register" : "login"
+  );
+  const [modeChosenManually, setModeChosenManually] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [totpCode, setTotpCode] = useState("");
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!modeChosenManually && bootstrapAvailable && onRegister) {
+      setMode("register");
+    }
+  }, [bootstrapAvailable, modeChosenManually, onRegister]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -78,7 +91,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
             {mfaRequired
               ? "Multi-factor authentication is enabled for this Owner. Enter the current authenticator code to raise this session to high assurance."
               : mode === "register"
-              ? "Bootstrap the single Owner account (requires a strong password of at least 12 characters). Once an Owner exists, signup closes automatically."
+              ? "First-run setup: create your Owner email and strong password (at least 12 characters). Once claimed, open registration closes automatically."
               : "Sign in with your Owner credentials. Every value shown after sign-in comes directly from the authenticated backend API."}
           </p>
 
@@ -180,6 +193,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               <button
                 type="button"
                 onClick={() => {
+                  setModeChosenManually(true);
                   setMode(mode === "login" ? "register" : "login");
                   setError(null);
                 }}

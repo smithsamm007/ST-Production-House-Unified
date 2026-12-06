@@ -146,6 +146,7 @@ export class DemoStorageAdapter {
     this.startedAt = new Date().toISOString();
     this.tables = new Map();
     this.schemas = new Map();
+    this.uniqueConstraints = new Map();
     this.maxTables = options.maxTables ?? MAX_TABLES;
     this._closed = false;
     this._txDepth = 0;
@@ -207,6 +208,7 @@ export class DemoStorageAdapter {
       if (!this.tables.has(table)) {
         this.tables.set(table, []);
         this.schemas.set(table, parseColumnDefaults(createMatch[2]));
+        this.uniqueConstraints.set(table, parseUniqueKeySets(createMatch[2]));
       }
       return { rows: [], rowCount: 0 };
     }
@@ -253,7 +255,7 @@ export class DemoStorageAdapter {
     const insertMatch = execSql.match(/^INSERT\s+INTO\s+["`]?(\w+)["`]?\s*(?:\(([^)]*)\))?\s*VALUES\s*([\s\S]+)$/i);
     if (insertMatch) return this.#insert(insertMatch, params);
 
-    const updateMatch = execSql.match(/^UPDATE\s+["`]?(\w+)["`]?\s+SET\s+([\s\S]+?)(?:\s+WHERE\s+([\s\S]+))?$/i);
+    const updateMatch = execSql.match(/^UPDATE\s+["`]?(\w+)["`]?\s+SET\s+([\s\S]+)$/i);
     if (updateMatch) return this.#update(updateMatch, params);
 
     const deleteMatch = execSql.match(/^DELETE\s+FROM\s+["`]?(\w+)["`]?(?:\s+WHERE\s+([\s\S]+?))?(?:\s+RETURNING\s+([\s\S]+))?$/i);
@@ -338,15 +340,25 @@ export class DemoStorageAdapter {
     return this.tables.get(name);
   }
 
+  #findConflictingRow(rows, keySets, proposed) {
+    for (const keySet of keySets) {
+      const allDefined = keySet.every((col) => proposed[col] !== null && proposed[col] !== undefined);
+      if (!allDefined) continue;
+      const hit = rows.find((row) =>
+        keySet.every((col) => row[col] !== null && row[col] !== undefined && String(row[col]) === String(proposed[col]))
+      );
+      if (hit) return { row: hit, keySet };
+    }
+    return null;
+  }
+
   #insert(match, params) {
     const [, table, columnList, rawValuesClause] = match;
     // Strip a trailing RETURNING ... clause; columns/rows are projected after insert.
     let valuesClause = rawValuesClause.replace(/\s+RETURNING\s+[\s\S]*$/i, "");
-    // INSERT ... ON CONFLICT (...) DO NOTHING | DO UPDATE SET ... — a shared
-    // shape of the repositories. The previous behavior SPLIT the clause as
-    // VALUES data and silently corrupted rows; it is now interpreted or the
-    // verb fails closed (never silently wrong).
-    const conflictMatch = valuesClause.match(/\s+ON\s+CONFLICT\s*\(([^)]*)\)\s+DO\s+(NOTHING|UPDATE\s+SET\s+[\s\S]*)$/i);
+    // INSERT ... ON CONFLICT [(cols)] DO NOTHING | DO UPDATE SET ...
+    // Supports both targeted `ON CONFLICT (id) DO ...` and parameterless `ON CONFLICT DO NOTHING`.
+    const conflictMatch = valuesClause.match(/\s+ON\s+CONFLICT(?:\s*\(([^)]*)\))?\s+DO\s+(NOTHING|UPDATE\s+SET\s+[\s\S]*)$/i);
     if (conflictMatch) {
       return this.#insertWithConflict(table, columnList, valuesClause.slice(0, conflictMatch.index).trim(), conflictMatch, params);
     }
@@ -354,9 +366,11 @@ export class DemoStorageAdapter {
     const rows = this.#table(table);
     const valueRows = splitTopLevel(valuesClause);
     const schema = this.schemas.get(table);
-    const inserted = [];
+    const uniqueKeys = this.uniqueConstraints.get(table) ?? [];
+    const staged = [];
     for (const valueRow of valueRows) {
-      const values = splitTopLevel(valueRow.replace(/^\(/, "").replace(/\)$/, "")).map((v) => normalizeValue(v, params));
+      const inner = valueRow.trim().replace(/^\(/, "").replace(/\)$/, "");
+      const values = splitTopLevel(inner).map((v) => normalizeValue(v, params));
       const row = {};
       columns.forEach((column, index) => { row[column] = values[index] ?? null; });
       // Apply CREATE TABLE DEFAULTs for columns the statement omitted
@@ -366,22 +380,34 @@ export class DemoStorageAdapter {
           if (row[column] === undefined) row[column] = value();
         }
       }
-      rows.push(row);
-      inserted.push(stableClone(row));
+      const conflict = this.#findConflictingRow([...rows, ...staged], uniqueKeys, row);
+      if (conflict) {
+        throw new Error(`duplicate key value violates unique constraint "${table}_${conflict.keySet.join("_")}_key"`);
+      }
+      staged.push(row);
     }
-    return { rows: inserted, rowCount: inserted.length };
+    for (const row of staged) rows.push(row);
+    return { rows: staged.map(stableClone), rowCount: staged.length };
   }
 
   #insertWithConflict(table, columnList, valuesPart, conflictMatch, params) {
+    const hasExplicitTarget = Boolean(conflictMatch[1] && conflictMatch[1].trim());
     const action = conflictMatch[2].toUpperCase();
-    const conflictColumns = conflictMatch[1].split(",").map((c) => c.trim().replace(/["`]/g, ""));
+    if (!hasExplicitTarget && !action.startsWith("NOTHING")) {
+      throw new Error("DEMO_SQL_UNSUPPORTED: ON CONFLICT DO UPDATE requires conflict target");
+    }
+    const conflictColumns = hasExplicitTarget
+      ? conflictMatch[1].split(",").map((c) => c.trim().replace(/["`]/g, "")).filter(Boolean)
+      : [];
+    const uniqueKeys = this.uniqueConstraints.get(table) ?? [];
     const assignmentsRaw = action.startsWith("UPDATE") ? conflictMatch[2].replace(/^UPDATE\s+SET\s+/i, "") : null;
     const columns = (columnList ?? "").split(",").map((c) => c.trim().replace(/["`]/g, ""));
     const rows = this.#table(table);
     const schema = this.schemas.get(table);
     const inserted = [];
     for (const valueRow of splitTopLevel(valuesPart)) {
-      const values = splitTopLevel(valueRow.replace(/^\(/, "").replace(/\)$/, "")).map((v) => normalizeValue(v, params));
+      const inner = valueRow.trim().replace(/^\(/, "").replace(/\)$/, "");
+      const values = splitTopLevel(inner).map((v) => normalizeValue(v, params));
       const proposed = {};
       columns.forEach((column, index) => { proposed[column] = values[index] ?? null; });
       if (schema) {
@@ -389,9 +415,9 @@ export class DemoStorageAdapter {
           if (proposed[column] === undefined) proposed[column] = value();
         }
       }
-      const existing = rows.find((row) =>
-        conflictColumns.every((column) => String(row[column]) === String(proposed[column]))
-      );
+      const existing = hasExplicitTarget
+        ? rows.find((row) => conflictColumns.every((column) => String(row[column]) === String(proposed[column])))
+        : this.#findConflictingRow(rows, uniqueKeys, proposed)?.row ?? null;
       if (!existing) {
         rows.push(proposed);
         inserted.push(stableClone(proposed));
@@ -430,21 +456,32 @@ export class DemoStorageAdapter {
   }
 
   #update(match, params) {
-    const [, table, setClause, whereClause] = match;
+    const [, table, rest] = match;
     if (this.appendOnlyTables.get(table.toLowerCase())) {
       throw new Error(`APPEND_ONLY_VIOLATION: ${table} rows are immutable (demo emulated trigger)`);
     }
+    const returningIdx = findTopLevelKeyword(rest, "RETURNING");
+    const beforeReturning = returningIdx === -1 ? rest : rest.slice(0, returningIdx).trim();
+    const returningClause = returningIdx === -1 ? null : rest.slice(returningIdx + "RETURNING".length).trim();
+    const whereIdx = findTopLevelKeyword(beforeReturning, "WHERE");
+    const setClause = whereIdx === -1 ? beforeReturning : beforeReturning.slice(0, whereIdx).trim();
+    const whereClause = whereIdx === -1 ? null : beforeReturning.slice(whereIdx + "WHERE".length).trim();
+
     const rows = this.#table(table);
     const assignments = splitTopLevel(setClause).map((assignment) => assignment.split("="));
     let mutated = 0;
+    const returnedRows = [];
     for (const row of rows) {
       if (whereClause && !evalWhere(whereClause, params, row)) continue;
       for (const [lhs, rhs] of assignments) {
         row[lhs.trim()] = evalAssignmentRhs(rhs, params, row);
       }
       mutated += 1;
+      if (returningClause) {
+        returnedRows.push(projectProjection(returningClause, row));
+      }
     }
-    return { rows: [], rowCount: mutated };
+    return { rows: returningClause ? returnedRows : [], rowCount: mutated };
   }
 
   #delete(match, params) {
@@ -478,11 +515,13 @@ export class DemoStorageAdapter {
     }
     if (whereClause) rows = rows.filter((row) => evalWhere(whereClause, params, row));
 
-    // Bare aggregate: SELECT count(*) FROM t (no GROUP BY) → exactly one row.
-    if (/^count\(\*\)(::\w+)?$/i.test(projection.trim()) && !groupBy) {
-      const cast = projection.trim().match(/::(integer|bigint|int)/i);
+    // Bare aggregate: SELECT count(*) [AS alias] FROM t (no GROUP BY) → exactly one row.
+    const bareCountMatch = projection.trim().match(/^count\(\*\)(::\w+)?(?:\s+AS\s+(\w+))?$/i);
+    if (bareCountMatch && !groupBy) {
+      const cast = bareCountMatch[1];
+      const alias = bareCountMatch[2] || "count";
       const value = cast ? Number(rows.length) : rows.length;
-      return { rows: [{ count: value }], rowCount: 1 };
+      return { rows: [{ [alias]: value }], rowCount: 1 };
     }
     if (groupBy && /count\(\*\)/i.test(projection)) {
       const keys = groupBy.split(",").map((k) => k.trim().replace(/["`]/g, ""));
@@ -835,6 +874,30 @@ function parseColumnDefaults(body) {
     defaults.set(column, () => evalDefaultExpression(expr));
   }
   return defaults;
+}
+
+function parseUniqueKeySets(body) {
+  const keySets = [];
+  for (const part of splitTopLevel(body)) {
+    const text = part.trim().replace(/["`]/g, "");
+    const tableConstraint = text.match(/^(?:CONSTRAINT\s+\w+\s+)?(PRIMARY\s+KEY|UNIQUE)\s*\(([^)]+)\)/i);
+    if (tableConstraint) {
+      const cols = tableConstraint[2]
+        .split(",")
+        .map((c) => c.trim().split(/\s+/)[0])
+        .filter(Boolean);
+      if (cols.length > 0) keySets.push(cols);
+      continue;
+    }
+    if (/^(?:CONSTRAINT|PRIMARY\s+KEY|UNIQUE|CHECK|FOREIGN\s+KEY)\b/i.test(text)) continue;
+    const nameMatch = text.match(/^(\w+)\s+([\s\S]+)$/);
+    if (!nameMatch) continue;
+    const [, column, rest] = nameMatch;
+    if (/\bPRIMARY\s+KEY\b/i.test(rest) || /\bUNIQUE\b/i.test(rest)) {
+      keySets.push([column]);
+    }
+  }
+  return keySets;
 }
 
 /** Factory matching createPostgresAdapter(options) shape. */

@@ -134,6 +134,8 @@ export class OwnerApiClient {
     this.onUnauthorized = typeof onUnauthorized === "function" ? onUnauthorized : null;
     /** @type {string|null} in-memory only */
     this.csrfToken = null;
+    /** @type {string|null} in-memory only (cross-site iframe fallback when 3P cookies are blocked) */
+    this.bearerToken = null;
   }
 
   /** Store the per-session CSRF token returned by login / auth-me. */
@@ -144,6 +146,16 @@ export class OwnerApiClient {
 
   clearCsrfToken() {
     this.csrfToken = null;
+  }
+
+  /** Store the opaque session bearer token in memory only (never web storage). */
+  setBearerToken(token) {
+    this.bearerToken = typeof token === "string" && token.length > 0 ? token : null;
+    return this.bearerToken;
+  }
+
+  clearBearerToken() {
+    this.bearerToken = null;
   }
 
   /**
@@ -160,6 +172,9 @@ export class OwnerApiClient {
     const outgoing = { Accept: "application/json", ...headers };
     const mutating = ["POST", "PUT", "PATCH", "DELETE"].includes(method.toUpperCase());
     if (body !== undefined) outgoing["Content-Type"] = "application/json";
+    if (this.bearerToken && !outgoing.Authorization && !outgoing.authorization) {
+      outgoing.Authorization = `Bearer ${this.bearerToken}`;
+    }
     if (mutating && this.csrfToken) outgoing["x-csrf-token"] = this.csrfToken;
 
     let response;

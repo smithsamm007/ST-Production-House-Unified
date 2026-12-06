@@ -93,6 +93,7 @@ test("Task 3.8 Recovery Stack Integration and Adversarial Test Suite", async (t)
 
     // Apply all migrations
     await runner.runMigrations();
+    await adapter.query("DELETE FROM agents WHERE id ~ '^agent-(2[2-9]|3[0-9]|4[0-4])$'");
 
     // 1. Verifies isolated PG connection, migration chain, and schema upgrade behavior
     await t.test("verifies isolated PG connection, migration chain, and schema upgrade behavior", async () => {

@@ -17,6 +17,7 @@ test("Task 3.7 PostgreSQL 15 resilience acceptance",async(t)=>{
     const adapter=new PostgresAdapter({},pool);const runner=new MigrationRunner(adapter);await runner.runMigrations();assert.equal((await runner.runMigrations()).appliedCount,0);
     const ownerId=crypto.randomUUID(),otherOwnerId=crypto.randomUUID(),agentId=`res-agent-${Date.now()}`;
     await adapter.query(`INSERT INTO owners(id,email,password_hash) VALUES($1,$2,'x'),($3,$4,'x')`,[ownerId,`${ownerId}@test.invalid`,otherOwnerId,`${otherOwnerId}@test.invalid`]);
+    await adapter.query(`DELETE FROM agents WHERE id = 'agent-44'`);
     await adapter.query(`INSERT INTO agents(id,name,namespace) VALUES($1,$2,$3)`,[agentId,`RES_${Date.now()}`,`st.res.${Date.now()}`]);
     const repo=new PostgresResilienceRepository(adapter);const scope={ownerId,agentId,targetType:"provider",targetKey:"provider-a"};
     await repo.recordFailure(scope,{failureCode:"TIMEOUT",threshold:1,cooldownSeconds:1});

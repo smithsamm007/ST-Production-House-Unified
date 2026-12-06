@@ -27,7 +27,7 @@ async function buildHarness() {
   const production = new ProductionRepository(db);
 
   await db.query(
-    "INSERT INTO agents (id, name, namespace, enabled) VALUES ($1, $2, $3, $4)",
+    "INSERT INTO agents (id, name, namespace, enabled) VALUES ($1, $2, $3, $4) ON CONFLICT (id) DO NOTHING",
     ["agent-01", "JARVIS", "st.agent.jarvis", true]
   );
   const ownerId = randomUUID();

@@ -35,6 +35,7 @@ test("Task 3.6 durable provider quota PostgreSQL 15 acceptance", async (t) => {
       `INSERT INTO owners (id,email,password_hash) VALUES ($1,$2,'test'),($3,$4,'test')`,
       [ownerId, `quota-${ownerId}@test.invalid`, otherOwnerId, `quota-${otherOwnerId}@test.invalid`]
     );
+    await adapter.query("DELETE FROM agents WHERE id = 'agent-44'");
     await adapter.query(
       `INSERT INTO agents (id,name,namespace) VALUES ($1,$2,$3)`,
       [agentId, `QUOTA_${Date.now()}`, `st.quota.${Date.now()}`]

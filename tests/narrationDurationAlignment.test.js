@@ -294,7 +294,7 @@ test("worker loop → runner → executor carries the default-duration script", 
   const db = createDemoStorageAdapter();
   await runMigrations(db);
   const production = new ProductionRepository(db);
-  await db.query("INSERT INTO agents (id, name, namespace, enabled) VALUES ($1,$2,$3,$4)", ["agent-01", "ALIGN", "st.agent.align", true]);
+  await db.query("INSERT INTO agents (id, name, namespace, enabled) VALUES ($1,$2,$3,$4) ON CONFLICT (id) DO NOTHING", ["agent-01", "ALIGN", "st.agent.align", true]);
   const ownerId = randomUUID();
   await db.query("INSERT INTO owners (id,email,password_hash,role,status) VALUES ($1,$2,$3,$4,$5)", [ownerId, "owner@align.test", "x".repeat(64), "owner", "authenticated"]);
   const channelId = randomUUID();

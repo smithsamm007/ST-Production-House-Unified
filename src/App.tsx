@@ -123,6 +123,7 @@ export const App: React.FC = () => {
         busy={store.busy}
         sessionError={store.sessionError}
         sessionExpired={store.sessionExpired}
+        bootstrapAvailable={store.health?.bootstrapAvailable === true}
       />
     );
   }
