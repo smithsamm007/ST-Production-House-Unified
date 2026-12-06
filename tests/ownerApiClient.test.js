@@ -89,6 +89,19 @@ test("in-memory Bearer token is sent on requests and cleared on clearBearerToken
   assert.equal(fetchImpl.calls[1].init.headers.Authorization, undefined);
 });
 
+test("in-memory Bearer token is sent on requests and cleared on clearBearerToken", async () => {
+  const fetchImpl = recordingFetch(jsonResponse(200, { ok: true }));
+  const client = new OwnerApiClient({ fetchImpl });
+  client.setBearerToken("opaque-session-xyz");
+
+  await client.get("/api/auth/me");
+  assert.equal(fetchImpl.calls[0].init.headers.Authorization, "Bearer opaque-session-xyz");
+
+  client.clearBearerToken();
+  await client.get("/api/auth/me");
+  assert.equal(fetchImpl.calls[1].init.headers.Authorization, undefined);
+});
+
 test("401 is classified as unauthorized and triggers the session-expired hook", async () => {
   let unauthorizedCalls = 0;
   const client = new OwnerApiClient({

@@ -16,13 +16,20 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import request from "supertest";
 
+import { readdirSync } from "node:fs";
+import path from "node:path";
+
 import { createDemoStorageAdapter } from "../src/db/demoStorageAdapter.js";
 import { runMigrations } from "../src/db/index.js";
 
 test("DemoStorageAdapter handles parameterless ON CONFLICT DO NOTHING and enforces UNIQUE constraints", async () => {
   const db = createDemoStorageAdapter();
   const res = await runMigrations(db);
-  assert.equal(res.appliedCount, 50);
+  const expectedMigrationCount = readdirSync(path.resolve("sql"))
+    .filter((name) => /^\d{3}_[a-z0-9_]+\.sql$/.test(name))
+    .length;
+  assert.ok(res.appliedCount >= 50);
+  assert.equal(res.appliedCount, expectedMigrationCount);
 
   const agents = (await db.query("SELECT id, name, namespace FROM agents ORDER BY id")).rows;
   assert.equal(agents.length, 50);

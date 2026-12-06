@@ -8,9 +8,10 @@
  *   deterministic narration script (labelled planning text)
  *     → REAL speech synthesis (espeak-ng, local open-source emergency provider)
  *     → rate auto-calibration against REAL measured durations
- *     → REAL two-pass audio loudness normalization (ffmpeg loudnorm, linear
- *       applying pass -> -14 LUFS / -2.5 dBTP delivery headroom; the published
- *       QC contract stays -1 dBTP and is never relaxed to make a render pass)
+ *     → REAL audio loudness normalization (ffmpeg loudnorm EBU R128 measure
+ *       pass + calibrated linear volume gain and 4x oversampled alimiter
+ *       -> -14 LUFS / -2.5 dBTP delivery headroom; the published QC contract
+ *       stays -1 dBTP and is never relaxed to make a render pass)
  *     → REAL ffmpeg assembly (1920x1080 16:9 main video + 1080x1920 9:16 brand promo Reel)
  *     → REAL ffprobe inspection & ebur128/loudnorm loudness analysis of RENDERED files
  *       → evaluateEpisodeCompleteness (S-M41-01, S-M43-01 audio-coverage & technical QC)
@@ -57,6 +58,7 @@ import {
   selectGateLoudness,
   verifyAndCorrectDeliveredAudio,
 } from "../src/media/loudnessNormalization.js";
+import { buildMeasurementSnapshot } from "../src/production/productionCostTelemetry.js";
 
 const OUT_ROOT = "artifacts/rehearsal";
 const MAX_CALIBRATION_ATTEMPTS = 4;
@@ -236,6 +238,9 @@ function main() {
     fail("REHEARSAL_TARGET_UNSUPPORTED", `target must be one of 1800/2400/3000 (got ${targetSeconds})`);
   }
   for (const bin of ["espeak-ng", "ffmpeg", "ffprobe"]) requireBin(bin);
+
+  const startedMs = Date.now();
+  const startCpu = process.cpuUsage();
 
   const script = buildNarrationScript({ title: "Rehearsal Episode", targetDurationSeconds: targetSeconds });
   const tolerance = audioCoverageToleranceSeconds(targetSeconds);
@@ -421,7 +426,7 @@ function main() {
       settledMeasuredAudioSeconds: Number(calibration.measuredSeconds.toFixed(3)),
     },
     loudnessNormalization: {
-      pass: "real two-pass ffmpeg loudnorm (measuring pass, then a linear applying pass using measured_I/measured_TP/measured_LRA/measured_thresh), delivery target -14 LUFS / -2.5 dBTP for AAC headroom, 48 kHz",
+      pass: "real ffmpeg EBU R128 loudnorm measuring pass + calibrated linear volume gain and 4x oversampled alimiter (192 kHz true-peak limiting) -> delivery target -14 LUFS / -2.5 dBTP for AAC headroom, 48 kHz",
       targetIntegratedLufs: TARGET_LUFS,
       deliveryTruePeakDbtp: NORMALIZATION_TRUE_PEAK_DBTP,
       qcMaxTruePeakDbtp: MAX_TRUE_PEAK_DBTP,
@@ -514,10 +519,32 @@ function main() {
         referenceSeconds: brandReelVerdict.referenceSeconds,
       },
     },
+    resourceUsageAndCost: buildMeasurementSnapshot({
+      startedMs,
+      finishedMs: Date.now(),
+      cpuDeltaMicros: process.cpuUsage(startCpu),
+      gpuMinutes: null,
+      completedVideoSeconds: longformVerdict.videoSeconds,
+      storageBytesWritten: longformBytes.length + brandReelBytes.length,
+      storageBytesRetained: longformBytes.length + brandReelBytes.length,
+      objectCount: 2,
+      providerQuotaUsage: [
+        { provider: "espeak-ng", unit: "synthesis_calls", unitsConsumed: calibration.attempts.length },
+      ],
+      costBasis: "free_tier_zero_direct",
+      currency: "USD",
+      recordedCostMinor: 0,
+      environmentLabel: "media-rehearsal-runner",
+      measurementConditions: {
+        targetSeconds,
+        visualProvenance: "placeholder",
+      },
+    }),
     honestLimits: [
       "Placeholder visuals and planning narration prove the technical pipeline, not creative/editorial quality.",
       "No publishing, no receipts, no analytics: the owner approval gate (Rule 7) is untouched.",
       "Standalone brand promo Reel is asserted as 9:16 (1080x1920) and main longform as 16:9 (1920x1080).",
+      "Node child CPU usage of ffmpeg/espeak-ng external child processes and GPU time are reported honestly (gpuMinutes remains unknown unless GPU telemetry is provided).",
     ],
   };
 

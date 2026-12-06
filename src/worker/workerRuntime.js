@@ -77,6 +77,7 @@ export class DirectorWorkerRuntime {
     this.directorScope = [...directorScope];
     this.leaseSeconds = Math.max(5, Number(leaseSeconds) || 60);
     this.heartbeatSeconds = Math.max(1, Number(heartbeatSeconds) || 20);
+    this.recoveryIntervalSeconds = Math.max(5, Math.floor(this.leaseSeconds / 2));
     this.pollIntervalMs = Math.max(50, Number(pollIntervalMs) || 500);
     this.concurrency = Math.max(1, Math.min(10, Number(concurrency) || 1));
     this.maxPerDirector = Math.max(1, Number(maxPerDirector) || 1);
@@ -90,8 +91,9 @@ export class DirectorWorkerRuntime {
     this.running = false;
     this.startedAt = null;
     this.lastHeartbeatAt = 0;
+    this.lastRecoveryAt = 0;
     this.inFlight = new Map();
-    this.counters = { claimed: 0, completed: 0, failed: 0, blocked: 0, cancelled: 0, leaseLost: 0, checkpoints: 0, ticks: 0 };
+    this.counters = { claimed: 0, completed: 0, failed: 0, blocked: 0, cancelled: 0, leaseLost: 0, recoveredLeases: 0, checkpoints: 0, ticks: 0 };
     this.lastError = null;
   }
 
@@ -152,6 +154,7 @@ export class DirectorWorkerRuntime {
     this.startedAt = new Date();
     await this.register();
     await this.heartbeatNow({ state: WORKER_STATE.IDLE });
+    await this.recoverExpiredLeasesNow();
 
     const onAbort = () => {
       void this.stop({ reason: "Process signal" });
@@ -180,8 +183,32 @@ export class DirectorWorkerRuntime {
   }
 
   /**
-   * One bounded iteration: heartbeat, expire nothing, claim up to the remaining
-   * concurrency and execute. Public so tests can drive the loop deterministically.
+   * Reclaims expired/orphaned task leases on the DB clock so interrupted workers
+   * resume automatically without manual HTTP intervention (blueprint §19.7 / M7).
+   */
+  async recoverExpiredLeasesNow() {
+    if (typeof this.fleet?.recoverExpiredLeases !== "function") return [];
+    const directorId = this.directorScope.length === 1 ? this.directorScope[0] : null;
+    try {
+      const recovered = await this.fleet.recoverExpiredLeases({ directorId });
+      this.lastRecoveryAt = Date.now();
+      const count = Array.isArray(recovered) ? recovered.length : 0;
+      if (count > 0) {
+        this.counters.recoveredLeases += count;
+        this.#log("log", "DIRECTOR_WORKER_LEASES_RECOVERED", { count, directorId });
+      }
+      return Array.isArray(recovered) ? recovered : [];
+    } catch (error) {
+      this.#log("warn", "DIRECTOR_WORKER_LEASE_RECOVERY_FAILED", {
+        error: String(error?.code ?? error?.message ?? "RECOVERY_FAILED").slice(0, 160),
+      });
+      return [];
+    }
+  }
+
+  /**
+   * One bounded iteration: heartbeat, periodic lease recovery, claim up to the
+   * remaining concurrency and execute. Public so tests can drive deterministically.
    */
   async tickOnce() {
     this.counters.ticks += 1;
@@ -192,6 +219,10 @@ export class DirectorWorkerRuntime {
         await this.stop({ reason: "Owner restart request" });
         return { claimed: 0 };
       }
+    }
+
+    if (Date.now() - this.lastRecoveryAt >= this.recoveryIntervalSeconds * 1000) {
+      await this.recoverExpiredLeasesNow();
     }
 
     const worker = await this.repository.getWorker(this.workerKey);

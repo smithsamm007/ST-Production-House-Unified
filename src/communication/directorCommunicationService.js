@@ -377,15 +377,20 @@ export class DirectorCommunicationService {
     this._loaded = false;
   }
 
+  _convKey(ownerId, agentId) {
+    return `${ownerId || DEFAULT_OWNER_SCOPE}:${agentId}`;
+  }
+
   async _ensureLoaded() {
     if (this._loaded) return;
     this._loaded = true;
     if (!this.store) return;
     const saved = await this.store.loadAll();
     if (saved.conversations && typeof saved.conversations === "object") {
-      for (const [agentId, list] of Object.entries(saved.conversations)) {
+      for (const [key, list] of Object.entries(saved.conversations)) {
         if (Array.isArray(list)) {
-          this.conversations.set(agentId, list);
+          const scopedKey = key.includes(":") ? key : this._convKey(DEFAULT_OWNER_SCOPE, key);
+          this.conversations.set(scopedKey, list);
         }
       }
     }
@@ -394,8 +399,8 @@ export class DirectorCommunicationService {
   async _persist() {
     if (this.repository || !this.store) return;
     const obj = {};
-    for (const [agentId, list] of this.conversations.entries()) {
-      obj[agentId] = list;
+    for (const [key, list] of this.conversations.entries()) {
+      obj[key] = list;
     }
     await this.store.saveAll({ conversations: obj });
     // Confirm the bytes landed; a silent write failure must surface.
@@ -408,14 +413,15 @@ export class DirectorCommunicationService {
   async _history(ownerId, agentId) {
     if (this.repository) return this.repository.listMessages(ownerId, agentId);
     await this._ensureLoaded();
-    return [...(this.conversations.get(agentId) ?? [])];
+    return [...(this.conversations.get(this._convKey(ownerId, agentId)) ?? [])];
   }
 
   async _append(ownerId, agentId, message) {
     if (this.repository) return this.repository.appendMessage(ownerId, agentId, message);
     await this._ensureLoaded();
-    const latest = this.conversations.get(agentId) ?? [];
-    this.conversations.set(agentId, [...latest, message]);
+    const key = this._convKey(ownerId, agentId);
+    const latest = this.conversations.get(key) ?? [];
+    this.conversations.set(key, [...latest, message]);
     await this._persist();
     return { message, created: true };
   }
@@ -428,7 +434,7 @@ export class DirectorCommunicationService {
     if (!agentId || !VALID_AGENT_ID_RE.test(agentId)) return [];
     if (this.repository) return this.repository.listMessages(ownerId, agentId);
     await this._ensureLoaded();
-    return [...(this.conversations.get(agentId) ?? [])];
+    return [...(this.conversations.get(this._convKey(ownerId, agentId)) ?? [])];
   }
 
   async handleOwnerMessage({

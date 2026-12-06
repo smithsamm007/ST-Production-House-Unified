@@ -90,6 +90,11 @@ import { createEccQueueRouter } from "../api/eccQueueRouter.js";
 import { PostgresEccQueueRepository } from "../forge/postgresEccQueueRepository.js";
 import { createCommercialRouter } from "../api/commercialRouter.js";
 import { PostgresCommercialRepository } from "../commercial/postgresCommercialRepository.js";
+import { createTelemetryRouter } from "../api/telemetryRouter.js";
+import { PostgresTelemetryRepository } from "../production/postgresTelemetryRepository.js";
+import { createContinuityRouter } from "../api/continuityRouter.js";
+import { PostgresContinuityRepository } from "../characters/postgresContinuityRepository.js";
+import { isObjectStorageConfigured } from "../storage/objectStorage.js";
 
 const app = express();
 app.disable("x-powered-by");
@@ -1027,6 +1032,14 @@ app.get("/api/health", async (req, res) => {
       declared: isSecretManagerConfigured(),
       bound: oauthSecretManager !== null,
       nonDurable: oauthSecretManager?.nonDurable === true,
+    },
+    objectStorage: {
+      configured: isObjectStorageConfigured(),
+    },
+    runtimePlanes: {
+      workersEnabled: process.env.STPH_ENABLE_WORKERS === "1",
+      directorWorkersEnabled: process.env.STPH_DIRECTOR_WORKERS === "1",
+      scheduleTriggerEnabled: process.env[SCHEDULE_TRIGGER_ENABLED_ENV] === "1",
     },
     timestamp: new Date().toISOString(),
   });
@@ -2304,6 +2317,79 @@ app.use(
     const router = getCommercialRouter();
     if (!router) {
       return res.status(503).json({ error: "COMMERCIAL_STORAGE_UNAVAILABLE" });
+    }
+    return router(req, res, next);
+  }
+);
+
+// Render, Compute, Storage, Quota & Cost Telemetry (Blueprint §19.3, §19.8 M11, Gap G10).
+let telemetryRouter = null;
+function getTelemetryRouter() {
+  if (!telemetryRouter) {
+    if (!postgres?.pool) return null;
+    telemetryRouter = createTelemetryRouter({
+      repository: new PostgresTelemetryRepository(postgres.pool),
+      verifyCsrf: (req) => req.forgeCsrfVerified === true,
+      getOwnerId: (req) => req.forgeSession?.id ?? null,
+      recordAuditEvent,
+    });
+  }
+  return telemetryRouter;
+}
+
+app.use(
+  "/api/telemetry",
+  (req, res, next) => {
+    if (process.env.NODE_ENV === "production" && !postgres?.pool) {
+      return res.status(503).json({
+        error: "TELEMETRY_STORAGE_UNAVAILABLE",
+      });
+    }
+    return next();
+  },
+  authenticateOwner,
+  createForgeOwnerSessionGate({ findOwnerById: (id) => ownersRepo.findById(id) }),
+  forgeCsrfGuard,
+  (req, res, next) => {
+    const router = getTelemetryRouter();
+    if (!router) {
+      return res.status(503).json({ error: "TELEMETRY_STORAGE_UNAVAILABLE" });
+    }
+    return router(req, res, next);
+  }
+);
+
+// Character Reference Sets & World Continuity Store (Blueprint §19.3, §19.8 M3, Gaps G6 & G7).
+let continuityRouter = null;
+function getContinuityRouter() {
+  if (!continuityRouter) {
+    if (!postgres?.pool) return null;
+    continuityRouter = createContinuityRouter({
+      repository: new PostgresContinuityRepository(postgres.pool),
+      verifyCsrf: (req) => req.forgeCsrfVerified === true,
+      getOwnerId: (req) => req.forgeSession?.id ?? null,
+    });
+  }
+  return continuityRouter;
+}
+
+app.use(
+  "/api/continuity",
+  (req, res, next) => {
+    if (process.env.NODE_ENV === "production" && !postgres?.pool) {
+      return res.status(503).json({
+        error: "CONTINUITY_STORAGE_UNAVAILABLE",
+      });
+    }
+    return next();
+  },
+  authenticateOwner,
+  createForgeOwnerSessionGate({ findOwnerById: (id) => ownersRepo.findById(id) }),
+  forgeCsrfGuard,
+  (req, res, next) => {
+    const router = getContinuityRouter();
+    if (!router) {
+      return res.status(503).json({ error: "CONTINUITY_STORAGE_UNAVAILABLE" });
     }
     return router(req, res, next);
   }

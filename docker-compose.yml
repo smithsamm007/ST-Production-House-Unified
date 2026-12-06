@@ -1,0 +1,187 @@
+# ST Production House — Deployable Multi-Plane Cloud Topology (G12)
+# Blueprint §8.1 Separation of Planes & §19.7 Seven-Plane Cloud Independence
+#
+# Supply external secrets and credentials via host environment / Vault / KMS
+# (never hardcode real secrets in this file — Rule 17).
+#
+# Usage:
+#   Core stack (managed external S3 such as Cloudflare R2 or Backblaze B2):
+#     docker compose up -d
+#   With optional local self-hosted MinIO S3 profile for staging/VPS:
+#     docker compose --profile local-s3 up -d
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${PGDATABASE:-stph}
+      POSTGRES_USER: ${PGUSER:-stph}
+      POSTGRES_PASSWORD: ${PGPASSWORD:?Set PGPASSWORD in deployment env}
+    volumes:
+      - stph_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  migrate:
+    build:
+      context: .
+      target: control-plane
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: ${DATABASE_URL:-postgres://${PGUSER:-stph}:${PGPASSWORD}@postgres:5432/${PGDATABASE:-stph}}
+      PGSSLMODE: ${PGSSLMODE:-disable}
+    command: ["npm", "run", "migrate"]
+
+  control-plane:
+    build:
+      context: .
+      target: control-plane
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: ${PORT:-3000}
+      DATABASE_URL: ${DATABASE_URL:-postgres://${PGUSER:-stph}:${PGPASSWORD}@postgres:5432/${PGDATABASE:-stph}}
+      PGSSLMODE: ${PGSSLMODE:-disable}
+      STPH_STRICT_POSTGRES: "1"
+      # Workers and scheduler run in dedicated planes below:
+      STPH_ENABLE_WORKERS: "0"
+      STPH_DIRECTOR_WORKERS: "0"
+      STPH_ENABLE_SCHEDULE_TRIGGER: "0"
+      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}
+      SESSION_SECRET_REF: ${SESSION_SECRET_REF:-}
+      MFA_ENCRYPTION_KEY: ${MFA_ENCRYPTION_KEY:-}
+      STPH_SECRET_MANAGER_ADAPTER: ${STPH_SECRET_MANAGER_ADAPTER:-}
+      STPH_SECRET_MANAGER_VAULT_ADDRESS: ${STPH_SECRET_MANAGER_VAULT_ADDRESS:-}
+      STPH_SECRET_MANAGER_VAULT_MOUNT: ${STPH_SECRET_MANAGER_VAULT_MOUNT:-secret}
+      STPH_SECRET_MANAGER_VAULT_TOKEN_FILE: ${STPH_SECRET_MANAGER_VAULT_TOKEN_FILE:-}
+      STPH_OBJECT_STORAGE_ENDPOINT: ${STPH_OBJECT_STORAGE_ENDPOINT:-}
+      STPH_OBJECT_STORAGE_BUCKET: ${STPH_OBJECT_STORAGE_BUCKET:-}
+      STPH_OBJECT_STORAGE_REGION: ${STPH_OBJECT_STORAGE_REGION:-auto}
+      STPH_OBJECT_STORAGE_ACCESS_KEY_ID: ${STPH_OBJECT_STORAGE_ACCESS_KEY_ID:-}
+      STPH_OBJECT_STORAGE_SECRET_ACCESS_KEY: ${STPH_OBJECT_STORAGE_SECRET_ACCESS_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      ALLOW_LIVE_PUBLISHING: ${ALLOW_LIVE_PUBLISHING:-false}
+      DEFAULT_PUBLISHING_MODE: ${DEFAULT_PUBLISHING_MODE:-private}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/ready').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  scheduler:
+    build:
+      context: .
+      target: scheduler
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      control-plane:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      STPH_INSTANCE_ID: ${STPH_SCHEDULER_INSTANCE_ID:-cloud-scheduler-1}
+      DATABASE_URL: ${DATABASE_URL:-postgres://${PGUSER:-stph}:${PGPASSWORD}@postgres:5432/${PGDATABASE:-stph}}
+      PGSSLMODE: ${PGSSLMODE:-disable}
+      STPH_SCHEDULER_TICK_MINUTES: ${STPH_SCHEDULER_TICK_MINUTES:-15}
+      STPH_APPROVAL_WORKER_INTERVAL_MS: ${STPH_APPROVAL_WORKER_INTERVAL_MS:-30000}
+      STPH_NOTIFICATION_WORKER_INTERVAL_MS: ${STPH_NOTIFICATION_WORKER_INTERVAL_MS:-15000}
+      STPH_REPORT_SCHEDULER_INTERVAL_MS: ${STPH_REPORT_SCHEDULER_INTERVAL_MS:-60000}
+
+  worker:
+    build:
+      context: .
+      target: media-worker
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    volumes:
+      - stph_media_scratch:/var/lib/stph/media
+    environment:
+      NODE_ENV: production
+      STPH_INSTANCE_ID: ${STPH_WORKER_INSTANCE_ID:-cloud-worker-1}
+      DATABASE_URL: ${DATABASE_URL:-postgres://${PGUSER:-stph}:${PGPASSWORD}@postgres:5432/${PGDATABASE:-stph}}
+      PGSSLMODE: ${PGSSLMODE:-disable}
+      STPH_ENABLE_WORKERS: "1"
+      STPH_DIRECTOR_WORKERS: "1"
+      STPH_ENABLE_REAL_MEDIA: ${STPH_ENABLE_REAL_MEDIA:-1}
+      STPH_ENABLE_LOCAL_MOTION: ${STPH_ENABLE_LOCAL_MOTION:-0}
+      STPH_MEDIA_ROOT: /var/lib/stph/media
+      STPH_WORKER_CONCURRENCY: ${STPH_WORKER_CONCURRENCY:-1}
+      STPH_WORKER_LEASE_SECONDS: ${STPH_WORKER_LEASE_SECONDS:-120}
+      STPH_WORKER_POLL_MS: ${STPH_WORKER_POLL_MS:-5000}
+      STPH_OBJECT_STORAGE_ENDPOINT: ${STPH_OBJECT_STORAGE_ENDPOINT:-}
+      STPH_OBJECT_STORAGE_BUCKET: ${STPH_OBJECT_STORAGE_BUCKET:-}
+      STPH_OBJECT_STORAGE_REGION: ${STPH_OBJECT_STORAGE_REGION:-auto}
+      STPH_OBJECT_STORAGE_ACCESS_KEY_ID: ${STPH_OBJECT_STORAGE_ACCESS_KEY_ID:-}
+      STPH_OBJECT_STORAGE_SECRET_ACCESS_KEY: ${STPH_OBJECT_STORAGE_SECRET_ACCESS_KEY:-}
+      STPH_REQUIRE_OBJECT_STORAGE: ${STPH_REQUIRE_OBJECT_STORAGE:-0}
+
+  watchdog:
+    build:
+      context: .
+      target: watchdog
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      control-plane:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      STPH_INSTANCE_ID: ${STPH_WATCHDOG_INSTANCE_ID:-cloud-watchdog-1}
+      DATABASE_URL: ${DATABASE_URL:-postgres://${PGUSER:-stph}:${PGPASSWORD}@postgres:5432/${PGDATABASE:-stph}}
+      PGSSLMODE: ${PGSSLMODE:-disable}
+      STPH_CONTROL_PLANE_HEALTH_URL: http://control-plane:3000/api/ready
+      STPH_ALLOW_INTERNAL_HTTP: "1"
+      STPH_WATCHDOG_INTERVAL_MS: ${STPH_WATCHDOG_INTERVAL_MS:-30000}
+      STPH_WATCHDOG_STALE_JOB_MINUTES: ${STPH_WATCHDOG_STALE_JOB_MINUTES:-30}
+      STPH_OBJECT_STORAGE_ENDPOINT: ${STPH_OBJECT_STORAGE_ENDPOINT:-}
+      STPH_OBJECT_STORAGE_BUCKET: ${STPH_OBJECT_STORAGE_BUCKET:-}
+      STPH_OBJECT_STORAGE_REGION: ${STPH_OBJECT_STORAGE_REGION:-auto}
+      STPH_OBJECT_STORAGE_ACCESS_KEY_ID: ${STPH_OBJECT_STORAGE_ACCESS_KEY_ID:-}
+      STPH_OBJECT_STORAGE_SECRET_ACCESS_KEY: ${STPH_OBJECT_STORAGE_SECRET_ACCESS_KEY:-}
+
+  minio:
+    image: minio/minio:RELEASE.2025-02-28T09-55-16Z
+    profiles: ["local-s3"]
+    restart: unless-stopped
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Set MINIO_ROOT_USER when local-s3 profile is active}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Set MINIO_ROOT_PASSWORD when local-s3 profile is active}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - stph_minio_data:/data
+
+volumes:
+  stph_pgdata:
+  stph_media_scratch:
+  stph_minio_data:
