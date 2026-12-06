@@ -126,7 +126,17 @@ export async function applyCanonicalMigrations(adapter) {
   return new MigrationRunner(adapter).runMigrations();
 }
 
-/** Seeds a small, representative dataset the drill digests (real rows only). */
+/**
+ * Seeds a small, representative dataset the drill digests (real rows only).
+ *
+ * The canonical catalogue is seeded to exactly `MAX_AGENTS` (50) Directors by
+ * `sql/050_seed_50_directors.sql`, and `enforce_agent_cap()` (sql/001) rejects
+ * any 51st row with `AGENT_CAP_REACHED`. The drill therefore must not assume an
+ * insert is possible: when the catalogue is already at the cap it marks one
+ * existing Director row instead of exceeding the charter limit. Either way the
+ * drill writes the row it digests — nothing is fabricated and the cap is never
+ * bypassed.
+ */
 export async function seedDrillData(adapter, suffix) {
   const email = `drill-owner-${suffix}@drill.invalid`;
   const agentName = `DRILL_AGENT_${suffix}`;
@@ -135,10 +145,21 @@ export async function seedDrillData(adapter, suffix) {
     "INSERT INTO owners(id, email, password_hash) VALUES ($1, $2, 'drill-not-a-real-hash')",
     [crypto.randomUUID(), email]
   );
-  await adapter.query(
-    "INSERT INTO agents(id, name, namespace) VALUES ($1, $2, $3)",
-    [crypto.randomUUID(), agentName, namespace]
-  );
+  try {
+    await adapter.query(
+      "INSERT INTO agents(id, name, namespace) VALUES ($1, $2, $3)",
+      [crypto.randomUUID(), agentName, namespace]
+    );
+  } catch (error) {
+    if (!String(error?.message).includes("AGENT_CAP_REACHED")) throw error;
+    const updated = await adapter.query(
+      `UPDATE agents SET name = $1, namespace = $2
+        WHERE id = (SELECT id FROM agents ORDER BY id ASC LIMIT 1)
+        RETURNING id`,
+      [agentName, namespace]
+    );
+    if (updated.rowCount !== 1) throw error;
+  }
   return { email, agentName };
 }
 
