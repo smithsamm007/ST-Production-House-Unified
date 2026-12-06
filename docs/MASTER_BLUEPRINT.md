@@ -1,6 +1,6 @@
 # ST Production House — Master Blueprint
 
-**Version:** 2.2 · **Status:** CANONICAL · **Established:** 2026-11-27 · **Amended:** 2026-12-04
+**Version:** 2.3 · **Status:** CANONICAL · **Established:** 2026-11-27 · **Amended:** 2026-12-06
 **Owner:** the single Owner of ST Production House
 **Supersedes:** Master Blueprint v1 (2026-09), retained in Git history
 
@@ -19,7 +19,7 @@
 
 | Property | Value |
 |---|---|
-| Scope | Product vision, business model, executive organisation, authority, Director architecture, production lifecycle, cloud architecture, distribution, revenue, security, evidence, recovery, roadmap; free-first operations, independent Director media businesses and capacity acceptance (§19) |
+| Scope | Product vision, business model, executive organisation, authority, Director architecture, production lifecycle, cloud architecture, distribution, revenue, security, evidence, recovery, roadmap; free-first operations, independent Director media businesses and capacity acceptance (§19); the digital marketing and brand collaboration line (§20) |
 | Audience | Owner, ECC, HERMES, Directors, coding agents, human contributors |
 | Authority | Canonical for product and business intent; subordinate to `AGENTS.md` on safety |
 | Change control | Owner-only amendment, documented in §18 |
@@ -60,15 +60,21 @@ Every claim in this repository uses exactly these labels:
 
 ### 1.1 Definition
 
-> **ST Production House is an Owner-controlled, cloud-native, autonomous AI
-> animation and media company that operates multiple independent creative
+> **ST Production House is an Owner-controlled, cloud-native, AI-powered media
+> and digital marketing company that operates multiple independent creative
 > universes across multiple niches, languages and distribution platforms.**
 >
-> It continuously researches opportunities, develops original intellectual
-> property, creates animated content, distributes it, grows audiences and manages
-> commercial opportunities through platform monetisation, affiliate marketing,
-> sponsorships, brand collaborations, brand promotions, licensing and other
-> approved revenue models.
+> It runs two connected business lines (§2.5). **(1) Original multi-platform
+> media production:** it researches opportunities, develops original intellectual
+> property, creates animated content and distributes it. **(2) Digital marketing
+> and brand collaboration:** it prepares and runs sponsored campaigns, brand
+> collaborations, brand promotions, affiliate campaigns and licensing for those
+> audiences. The two lines feed each other — audiences make brand work valuable,
+> and brand income funds production — and each is governed by its own gates (§20).
+>
+> It operates continuously without depending on the Owner's computer or daily
+> presence, subject to explicit financial, security, legal, platform and
+> publishing policies.
 >
 > It operates continuously without depending on the Owner's computer or daily
 > presence, subject to explicit financial, security, legal, platform and
@@ -78,7 +84,9 @@ Every claim in this repository uses exactly these labels:
 
 Build a media company that produces original animated content at industrial
 reliability, in several languages, under several independent brands, across
-several platforms — while remaining fully owner-governed and evidence-disciplined.
+several platforms, and turns the audiences it earns into a second business line —
+digital marketing and brand collaboration — while remaining fully owner-governed
+and evidence-disciplined.
 
 ### 1.3 What ST is not
 
@@ -136,6 +144,30 @@ opportunities as extensions).
   own brand, accounts, audience, commercial strategy and P&L.
 - The company is the sum of its universes; the Owner is the only entity above them.
 
+### 2.5 Two connected business lines
+
+ST is one company with two lines of business, and they are deliberately coupled:
+
+| Line | What it does | Primary evidence | Governing sections |
+|---|---|---|---|
+| **1. Original media production** | Researches, develops, produces and distributes original animated media across platforms and languages | Artifacts, QC verdicts, publishing receipts, platform records | §6–§10 |
+| **2. Digital marketing and brand collaboration** | Sells sponsored, promotional, affiliate and licensed work to brands, using the audiences line 1 earns | Campaign records, disclosure evidence, delivered assets, brand reports, payment records | §11, §20 |
+
+The coupling is directional and honest in both directions:
+
+- **Audiences make brand work valuable.** A marketing proposal may cite only
+  audited, platform-reported reach and engagement (§11.3, §20.3 stage 2). No
+  audience claim is invented, projected or inferred from views.
+- **Brand income funds production.** Received commercial income is recorded in the
+  same financial model as production cost (§11.3), and it never becomes a licence
+  to relax QC, the publishing gate (§4.5) or the free-first rule (§19.6).
+
+The two lines are not two companies and do not create a second authority. Line 2 is
+additional scope under the same Owner, the same executives (§3) and the same
+reserved decisions (§4.3); §20 defines its roles, workflow, gates and risks.
+Line 2 is **not operational**: no brand client, campaign, contract or payment
+exists (§20.10).
+
 ---
 
 ## 3. Executive organisation
@@ -157,6 +189,11 @@ Disagreement escalates to the Owner.
 Ultimate authority. Reserved decisions (§4.3) are never delegated by silence,
 convenience, or an agent's judgement.
 
+In the marketing line (§20) the Owner is the only party who approves brand
+outreach, signs contracts, accepts terms, handles money and issues invoices.
+Those acts are reserved in substance even where §4.3 does not name them word for
+word, because each one commits ST financially, legally or publicly.
+
 ### 3.2 ECC — Chief Engineering Executive
 
 | Responsibility | Detail |
@@ -169,6 +206,7 @@ convenience, or an agent's judgement.
 | Cloud architecture, DevOps, CI/CD | Runtimes, deployment, pipelines, environments |
 | Reliability, observability, recovery | Monitoring, watchdogs, incident response, restore |
 | Engineering evidence and risk reporting | Delivery evidence, technical risk, status to Owner |
+| Marketing systems | Campaign tracking, disclosure checks and brand reporting systems (§20.2), as engineering work requested through the queue in §19.5 |
 
 **ECC must not become the creative Managing Director.** ECC holds no creative,
 audience, commercial or publishing authority, and cannot widen its own authority.
@@ -183,7 +221,7 @@ audience, commercial or publishing authority, and cannot widen its own authority
 | Production scheduling and prioritisation | Per-Director schedules within declared limits |
 | Quality and delivery coordination | QC acceptance, rework decisions |
 | Audience and business performance | Performance review, learning |
-| Commercial opportunity coordination | Campaigns, partnerships, sponsorships |
+| Commercial opportunity coordination | Campaigns, partnerships, sponsorships: finds opportunities, prepares proposals, coordinates campaigns and tracks deliverables (§20.2–§20.3) — drafting and research only, never contacting a real brand or accepting terms without Owner approval |
 | Delegated operational decisions | Only inside an active, versioned Owner policy |
 | Exception management and Owner reporting | Escalation, blocked work, incidents |
 
@@ -197,6 +235,11 @@ Each Director owns one creative universe: its niche, sub-niches, genres, themes,
 languages, audience, creative identity, brand, characters, IP, story worlds,
 continuity, production teams, workflows, publishing configuration, commercial
 strategy and performance/financial records. See §5.
+
+In the marketing line a Director **judges brand fit for its own universe** and
+owns its campaign creative (§20.2, §20.5). Brand fit is a Directorial judgement,
+not a house-wide setting, because a brand acceptable to one universe can damage
+another.
 
 ### 3.5 Communication contracts between the two domains
 
@@ -320,6 +363,11 @@ opportunities.
 The **publishing destinations** element is specified in full by the per-Director
 distribution profile in [§10.4](#104-per-director-multi-platform-distribution-profiles):
 one profile per Director per platform, versioned with the charter.
+
+The **commercial opportunities** element includes a **brand-fit profile** — the
+categories a Director will and will not work with, and its exclusions — specified
+in [§20.5](#205-connection-to-the-media-line). It is part of the charter for the
+same reason the distribution profile is: it changes what the Director may publish.
 
 ### 5.3 Capacity and expansion
 
@@ -678,6 +726,9 @@ only after explicit Owner approval.
 - Affiliate links: HTTPS only, allowlisted domain, no embedded credentials, standard
   port, no private hosts, disclosure bound verbatim, redirect/SSRF inspection.
 - Main-video promotion is an explicit Owner decision at intake (Rule 9), never implied.
+- The marketing line's roles, eight-stage workflow, disclosure gate and financial
+  treatment are specified in §20. A campaign record never becomes income by
+  existing: only §11.3 classes with a source record count.
 
 ### 11.3 Financial reporting model
 
@@ -833,7 +884,7 @@ blueprint revision that introduced §10.4.**
 
 ---
 
-## 16. Implementation status (2026-11-27)
+## 16. Implementation status (audited 2026-11-27; corrected 2026-12-06)
 
 > **Basis:** code-and-record inspection of the repository at this date. Runtime
 > suites were **not** re-executed for this document (no dependency install, no
@@ -858,7 +909,8 @@ blueprint revision that introduced §10.4.**
 | Media executors (TTS, visual, motion, FFmpeg, FFprobe, QC) | IMPLEMENTED (OFFLINE) | `src/media/**`; real renders recorded: 1,890 s long-form + three 30 s shorts |
 | Deterministic pipeline and content planning | IMPLEMENTED (OFFLINE) | `src/pipeline/**`, `src/jarvis/**`, `src/aiNews/**` |
 | Publishing approval, receipts, four official adapters, destination routing | CONTRACT-ONLY | `src/publishing/*Publisher.js`, `sql/043`, `sql/047` |
-| Campaign intake and affiliate link safety | IMPLEMENTED (OFFLINE) | `src/promotion/campaignIntake.js` |
+| Campaign intake and affiliate link safety | IMPLEMENTED (OFFLINE) | `src/promotion/campaignIntake.js`, `src/promotion/campaignIntakeRegistry.js`; `tests/campaignIntake.test.js` |
+| Per-Director commercial programs and the 9-class financial ledger | IMPLEMENTED (OFFLINE) | `sql/049_commercial_ledger.sql`, `src/commercial/**`, `src/api/commercialRouter.js`; `tests/commercialLedger.test.js`. No real campaign, contract or payment record exists |
 | Analytics storage and ingestion boundary | IMPLEMENTED (OFFLINE) | `sql/027`, `src/analytics/**` |
 | Autonomous engineering loop (backlog → lanes → exact-head merge) | IMPLEMENTED (OFFLINE) | `src/orchestration/**`, `.github/workflows/**` |
 
@@ -876,7 +928,7 @@ Director cutover procedures.
 | Multi-language production and localisation (§6) | No code |
 | Cloud runtime: deployment, managed DB, object storage, separate scheduler/watchdog (§8–9) | No infrastructure manifest of any kind |
 | Any live platform receipt (§10) | No account connected; no upload ever performed |
-| Revenue domain (§11) | No revenue, commission, sponsorship or licensing schema exists |
+| Revenue domain (§11) | **Corrected 2.3:** the per-Director commercial program and 9-class ledger schema does exist offline (`sql/049`, `src/commercial/**`, §19.10 G2); what does not exist is any real revenue, contract, commission or payment record, and there is no invoicing, reconciliation or brand-report system (§20.10) |
 | Real platform analytics collection (§7 stage 8) | No official collector |
 | Community management | No code |
 
@@ -916,7 +968,7 @@ a proven offline media chain and contract-complete publishing adapters. It is **
 | **Descriptor** | Verified metadata record for a media artifact |
 | **Main video** | The primary long-form production of a release |
 | **Reel** | Short-form promotional asset; one logical Reel per product identity |
-| **Campaign** | Business record for a promotion, affiliate or sponsorship engagement |
+| **Campaign** | Business record for a promotion, affiliate or sponsorship engagement (§11.2); it is a record, never an asset and never income (§20.7) |
 | **Evidence ledger** | Append-only, hash-chained record of governed events |
 | **Receipt** | Platform-native response proving a submission or publication |
 | **Lease** | Time-bounded claim on a job by one worker; reclaimable on expiry |
@@ -934,6 +986,11 @@ a proven offline media chain and contract-complete publishing adapters. It is **
 | **Distribution profile** | A Director's per-platform record: account, language/region, formats, destination, disclosure defaults, status (§10.4) |
 | **Shared platform quota** | A quota owned by the platform project, not one account, allocated fairly across Directors (§10.4.5) |
 | **`live_enabled`** | A profile state that requires a stored real platform receipt; never inferred (§10.4.2) |
+| **Brand client** | A company or organisation that buys sponsored, promotional, affiliate or licensed work from ST under a campaign record; the Owner is the only party who may sign with one (§20.2) |
+| **Brand-fit profile** | A Director's declared brand categories and exclusions — what its universe will and will not be associated with — part of the charter (§5.2, §20.5) |
+| **Sponsored content** | Any episode, integration, animation, reel or placement that ST is paid, or receives value, to produce or publish; it always carries a disclosure check (§20.6) |
+| **Disclosure check** | The blocking pre-publish verification that a sponsored or affiliate placement carries the required in-content and metadata disclosure for its platform; a failure stops approval (§20.6) |
+| **Commercial calendar** | The per-Director schedule of sponsored and commercial slots, used to stop brand work from crowding out organic content (§20.5) |
 
 ---
 
@@ -942,6 +999,7 @@ a proven offline media chain and contract-complete publishing adapters. It is **
 | Version | Date | Change | Author |
 |---|---|---|---|
 | 1.0 | 2026-09 | Initial master vision mapped to repository state; delivered/in-progress/not-started status map; provider fallback chain; publishing and monetisation rules; standing prohibitions | Owner instruction |
+| 2.3 | 2026-12-06 | Adds §20 (digital marketing and brand collaboration line) and the two-line framing in §1.1, §1.2 and §2.5: scope; Owner/HERMES/Director/ECC roles with the draft-but-do-not-contact boundary; the eight-stage marketing workflow with inputs, outputs, evidence and gates; affiliate and licensing variants; the link to the media line, including the brand-promotion Reel as default sponsor slot, the commercial calendar and per-Director brand-fit profiles; disclosure as a blocking pre-publish check with an explicit legal-verification duty; the separated financial model and its professional-advice boundary; six risks; Now/Next/Later sequencing with an explicit prohibition on building brand workflows before real content and an audience exist; an implementation-status audit (implemented / contract-only / documented-only / not built) with file paths; future work F8–F19; and recorded conflicts with their resolutions. Extends §3.1–§3.4, §5.2, §11.2, §16.1 and §17. Corrects two stale status statements (§16.3 revenue row, §19.9 A8) that contradicted §19.10 G2. No code, schema, credential, workflow or authority change | Owner instruction |
 | 2.2 | 2026-12-04 | Adds §19 (independent Director media companies and free-first cloud operations): product identity reconciliation; per-Director account estates and the three-valued capability matrix; the long-form animation capability table with the per-production measurement duty; HERMES internal and external duties under versioned policies; ECC and coding-agent duties with the durable engineering request queue; the twelve free-first principles with the trial and no-unlimited-free rules; the seven cloud planes and the resource envelope; eleven capacity measurements including maximum sustainable volume; the eight-condition acceptance definition; and a sixteen-item gap register G1–G16. Extends §13.3's non-claims and records the 2026-12-04 repair of §16.4 blocker 1. No code, schema or authority change | Owner instruction |
 | 2.1 | 2026-11-27 | Adds §10.4 per-Director multi-platform distribution profiles (profile record, six-state lifecycle with existing-enum reconciliation, credential and token lifecycle, capability record, isolation and shared platform quotas, unverified platform requirements, charter linkage, Now/Next/Later status) and §15.3 future tasks. No code or schema change | Owner instruction |
 | 2.0 | 2026-11-27 | Established as canonical. Adds: company definition and mission; business model and financial discipline; ECC/HERMES executive organisation with explicit may/may-not and communication contracts; authority matrix with routine/delegated/reserved classes and the delayed-decision procedure; Director configuration schema and 50-capacity model; multi-language and multi-niche strategy; nineteen-step lifecycle with per-stage evidence; cloud plane separation and component requirements; free-tier honesty; twelve 24/7 requirements; platform capability matrix and honesty laws; five revenue streams and nine-class financial reporting; security and compliance table; evidence classes and non-claims; recovery mechanisms; ten-phase roadmap with acceptance evidence; glossary; status re-verified and expanded. Preserves v1's status discipline, fallback chain, Reel/promotion rules and standing prohibitions | Owner instruction |
@@ -1215,7 +1273,7 @@ Acceptance requires durable evidence for every row:
 | A5 | Production jobs recover after interruption | The M7 drill | **NOT MET** — mechanisms exist offline only |
 | A6 | Quotas and costs are controlled | M11 plus enforced caps and a verified wait/resume | **NOT MET** |
 | A7 | Publishing occurs only through authorised integrations | Gate audit trail plus a real receipt | **NOT MET** — no account connected; no upload ever performed |
-| A8 | Commercial records distinguish actual revenue from estimates | §11.3 classification applied to real records | **NOT MET** — no revenue schema exists |
+| A8 | Commercial records distinguish actual revenue from estimates | §11.3 classification applied to real records | **NOT MET** — the 9-class ledger schema and classification exist offline (`sql/049`, `src/commercial/**`); no real commercial record exists, so nothing is proven end to end |
 
 ### 19.10 Implementation gap register
 
@@ -1252,6 +1310,254 @@ publishing, spending or the operating model.
 
 ---
 
-*End of canonical blueprint. Implementation status is §16; the governing safety law
-remains `AGENTS.md`. Nothing in this document asserts that ST is operational,
-autonomous, monetised or production-ready.*
+## 20. Digital Marketing and Brand Collaboration Line
+
+**Normative.** This section defines ST's second business line. It **extends** §1,
+§2, §3, §5.2, §11 and §16 and replaces nothing; every earlier clause keeps its
+full force. Every statement carries a §0.3 status label, and none of them asserts
+that the capability exists.
+
+### 20.1 Scope
+
+ST is **one company with two connected business lines** (§2.5): (1) original
+multi-platform media production and (2) digital marketing and brand collaboration.
+The coupling is stated once and governs this whole section — **audiences make
+brand work valuable; brand income funds production.** Neither line may borrow the
+other's evidence: a production asset does not prove a campaign, and a campaign
+record does not prove reach.
+
+In scope for line 2:
+
+| Format | What it is |
+|---|---|
+| Sponsored episode | An episode whose production or placement a brand pays for |
+| Product integration | A product or service written into existing content |
+| Dedicated promotional animation | A standalone animated piece made for a brand |
+| Brand reel | The brand-promotion Reel already present in the episode package (§5.5) |
+| Affiliate campaign | Content carrying trackable affiliate links for commission |
+| Long-term brand partnership | A multi-campaign agreement with one brand |
+| Campaign package | A bundled set of deliverables sold as one engagement |
+| IP / character licensing | Licensing ST-owned characters or worlds for another party's use |
+| Reporting to brands | Delivering performance evidence to the client after publication |
+
+Out of scope here, because they are Owner acts rather than agent work: contacting
+a real brand, accepting terms, signing, invoicing, spending and publishing
+sponsored content (§20.2).
+
+### 20.2 Roles and authority
+
+| Role | May | May not |
+|---|---|---|
+| **Owner** | Approve outreach · sign contracts · accept terms · handle money · issue invoices · decide the sponsored share of the commercial calendar · approve every commercial policy | Delegate any of these by silence (§4.4) |
+| **HERMES** | Find opportunities · research brands and programmes · prepare media kits and proposals · coordinate campaigns · track deliverables · draft Outreach requests for the Owner gate | Contact a real brand, accept terms, sign, invoice, publish sponsored content or spend without Owner approval |
+| **Directors** | Judge brand fit for their own universe · own campaign creative · refuse an unfit brand · contribute audience evidence from their own verified records | Contact a brand, accept terms, sign, or publish sponsored content without Owner approval; override another Director's brand-fit exclusions |
+| **ECC** | Build campaign tracking, disclosure checks and reporting systems · maintain the evidence and ledger plumbing | Hold brand credentials, approve creative, or act as the commercial decision maker |
+
+**Drafting is free; committing is not.** HERMES and Directors may research, write,
+price internally and prepare proposals as much as they like. They may **not**
+contact a real brand, accept terms, sign anything, invoice, or publish sponsored
+content without explicit Owner approval. This restates §4.3 in the terms this line
+actually uses; it creates no new authority and removes none.
+
+### 20.3 The marketing workflow — eight stages
+
+Each stage has inputs, outputs, required evidence and a gate. A stage that cannot
+produce its evidence stops honestly (§0.3, §13.2).
+
+| # | Stage | Inputs | Outputs | Required evidence | Gate |
+|---|---|---|---|---|---|
+| 1 | **Discover and qualify** | Director charter and brand-fit profile · category exclusions · dated source records | Qualified prospect record with audience fit, brand-safety and category-conflict findings | Dated source records with URLs; the fit assessment names the category and the exclusion test it passed | Fit assessment exists, no exclusion conflict, and the brand is not a declared category conflict for that Director |
+| 2 | **Prepare media kit and proposal** | **VERIFIED analytics only** (§11.3) · deliverables · pricing | Media kit and proposal, versioned | Every number traces to a platform-reported record with date and source; unknowns stay unknown | No projected, modelled or view-derived number may appear as reach, engagement or revenue |
+| 3 | **Owner gate for outreach** | Proposal version | Owner approval to contact that exact prospect | Approval record bound to prospect identity and proposal version | **Owner approval required.** No agent may send anything commercial without it (§4.3) |
+| 4 | **Negotiate and contract** | Owner-approved proposal · brand terms | Contract record and deliverable schedule | Executed contract reference held by the Owner | **Owner signs.** An agent may prepare, summarise and compare terms — never accept them |
+| 5 | **Campaign production** | Brief · script · brand review notes · charter | Campaign assets and a QC verdict | The same QC gates as all content (§7 stage 5) **plus** a disclosure check record (§20.6) | QC passes **and** the disclosure check passes; brand review recorded; no placeholder passes |
+| 6 | **Publish** | Approved campaign asset · disclosure text · destination | Platform receipt | §4.5 binding (artifact hash, destination, caption, links, disclosure) + the platform's paid-promotion label | **Existing approval gate, unchanged.** Missing disclosure means no approval and no publish |
+| 7 | **Track and report** | Receipt · platform analytics · affiliate network data | Campaign performance record and brand report | Real platform data only; every figure labelled by §11.3 class | Every number is source-backed; unavailable metrics are reported as unavailable |
+| 8 | **Settle and learn** | Invoice · payment confirmation · report | Payment record · reconciliation · renewal decision or case study | Payment date, currency and reference; reconciliation against the invoice | No revenue is recognised before the received payment is recorded (§11.4) |
+
+### 20.4 Affiliate and licensing variants
+
+The eight stages are the full-sponsorship path. Two lighter variants reuse them:
+
+| Variant | Stages used | What changes |
+|---|---|---|
+| **Affiliate campaign** | 1, 2, 5, 6, 7, 8 (stage 3–4 compressed) | The Owner accepts the affiliate programme's terms once, as a contract of adhesion; the link set must pass the scanner (`createScannedAffiliateLink`), every link carries its disclosure verbatim, and commission is recorded only as `affiliate_commission` tied to an artifact hash with `disclosureVerified` true |
+| **IP / character licensing** | 1, 3, 4, 8 | No media is published by ST; rights precede licensing (Rule 12), the licence record names the licensed assets, and `ip_licensing` programmes require `rightsVerified` before approval |
+
+### 20.5 Connection to the media line
+
+1. **The brand-promotion Reel is the default sponsor slot.** The package definition
+   is unchanged — **1 main video + 2 content Reels + 1 brand-promotion Reel**
+   (§5.5, §7.1). The brand Reel already exists as the package's fourth asset; this
+   line assigns it the default commercial role. No fifth asset is added, and the
+   one-logical-Reel-per-product rule (Rule 8) still applies.
+2. **A commercial calendar prevents crowding out organic content.** Each Director
+   has a calendar of commercial slots; the maximum sponsored share is an Owner
+   decision and is not fixed by this document. Sponsored work cannot consume the
+   slots an organic release plan needs.
+3. **Every Director has a brand-fit profile** — permitted categories, exclusions,
+   and any category exclusivity already granted to a brand — held as part of the
+   charter (§5.2). A brand acceptable to one universe can damage another, so fit is
+   never a house-wide setting.
+4. **Campaign evidence joins the production evidence ledger** (§13.1): proposal,
+   approval, contract reference, disclosure record, receipt, report and payment are
+   append-only records in the same hash-chained ledger as production evidence.
+5. **Commercial work never bypasses production law.** A paid episode goes through
+   the same script, QC, approval and receipt gates as an organic one; being paid
+   changes the disclosure, not the standard.
+
+### 20.6 Disclosure as a blocking pre-publish check
+
+1. Every sponsored and affiliate placement requires a disclosure appropriate to
+   its platform, present **in the content** and in the metadata or caption.
+2. The disclosure is bound to the exact artifact hash before approval and
+   revalidated with every other binding immediately before execution (§4.5).
+3. The check is **blocking**: a missing, unknown or mismatched disclosure produces
+   no approval and no publish. It is a gate, not a warning.
+4. **Legal-verification duty.** Applicable advertising-disclosure rules — for
+   example India's ASCI guidance on influencer and advertising disclosures, and the
+   US FTC's endorsement guides — and each platform's branded-content / paid-promotion
+   settings **must be verified against the current official sources at the time of
+   the campaign**. This blueprint deliberately does **not** paraphrase them as
+   settled law, does not reduce them to a template list, and does not provide legal
+   advice. Rules change; a recorded verification date is part of the evidence.
+5. **Status: NOT BUILT as a publishing gate (2026-12-06).** Disclosure exists today
+   at intake (link-bound disclosure strings and a bounded template catalogue) and in
+   the ledger (`disclosureVerified` is required for `affiliate_commission`), but
+   `src/publishing/publishingService.js` binds destination, caption snapshot,
+   affiliate link ids and the artifact hash **without a disclosure field**, and no
+   rejection code enforces one. Until that exists, this is a rule, not a control
+   (§20.10, F13).
+
+### 20.7 Financial model
+
+§11.3's nine classes stay exactly as written and apply unchanged to this line. In
+marketing terms:
+
+| Figure | Class | Never to be confused with |
+|---|---|---|
+| Pipeline or pitch value | `estimated_revenue` / `potential_revenue` | Anything in P&L; these are excluded by construction (§19.10 G2) |
+| Signed campaign value | `contracted_revenue` | Earned revenue; a signature is a commitment, not money |
+| Delivered and invoiced work | `earned_revenue` | `received_payment`; an invoice is a claim, not a receipt |
+| Platform-reported performance | `verified_platform_revenue` | Estimated reach or projected RPM |
+| Affiliate commission | `affiliate_commission` | Any estimate; requires an artifact hash and a verified disclosure |
+| Money in the account | `received_payment` | Promise, invoice or accrual |
+| Infrastructure, tools | `operating_cost` | Provider consumption |
+| Per-campaign provider use | `provider_cost` | Overhead |
+| Result | profit/loss, derived only from the rows above | Any projection |
+
+Laws: projected income is **never** displayed as actual income; a campaign record
+creates no revenue by existing; a signed contract is `contracted_revenue` until
+delivered; commission requires a delivered artifact; reconciliation follows every
+payment; and estimated/potential figures stay outside P&L.
+
+**Professional-advice boundary.** Invoicing, tax treatment, contract wording and
+business-registration formalities depend on the Owner's own business registration
+and jurisdiction. ST's repository provides **no** legal, tax or accounting advice,
+and no agent may present generated text as such. Those activities need the Owner's
+professional advisers.
+
+### 20.8 Risks
+
+| Risk | Why it matters | Who owns the mitigation |
+|---|---|---|
+| Undisclosed sponsorship | Breaks platform rules and advertising law; can remove the account and the audience | Owner + ECC (blocking disclosure check, §20.6) |
+| Brand conflicts | A brand acceptable to one Director can damage another's universe or an existing exclusivity | Directors (brand-fit profile and exclusions, §20.5) |
+| Over-promising reach | Proposal numbers become contractual expectations; failures become disputes | HERMES (verified analytics only, §20.3 stage 2) |
+| Platform rule changes | Branded-content settings, disclosure tooling and monetisation rules change without notice | Owner + ECC (re-verification duty, §20.6 item 4) |
+| Brand-safety incident | Association with harmful or unsafe material damages both parties | Directors + HERMES (qualification and brand review, §20.3) |
+| Client payment disputes | Delivered work without a recorded contract, invoice and reconciliation is uncollectable | Owner (contract, invoice, reconciliation, §20.3 stages 4 and 8) |
+
+### 20.9 Sequencing
+
+| Horizon | What happens |
+|---|---|
+| **Now** | The first real private JARVIS episode on YouTube (§10.4.9; #264). No marketing work is executed. |
+| **Next** | Public publishing, official analytics collectors, the first real audience — the precondition for any brand claim |
+| **Later** | The marketing line, in this order: (a) documentation and the brand-fit model; (b) campaign tracking and disclosure checks; (c) real outreach — each only after the previous step's evidence exists |
+
+**Prohibition (normative).** Agents must not build brand workflows — outreach
+automation, proposal generation, campaign automation, brand reporting, invoicing —
+**before real content has been published and an audience exists**, unless the Owner
+explicitly approves that work. Documentation, analysis and design may proceed at
+any time. This is the same sequencing law as §15.2: do not sell an audience that
+does not exist, and do not build the machinery for selling it first.
+
+### 20.10 Implementation status — audit of 2026-12-06
+
+> **Basis:** code-and-record inspection of `main` at `4b3384b`. Test files were read;
+> no suite was re-executed for this document and no database, credential or
+> platform was available to it. A test file's existence is not a passing run.
+
+| Capability | Status | Evidence / where it lives |
+|---|---|---|
+| Campaign intake with Rule 8/9/15 gates, deterministic ids and tamper detection | IMPLEMENTED (OFFLINE) | `src/promotion/campaignIntake.js`, `src/promotion/campaignIntakeRegistry.js`; `tests/campaignIntake.test.js` |
+| Affiliate link security scanner and bounded disclosure-template catalogue | IMPLEMENTED (OFFLINE) | `createScannedAffiliateLink`, `canonicalDisclosureTemplates` in `src/promotion/campaignIntake.js`; `src/promotion/promotionPolicy.js`; `tests/promotion.test.js` |
+| Per-Director commercial programme records with Owner approval and rights gates | IMPLEMENTED (OFFLINE) | `src/commercial/commercialLedger.js`, `src/commercial/postgresCommercialRepository.js`, `sql/049_commercial_ledger.sql`, `src/api/commercialRouter.js` |
+| Nine-class ledger, append-only, estimates excluded from P&L | IMPLEMENTED (OFFLINE) | `sql/049` (append-only trigger), `summarizeFinancialLedger` in `src/commercial/commercialLedger.js`; `tests/commercialLedger.test.js` |
+| Brand-promotion Reel as the package's fourth asset, with paid-campaign and integration modes | IMPLEMENTED (OFFLINE) | `src/production/reelPlan.js`, `src/pipeline/reelsStage.js`, `brandReelArtifact` in `src/production/mediaPackageManifest.js`, `src/pipeline/packagingQc.js`, `src/media/episodeCompleteness.js`, `scripts/real_media_rehearsal.mjs` |
+| Disclosure strings bound to affiliate links; `disclosureVerified` required for commission entries | IMPLEMENTED (OFFLINE) | `src/promotion/campaignIntake.js`; `validateLedgerEntryInput` in `src/commercial/commercialLedger.js` |
+| **Disclosure as a blocking pre-publish check in the publishing gate** | **NOT BUILT** | `src/publishing/publishingService.js` binds destination, caption snapshot, affiliate link ids and artifact hash but has **no disclosure field**; `sql/043_hermes_publishing_approvals.sql` has no disclosure column; no rejection code exists |
+| Per-Director brand-fit profile and category exclusions | NOT BUILT | No code or schema; specified by §5.2 and §20.5 |
+| Opportunity discovery and qualification (audience fit, brand safety, category conflict) | NOT BUILT | Documented as a HERMES duty (§19.4); no discovery or qualification record exists |
+| Media kit and proposal generated from VERIFIED analytics | NOT BUILT | Analytics storage exists offline (`sql/027`, `src/analytics/**`) but there is no official collector (§16.3) and no proposal generator |
+| Owner outreach gate record | NOT BUILT | The decision is reserved (§4.3) but no outreach-request object exists to gate |
+| Negotiation, contract and deliverable records | NOT BUILT | No contract schema; OD-4 (§18.2) still open |
+| Brand review within campaign production | NOT BUILT | The §7 lifecycle has no brand-review stage |
+| Click / conversion tracking and brand reporting | NOT BUILT | No link or conversion collector; §7 stage 8 analytics collection is also not built |
+| Invoicing, payment receipt and reconciliation | NOT BUILT | The ledger has a `received_payment` class only; no invoice or reconciliation record |
+| Commercial calendar and sponsored-share control | NOT BUILT | `sql/029` holds the production schedule only; no commercial slot model |
+| IP / character licensing workflow | PARTIAL | The `ip_licensing` stream and `rightsVerified` gate exist offline (`src/commercial/commercialLedger.js`, `sql/049`); no licence record or licensed-asset manifest exists |
+| Affiliate programme registry (network, terms, commission rate) | NOT BUILT | Links are scanned; the programme they belong to is not modelled |
+
+**Conclusion for this line.** Line 2 today consists of **offline contracts and a
+ledger**, not a marketing business: intake refuses unsafe affiliate links, the
+ledger refuses to mix estimates with actuals, and the package already carries a
+brand Reel slot. There is no brand client, no campaign, no contract, no disclosure
+gate at publishing, no reporting and no payment. ST is **not** monetised (§19.11).
+
+### 20.11 Future work (F8–F19, not authorised now)
+
+Continues §15.3's numbering. **Nothing here is implemented by this revision**, and
+each item needs an issue first (R5) plus the Owner's authorisation where it touches
+credentials, publishing, spending or the operating model.
+
+| ID | Future task | Notes |
+|---|---|---|
+| F8 | Per-Director brand-fit profile: permitted categories, exclusions, exclusivity | Charter field with an additive migration; extends §5.2 and §20.5 |
+| F9 | Brand opportunity and qualification records | Prospect, source records, fit assessment, category-conflict result (§20.3 stage 1) |
+| F10 | Media kit and proposal generator bound to VERIFIED analytics | Refuses when a figure has no platform-reported source (§20.3 stage 2) |
+| F11 | Outreach request object and Owner approval gate | Reserved decision record bound to prospect + proposal version (§20.3 stage 3) |
+| F12 | Contract, terms and deliverable records | Holds the Owner's signature reference; no agent write path to acceptance (§20.3 stage 4) |
+| F13 | **Disclosure field and blocking check in the publishing gate** | Additive approval field plus a rejection code; the highest-priority gap in this section (§20.6 item 5) |
+| F14 | Brand review stage in campaign production | Adds a recorded brand-review verdict to the §7 lifecycle without weakening QC |
+| F15 | Campaign tracking collector (links, clicks, conversions) and brand report | Real platform/network data only; unknown stays unknown (§20.3 stage 7) |
+| F16 | Invoice, payment-receipt and reconciliation records | Extends the ledger; keeps `received_payment` distinct from earned (§20.7) |
+| F17 | Commercial calendar and sponsored-share control | Per-Director slots with an Owner-set maximum sponsored share (§20.5) |
+| F18 | Licence record and licensed-asset manifest for IP licensing | Rights precede licensing (Rule 12); ties to `ip_licensing` (§20.4) |
+| F19 | Affiliate programme registry and per-platform disclosure-template registry with review dates | Records the legal-verification date required by §20.6 item 4 |
+
+### 20.12 Conflicts found and how they were resolved
+
+| # | Conflict | Resolution |
+|---|---|---|
+| 1 | §16.3 said "No revenue, commission, sponsorship or licensing schema exists", while §19.10 G2 records the commercial ledger as IMPLEMENTED (OFFLINE) with `sql/049` | §16.3 corrected to state that the schema exists offline and that no real record exists. G2 was the accurate entry; the status claim, not the schema, was stale |
+| 2 | §19.9 A8 said the same thing ("no revenue schema exists") as a reason for NOT MET | A8 kept **NOT MET**, with the reason corrected to "schema exists offline; no real commercial record exists". The acceptance is not weakened, only its stated cause |
+| 3 | §4.5 requires the publishing binding to include *disclosure*, but `src/publishing/publishingService.js` and `sql/043` carry no disclosure field | The **rule is kept unchanged** (§4.5, §7 stage 6, §20.6); the **implementation status is corrected to NOT BUILT** and recorded as F13. The document was not weakened to match the code |
+| 4 | A brand-promotion Reel could be read as an extra asset beyond the package | No conflict in fact: §5.5's package is 1 main + 2 content Reels + 1 brand Reel, and §20.5 assigns the existing brand Reel its commercial role. The definition is untouched and no asset is added |
+| 5 | §11.1 lists five revenue engines, §2.5 now describes two business lines | They are different axes, not rivals: lines are organisational (who does what), engines are revenue mechanics. §20.3–§20.7 map every marketing stage onto the existing engines and classes; no engine is added or removed |
+
+### 20.13 What this section does not do
+
+- It changes **no** code, schema, migration, credential, workflow or deployment configuration.
+- It creates **no** authority: the Owner remains the only party who may approve
+  outreach, sign, accept terms, invoice or publish sponsored content (§20.2, §4.3).
+- It claims **nothing**: there is no brand client, campaign, contract, disclosure
+  gate, report or payment. ST is not monetised, not operational and not
+  production-ready, and this line is not running.
+
+---
+
+*End of canonical blueprint. Implementation status is §16 (and §20.10 for the
+marketing line); the governing safety law remains `AGENTS.md`. Nothing in this
+document asserts that ST is operational, autonomous, monetised or production-ready.*
