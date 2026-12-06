@@ -176,6 +176,40 @@ test("a failed drill still drops its disposable databases (failure-path cleanup)
   }
 });
 
+test("drill seed data respects the 50-Director catalogue cap", async (t) => {
+  const dbUrl = process.env.POSTGRES_TEST_URL || process.env.DATABASE_URL;
+  if (!dbUrl) {
+    t.diagnostic("PostgreSQL is not configured; skipped by the unit command");
+    return;
+  }
+
+  const suffix = `${process.pid}_${Date.now()}`;
+  const sourceDatabase = await createDisposableDatabase(dbUrl, `stph_drill_cap_${suffix}`);
+  try {
+    const source = await openDatabaseAdapter(sourceDatabase.connectionString);
+    try {
+      await new MigrationRunner(source.adapter).runMigrations();
+      const seeded = await source.adapter.query("SELECT count(*)::int AS n FROM agents");
+      assert.equal(seeded.rows[0].n, 50, "canonical migrations seed the catalogue to the cap");
+
+      // sql/001 rejects a 51st agent; the drill must still write its own row.
+      await seedDrillData(source.adapter, `${suffix}_a`);
+      await seedDrillData(source.adapter, `${suffix}_b`);
+
+      const after = await source.adapter.query("SELECT count(*)::int AS n FROM agents");
+      assert.equal(after.rows[0].n, 50, "the drill never exceeds the catalogue cap");
+      const marked = await source.adapter.query(
+        "SELECT count(*)::int AS n FROM agents WHERE name LIKE 'DRILL_AGENT_%'"
+      );
+      assert.equal(marked.rows[0].n, 1, "exactly one existing Director row carries the drill marker");
+    } finally {
+      await source.pool.end().catch(() => {});
+    }
+  } finally {
+    await dropDisposableDatabase(dbUrl, sourceDatabase.name);
+  }
+});
+
 test("the drill refuses to drop a database it did not create", async (t) => {
   const dbUrl = process.env.POSTGRES_TEST_URL || process.env.DATABASE_URL;
   if (!dbUrl) {

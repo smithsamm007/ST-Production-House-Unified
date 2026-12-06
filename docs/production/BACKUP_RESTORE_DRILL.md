@@ -61,6 +61,19 @@ under git-ignored `artifacts/backup-restore-drill/`.
   (`foreignKeyRestoreOrder`) still fails closed on unsatisfiable cycles when
   ordering is required by a caller.
 
+## Catalogue cap (50 Directors)
+
+`sql/050_seed_50_directors.sql` seeds the catalogue to exactly `MAX_AGENTS` (50),
+and `enforce_agent_cap()` (`sql/001`) rejects any 51st row with
+`AGENT_CAP_REACHED`. The drill seed therefore does not assume an agent insert is
+possible: it inserts a marked agent while there is room, and when the catalogue
+is already at the cap it marks one existing Director row instead (same name /
+namespace, real row, `UPDATE` not an insert). The charter cap is never bypassed
+and no row is fabricated either way. Regression: *"drill seed data respects the
+50-Director catalogue cap"* applies the canonical migrations, asserts the
+catalogue is at 50, seeds twice, and asserts the count is still 50 with exactly
+one `DRILL_AGENT_%` row.
+
 ## Commands
 
 ```sh
