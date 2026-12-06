@@ -53,7 +53,7 @@ import {
   DELIVERY_TRUE_PEAK_HEADROOM_DBTP,
   MAX_CORRECTIVE_NORMALIZATION_ATTEMPTS,
   QC_MAX_TRUE_PEAK_DBTP,
-  buildMeasuredNormalizationFilter,
+  buildDeliveryGainLimiterFilter,
   selectGateLoudness,
   verifyAndCorrectDeliveredAudio,
 } from "../src/media/loudnessNormalization.js";
@@ -106,10 +106,14 @@ function hashFileSync(file) {
 
 /**
  * One corrective pass for a delivered file whose encoded audio still breaches
- * the QC true peak: extract the real audio, two-pass normalize it to the
- * stepped delivery target, remux it over the original (video stream copied,
+ * the QC true peak or missed the delivery loudness: extract the real audio,
+ * re-normalize it to the stepped delivery target with the measured-gain +
+ * true-peak-limiter chain, remux it over the original (video stream copied,
  * never re-encoded), and verify the remuxed audio stream decodes cleanly
  * before replacing the deliverable.
+ *
+ * The ceiling steps down per attempt, but integrated loudness does not: the
+ * gain step and the limiter are separate controls (see loudnessNormalization.js).
  */
 function applyCorrectiveNormalization({
   videoPath,
@@ -157,25 +161,39 @@ function applyCorrectiveNormalization({
 }
 
 function normalizeAudioSync({ inputPath, outputPath, targetLufs = TARGET_LUFS, maxTruePeak = NORMALIZATION_TRUE_PEAK_DBTP }) {
-  // TWO-PASS loudnorm. The single-pass dynamic pass used before measured
-  // -15.47 LUFS against a -14.0 target and only bounded the peak of the buffer
-  // it processed, so the AAC-encoded deliverable later measured +0.14 dBTP.
-  // Pass 1 measures the real input; pass 2 applies a linear filter from those
-  // measurements.
-  const inputMeasured = measureLoudnessSync(inputPath);
-  const filter = buildMeasuredNormalizationFilter({ targetLufs, maxTruePeak, measured: inputMeasured });
-  execFileSync(
-    "ffmpeg",
-    [
-      "-y", "-v", "error",
-      "-i", inputPath,
-      "-af", filter,
-      "-ar", String(REQUIRED_SAMPLE_RATE),
-      outputPath,
-    ],
-    { stdio: ["ignore", "ignore", "inherit"] }
-  );
-  const measured = measureLoudnessSync(outputPath);
+  // MEASURED GAIN + TRUE-PEAK LIMITER, not `loudnorm`. loudnorm binds its gain
+  // and its peak ceiling into one control: when the linear gain needed for the
+  // loudness target would breach the ceiling it falls back to dynamic mode, and
+  // lowering the ceiling to fix an AAC overshoot dragged delivered loudness down
+  // with it (-15.91 -> -21.03 LUFS across runs 44066920506 / 44068972407 /
+  // 44070882783). Here the gain is the file's own measured loudness error and a
+  // separate 4x-oversampled limiter bounds the peak, so the two move
+  // independently.
+  //
+  // At most two passes: the second compensates only the loudness the limiter
+  // itself shaved, and every pass re-measures the file it wrote.
+  let currentInput = inputPath;
+  let measured = null;
+  for (let pass = 1; pass <= 2; pass += 1) {
+    const passOutput = pass === 1 ? outputPath : `${outputPath}.refined.wav`;
+    const inputMeasured = measureLoudnessSync(currentInput);
+    const filter = buildDeliveryGainLimiterFilter({ targetLufs, maxTruePeak, measured: inputMeasured });
+    execFileSync(
+      "ffmpeg",
+      [
+        "-y", "-v", "error",
+        "-i", currentInput,
+        "-af", filter,
+        "-ar", String(REQUIRED_SAMPLE_RATE),
+        passOutput,
+      ],
+      { stdio: ["ignore", "ignore", "inherit"] }
+    );
+    measured = measureLoudnessSync(passOutput);
+    if (pass === 2) renameSync(passOutput, outputPath);
+    if (Math.abs(measured.integratedLufs - targetLufs) <= 0.5) break;
+    currentInput = passOutput;
+  }
   if (measured.truePeakDbtp > maxTruePeak + 0.1) {
     fail(
       "REHEARSAL_LOUDNORM_CLIPPING",

@@ -66,12 +66,31 @@ never the intermediate WAV. Two cloud runs show why that distinction matters:
 | `43921087702` | true peak **+2.04 dBTP**, −15.91 LUFS, clipping 1 | `QC_AUDIO_CLIPPING_DETECTED` |
 | `44066920506` | after −4.74 dB broadband gain: **−2.29 dBTP**, then **−21.06 LUFS** | `QC_LOUDNESS_OUT_OF_RANGE` |
 
-Peak and loudness are jointly reachable only by reducing crest factor. The
-corrective pass therefore normalizes dynamically, iterates the peak ceiling
-from each encoded file's own true peak, records every round, and fails with the
-measured numbers when a target cannot be reached. No QC limit is relaxed: the
-published ceiling stays −1.0 dBTP and the delivery target stays −2.5 dBTP at
-−14 LUFS.
+Peak and loudness are two independent controls on the delivery chain, applied in
+this order: one measured gain step to −14.0 LUFS (`volume=<target − measured>dB`
+from the file's own loudness), then a 4x-oversampled true-peak limiter that
+shaves only the peaks the gain exposed (`alimiter` at −2.5 dBTP, back to
+48 kHz). Limiting a few dB of peaks leaves integrated loudness essentially
+unchanged, so a corrective round can step the peak ceiling down without moving
+loudness. No QC limit is relaxed: the published ceiling stays −1.0 dBTP and the
+delivery target stays −2.5 dBTP at −14 LUFS.
+
+This replaced a `loudnorm` pass whose gain and true-peak ceiling are one
+control. `loudnorm` falls back to dynamic mode when the linear gain needed for
+the loudness target would breach its ceiling, so lowering the ceiling to fix an
+AAC overshoot also lowered loudness. Runs `44066920506`, `44068972407` and
+`44070882783` recorded exactly that in their job logs: the delivered file went
+−15.91 → −20.30 → −20.63 → −21.03 LUFS across the corrective rounds, then the
+run failed with `REHEARSAL_DELIVERY_PEAK_UNREACHABLE`.
+
+Local measurement of the shipped chain (2026-12-06, static FFmpeg 7.0.2, 42 s of
+real speech from the governed free TTS tier — an author-local measurement, NOT
+artifact-backed): source −19.11 LUFS / −4.04 dBTP → normalized −14.39 LUFS /
+−2.50 dBTP → AAC delivered −14.40 LUFS / −2.20 dBTP. A deliberately hot delivery
+at −14.10 LUFS / −0.88 dBTP took one corrective round and finished at −14.36
+LUFS / −2.39 dBTP, inside the gate's own window. Under the previous chain the
+same source's delivered loudness fell ~0.75 LU per corrective round (−14.77 →
+−15.22 → −15.96 → −16.74) while only the peak moved.
 
 Peak compliance alone was not enough: run `44066920506` delivered −2.29 dBTP
 and still landed 7.06 LU below the target, so the corrective stage reported

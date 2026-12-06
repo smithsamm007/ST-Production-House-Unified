@@ -374,17 +374,20 @@ target (-15.47 LUFS against -14.0) and only bounded the peak of the buffer it
 
 ## What changed
 
-- `src/media/loudnessNormalization.js` (new) — `buildMeasuredNormalizationFilter`
-  (two-pass linear `loudnorm`), `requiresCorrectiveNormalization`,
-  `selectGateLoudness`, plus the contract constants: QC stays
-  `QC_MAX_TRUE_PEAK_DBTP = -1.0`, delivery aims at `-2.5` dBTP.
-- `scripts/real_media_rehearsal.mjs` — two-pass normalization, delivery headroom,
-  one corrective re-normalize + remux (`-c:v copy`) if the encoded file still
-  breaches the contract, and the gate fed through `selectGateLoudness`.
+- `src/media/loudnessNormalization.js` (new) — the delivery chain,
+  `requiresCorrectiveNormalization`, `selectGateLoudness`, plus the contract
+  constants: QC stays `QC_MAX_TRUE_PEAK_DBTP = -1.0`, delivery aims at `-2.5`
+  dBTP. (The chain introduced here was a two-pass linear `loudnorm`; the
+  2026-12-06 section below replaces it, because its gain and peak ceiling were
+  a single control.)
+- `scripts/real_media_rehearsal.mjs` — delivery normalization, delivery
+  headroom, one corrective re-normalize + remux (`-c:v copy`) if the encoded
+  file still breaches the contract, and the gate fed through
+  `selectGateLoudness`.
 - `tests/loudnessNormalization.test.js` (new) — pins that the gate receives the
   delivered-file measurement and never a pre-normalization value, that the
-  applying pass is linear and measurement-driven, and that headroom sits below
-  the QC limit.
+  normalization is measurement-driven, and that headroom sits below the QC
+  limit.
 
 **The QC contract was not relaxed.** The gate still rejects anything above
 -1.0 dBTP; only the delivery target gained headroom.
@@ -400,6 +403,62 @@ target (-15.47 LUFS against -14.0) and only bounded the peak of the buffer it
   reports `REHEARSAL_COMPLETE`.
 
 ---
+
+# 2026-12-06 Delivery-loudness convergence (runs 44066920506 / 44068972407 / 44070882783)
+
+Those three `Rehearsal Evidence` runs failed identically at the rehearsal step,
+not at the artifact step. Their job logs show the corrective stage lowering the
+`loudnorm` ceiling while delivered loudness fell with it:
+
+```
+attempt 1  limiterCeiling -2.50  pcm -15.87/-2.45  delivered -15.91 LUFS / +2.04 dBTP
+attempt 2  limiterCeiling -7.24  pcm -20.26/-7.19  delivered -20.30 LUFS / -2.38 dBTP
+attempt 3  limiterCeiling -7.56  pcm -20.59/-7.38  delivered -20.63 LUFS / -2.31 dBTP
+attempt 4  limiterCeiling -7.95  pcm -20.98/-7.76  delivered -21.03 LUFS / -3.89 dBTP
+attempt 5  limiterCeiling -7.95  identical
+→ REHEARSAL_DELIVERY_PEAK_UNREACHABLE
+```
+
+Root cause: `loudnorm`'s gain and true-peak ceiling are one control. When the
+linear gain needed for −14.0 LUFS would breach the ceiling it falls back to
+dynamic mode and lands wherever limiting leaves it, so the corrective pass could
+fix the peak only by sacrificing loudness, and no later round could recover it.
+The corrective loop also only reacted to peak breaches, so a peak-compliant but
+under-loud delivery was reported rather than corrected.
+
+## What changed
+
+- `src/media/loudnessNormalization.js` — `buildDeliveryGainLimiterFilter`
+  replaces the `loudnorm` applying pass: `volume=<target − measured>dB`, then
+  `aresample=192000,alimiter=limit=<ceiling>dB:level=0`, then
+  `aresample=48000`. `planDeliveryGainDb` exposes the gain arithmetic. The
+  corrective loop now runs when **either** the peak or the loudness predicate
+  fails, and a missing handler fails closed with the specific code for the
+  predicate that failed.
+- `scripts/real_media_rehearsal.mjs` — `normalizeAudioSync` and the corrective
+  pass use the new chain, with at most one refinement pass against a freshly
+  measured output (`≤ 0.5 LU` from target).
+- `tests/loudnessNormalization.test.js` — pins the chain shape and gain
+  arithmetic, that moving the ceiling cannot move the gain, that a
+  peak-compliant loudness miss is corrected rather than only reported, and that
+  a non-converging correction stays bounded.
+- `docs/media/REAL_MEDIA_REHEARSAL.md`, `docs/media/FFMPEG_ASSEMBLY_EXECUTOR.md` —
+  describe the shipped chain.
+
+**The QC contract was not relaxed.** The gate still rejects above −1.0 dBTP and
+outside −14.0 ± 2.0 LUFS.
+
+## Verification
+
+- `npm test` — see the PR body for the exact pasted run.
+- Real measurement of the shipped module (static FFmpeg 7.0.2, 42 s of real
+  speech from the governed free TTS tier; author-local, not artifact-backed):
+  source −19.11 LUFS / −4.04 dBTP → normalized −14.39 LUFS / −2.50 dBTP → AAC
+  delivered −14.40 LUFS / −2.20 dBTP. A hot delivery at −14.10 LUFS / −0.88
+  dBTP converged after one corrective round at −14.36 LUFS / −2.39 dBTP.
+- **Not run here:** a full 1800 s rehearsal needs `espeak-ng`, which this
+  workspace does not have, and `workflow_dispatch` is owner-reserved. The CI
+  artifact for Issue #264 still requires an owner dispatch on this revision.
 
 # 2026-11-07 Issue #262 — JARVIS 30/40/50-minute unification (offline)
 

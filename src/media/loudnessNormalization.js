@@ -28,6 +28,27 @@
  * normalization to its default -24 LUFS target. Only the `input_*` values are
  * a property of the delivered file, which is why a delivered file measuring
  * `input_tp = 0.14` alongside `output_tp = -8.39` is genuinely clipped.
+ *
+ * THIRD DEFECT (measured, runs 44066920506 / 44068972407 / 44070882783):
+ * console output from those runs shows the corrective stage lowering the
+ * `loudnorm` ceiling round after round while the delivered integrated loudness
+ * fell with it — -15.91, then -20.30, -20.63, -21.03 LUFS against a -14.0
+ * target — until the run failed with `REHEARSAL_DELIVERY_PEAK_UNREACHABLE`.
+ *
+ *   `loudnorm`'s target gain and its true-peak ceiling are one control: a
+ *   linear pass that cannot reach the loudness target inside the ceiling falls
+ *   back to dynamic mode and lands wherever the limiting leaves it. Lowering
+ *   the ceiling to fix an AAC peak overshoot therefore also lowered loudness,
+ *   and no later round could recover it.
+ *
+ *   The delivery chain is now two independent controls, in order:
+ *     1. one measured gain step to the loudness target
+ *        (`volume=<target - measured>dB`), then
+ *     2. an oversampled true-peak limiter that shaves only the peaks that gain
+ *        exposed (`alimiter`, 4x oversampled, back to 48 kHz).
+ *   Limiting a few dB of peaks leaves integrated loudness essentially
+ *   unchanged, so the stepped ceiling now moves the peak down while loudness
+ *   stays on target. The QC contract is still not relaxed.
  */
 
 import { QC_LOUDNESS_TOLERANCE_LUFS } from "./episodeCompleteness.js";
@@ -63,6 +84,17 @@ export const MAX_CORRECTIVE_NORMALIZATION_ATTEMPTS = 3;
 export const MIN_CORRECTIVE_HEADROOM_DBTP = -5.5;
 export const CORRECTIVE_HEADROOM_STEP_DB = 1.0;
 
+/**
+ * The true-peak limiter runs 4x oversampled so it bounds inter-sample peaks,
+ * and returns to the delivery sample rate. Both are honest measurement
+ * parameters, not tuning knobs: the limiter's ceiling is the delivery headroom
+ * target and nothing about the QC contract depends on the oversample rate.
+ */
+export const DELIVERY_LIMITER_OVERSAMPLE_HZ = 192000;
+export const DELIVERY_SAMPLE_RATE_HZ = 48000;
+export const DELIVERY_LIMITER_ATTACK_MS = 5;
+export const DELIVERY_LIMITER_RELEASE_MS = 50;
+
 function loudnessError(code, message) {
   const error = new Error(message);
   error.code = code;
@@ -80,36 +112,55 @@ function requireFinite(value, field) {
 }
 
 /**
- * Build the second (applying) pass of a two-pass `loudnorm` filter from the
- * first (measuring) pass. Linear mode is requested so the pass preserves
- * program dynamics instead of riding the gain.
+ * The gain step to the delivery loudness target, from the file's own measured
+ * integrated loudness. Rounded to 0.01 dB so the filter string is stable and
+ * the same measurement always produces the same command.
  */
-export function buildMeasuredNormalizationFilter({
+export function planDeliveryGainDb({
   targetLufs = DELIVERY_TARGET_LUFS,
-  maxTruePeak = DELIVERY_TRUE_PEAK_HEADROOM_DBTP,
   measured,
 } = {}) {
   if (!measured || typeof measured !== "object") {
-    throw loudnessError("LOUDNESS_MEASUREMENT_REQUIRED", "a measured loudness object is required for the applying pass");
+    throw loudnessError("LOUDNESS_MEASUREMENT_REQUIRED", "a measured loudness object is required to plan the delivery gain");
   }
-  if (!Number.isFinite(targetLufs) || !Number.isFinite(maxTruePeak)) {
-    throw loudnessError("LOUDNESS_TARGET_INVALID", "target loudness and true peak must be finite");
+  if (!Number.isFinite(targetLufs)) {
+    throw loudnessError("LOUDNESS_TARGET_INVALID", "the loudness target must be finite");
   }
-
   const integratedLufs = requireFinite(measured.integratedLufs, "integratedLufs");
-  const truePeakDbtp = requireFinite(measured.truePeakDbtp, "truePeakDbtp");
-  const thresholdLufs = requireFinite(measured.thresholdLufs, "thresholdLufs");
+  return Number((targetLufs - integratedLufs).toFixed(2));
+}
 
-  const parts = [
-    `loudnorm=I=${targetLufs}:TP=${maxTruePeak}:LRA=7`,
-    `measured_I=${integratedLufs}`,
-    `measured_TP=${truePeakDbtp}`,
-    Number.isFinite(measured.loudnessRangeLu) ? `measured_LRA=${measured.loudnessRangeLu}` : null,
-    `measured_thresh=${thresholdLufs}`,
-    "offset=0",
-    "linear=true",
-  ];
-  return parts.filter((part) => part !== null).join(":");
+/**
+ * Build the delivery chain: a measured gain step to the loudness target followed
+ * by an oversampled true-peak limiter at the headroom ceiling.
+ *
+ * WHY NOT `loudnorm` WITH `linear=true` AND `TP=<ceiling>`: loudnorm has a
+ * single control for gain and peak. When the linear gain needed to reach the
+ * loudness target would exceed the ceiling it falls back to dynamic mode and the
+ * delivered loudness drops to wherever limiting leaves it. Stepping the ceiling
+ * down to fix an AAC overshoot then dragged loudness down with it (runs
+ * 44066920506 / 44068972407 / 44070882783). Gain and peak are separate
+ * controls here, so the ceiling can move without moving integrated loudness.
+ */
+export function buildDeliveryGainLimiterFilter({
+  targetLufs = DELIVERY_TARGET_LUFS,
+  maxTruePeak = DELIVERY_TRUE_PEAK_HEADROOM_DBTP,
+  sampleRate = DELIVERY_SAMPLE_RATE_HZ,
+  measured,
+} = {}) {
+  if (!Number.isFinite(maxTruePeak)) {
+    throw loudnessError("LOUDNESS_TARGET_INVALID", "the true-peak ceiling must be finite");
+  }
+  if (!Number.isFinite(sampleRate) || sampleRate <= 0) {
+    throw loudnessError("LOUDNESS_TARGET_INVALID", "the delivery sample rate must be a positive number");
+  }
+  const gainDb = planDeliveryGainDb({ targetLufs, measured });
+  return [
+    `volume=${gainDb}dB`,
+    `aresample=${DELIVERY_LIMITER_OVERSAMPLE_HZ}`,
+    `alimiter=limit=${maxTruePeak}dB:level=0:attack=${DELIVERY_LIMITER_ATTACK_MS}:release=${DELIVERY_LIMITER_RELEASE_MS}`,
+    `aresample=${sampleRate}`,
+  ].join(",");
 }
 
 /**
@@ -191,6 +242,11 @@ export function planCorrectiveHeadroomTarget({
  * true-peak contract after `maxAttempts` bounded passes, and with
  * `REHEARSAL_CORRECTIVE_LOUDNESS_MISSED` when the delivered file's integrated
  * loudness sits outside the gate's own ±2.0 LU window around `targetLufs`.
+ *
+ * A delivered file is corrected when EITHER predicate fails: with gain and peak
+ * as separate controls, a peak-compliant file that landed at -21 LUFS is
+ * fixable by the same pass (raise the measured gain, limit the peaks) instead of
+ * being reported as unreachable.
  */
 export function verifyAndCorrectDeliveredAudio({
   filePath,
@@ -220,13 +276,21 @@ export function verifyAndCorrectDeliveredAudio({
   const correctivePasses = [];
 
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
-    if (!requiresCorrectiveNormalization(loudness, maxTruePeakDbtp)) {
+    const peakBreached = requiresCorrectiveNormalization(loudness, maxTruePeakDbtp);
+    const loudnessMissed = integratedLoudnessMissed(loudness, targetLufs);
+    if (!peakBreached && !loudnessMissed) {
       break;
     }
     if (typeof applyCorrection !== "function") {
+      if (peakBreached) {
+        throw loudnessError(
+          "REHEARSAL_CORRECTIVE_LIMIT_EXCEEDED",
+          `Delivered file ${filePath} measured ${loudness.truePeakDbtp} dBTP > ${maxTruePeakDbtp} dBTP and no corrective handler is configured`,
+        );
+      }
       throw loudnessError(
-        "REHEARSAL_CORRECTIVE_LIMIT_EXCEEDED",
-        `Delivered file ${filePath} measured ${loudness.truePeakDbtp} dBTP > ${maxTruePeakDbtp} dBTP and no corrective handler is configured`,
+        "REHEARSAL_CORRECTIVE_LOUDNESS_MISSED",
+        `Delivered file ${filePath} measured ${loudness.integratedLufs} LUFS against a ${targetLufs} LUFS target (allowed ±${QC_LOUDNESS_TOLERANCE_LUFS} LU) and no corrective handler is configured`,
       );
     }
     const headroomDbtp = planCorrectiveHeadroomTarget({ attempt, baseHeadroomDbtp });
@@ -234,7 +298,9 @@ export function verifyAndCorrectDeliveredAudio({
       onCorrectionAttempt({
         attempt,
         maxAttempts,
+        reason: peakBreached && loudnessMissed ? "peak_and_loudness" : peakBreached ? "peak" : "loudness",
         measuredTruePeakDbtp: loudness.truePeakDbtp,
+        measuredIntegratedLufs: loudness.integratedLufs,
         qcMaxTruePeakDbtp: maxTruePeakDbtp,
         deliveryTargetDbtp: headroomDbtp,
       });

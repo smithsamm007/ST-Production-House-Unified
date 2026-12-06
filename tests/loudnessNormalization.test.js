@@ -9,9 +9,15 @@
  *      intermediate normalized WAV was still inside its own target; a gate
  *      fed either the raw synthesis or the normalized WAV would have reported
  *      a pass for bytes that were never delivered.
- *   2. The delivery pass leaves headroom below the published QC limit, and it
- *      is a two-pass linear pass driven by real measurements, so an AAC encode
- *      cannot push the deliverable back over the contract.
+ *   2. The delivery pass leaves headroom below the published QC limit, and it is
+ *      driven by real measurements, so an AAC encode cannot push the deliverable
+ *      back over the contract.
+ *
+ *   3. Loudness and peak are independent controls (a measured gain step, then an
+ *      oversampled true-peak limiter). Runs 44066920506 / 44068972407 /
+ *      44070882783 show why: stepping the `loudnorm` ceiling down to fix an AAC
+ *      overshoot also pulled the delivered loudness from -15.91 to -21.03 LUFS,
+ *      and no round could recover it.
  *
  * These are pure-logic assertions (no ffmpeg required); the real-encoder proof
  * is the Rehearsal Evidence workflow re-run that must retain an artifact.
@@ -25,8 +31,9 @@ import {
   DELIVERY_TRUE_PEAK_HEADROOM_DBTP,
   QC_LOUDNESS_TOLERANCE_LUFS,
   QC_MAX_TRUE_PEAK_DBTP,
-  buildMeasuredNormalizationFilter,
+  buildDeliveryGainLimiterFilter,
   integratedLoudnessMissed,
+  planDeliveryGainDb,
   requiresCorrectiveNormalization,
   selectGateLoudness,
   verifyAndCorrectDeliveredAudio,
@@ -48,26 +55,48 @@ test("the delivery peak target leaves real headroom below the QC contract", () =
   assert.equal(DELIVERY_TARGET_LUFS, -14.0);
 });
 
-test("the applying pass is two-pass, linear and driven by the real measurement", () => {
-  const filter = buildMeasuredNormalizationFilter({ measured: measuredInput });
-  assert.match(filter, /^loudnorm=/);
-  assert.match(filter, new RegExp(`TP=${DELIVERY_TRUE_PEAK_HEADROOM_DBTP}`));
-  assert.match(filter, /I=-14/);
-  assert.match(filter, /measured_I=-18\.62/);
-  assert.match(filter, /measured_TP=0\.14/);
-  assert.match(filter, /measured_LRA=1/);
-  assert.match(filter, /measured_thresh=-29\.11/);
-  assert.match(filter, /linear=true/);
+test("the delivery chain is a measured gain step followed by an independent true-peak limiter", () => {
+  const filter = buildDeliveryGainLimiterFilter({ measured: measuredInput });
+  // -14.0 - (-18.62) = 4.62 dB of measured gain, then peak-only limiting.
+  assert.match(filter, /^volume=4\.62dB,/);
+  assert.match(filter, /aresample=192000/);
+  assert.match(
+    filter,
+    new RegExp(`alimiter=limit=${DELIVERY_TRUE_PEAK_HEADROOM_DBTP}dB:level=0`),
+  );
+  assert.match(filter, /aresample=48000$/);
+  assert.doesNotMatch(
+    filter,
+    /loudnorm/,
+    "loudnorm couples its gain and its peak ceiling, which is what dragged delivered loudness down",
+  );
 });
 
-test("the applying pass refuses an incomplete measurement instead of guessing", () => {
+test("the planned gain is the measured loudness error and the ceiling cannot move it", () => {
+  assert.equal(planDeliveryGainDb({ measured: measuredInput }), 4.62);
+  // The exact delivered measurement of run 44066920506.
+  assert.equal(planDeliveryGainDb({ measured: { integratedLufs: -21.03 } }), 7.03);
+  assert.equal(planDeliveryGainDb({ measured: { integratedLufs: -14 } }), 0);
+
+  const atBase = buildDeliveryGainLimiterFilter({ measured: measuredInput, maxTruePeak: -2.5 });
+  const atStep = buildDeliveryGainLimiterFilter({ measured: measuredInput, maxTruePeak: -3.5 });
+  assert.match(atBase, /^volume=4\.62dB/);
+  assert.match(atStep, /^volume=4\.62dB/, "stepping the peak ceiling must not change the loudness gain");
+  assert.match(atStep, /alimiter=limit=-3\.5dB/);
+});
+
+test("the delivery chain refuses an incomplete measurement instead of guessing", () => {
   assert.throws(
-    () => buildMeasuredNormalizationFilter({ measured: { integratedLufs: -18.62 } }),
+    () => buildDeliveryGainLimiterFilter({ measured: {} }),
     (error) => error.code === "LOUDNESS_MEASUREMENT_INVALID",
   );
   assert.throws(
-    () => buildMeasuredNormalizationFilter({}),
+    () => buildDeliveryGainLimiterFilter({}),
     (error) => error.code === "LOUDNESS_MEASUREMENT_REQUIRED",
+  );
+  assert.throws(
+    () => buildDeliveryGainLimiterFilter({ measured: measuredInput, maxTruePeak: Number.NaN }),
+    (error) => error.code === "LOUDNESS_TARGET_INVALID",
   );
 });
 
@@ -121,6 +150,49 @@ test("a peak-compliant delivery that missed its loudness target fails closed wit
       error.message.includes("-21.06") &&
       error.message.includes("-14"),
   );
+});
+
+test("a peak-compliant delivery that missed the loudness target is corrected, not just reported", () => {
+  // The measured state at the start of run 44066920506's failed corrective
+  // stage: peak compliant at -2.5 dBTP, 7.03 LU below the delivery target.
+  let measured = { integratedLufs: -21.03, truePeakDbtp: -2.5 };
+  const reasons = [];
+  let corrections = 0;
+
+  const result = verifyAndCorrectDeliveredAudio({
+    filePath: "/tmp/episode.mp4",
+    probeFile: () => ({ success: true }),
+    measureLoudness: () => measured,
+    hashFile: () => "c".repeat(64),
+    onCorrectionAttempt: (info) => reasons.push(info.reason),
+    applyCorrection: () => {
+      corrections += 1;
+      measured = { integratedLufs: -14.2, truePeakDbtp: -2.6 };
+    },
+  });
+
+  assert.deepEqual(reasons, ["loudness"]);
+  assert.equal(corrections, 1);
+  assert.equal(result.correctivePassApplied, true);
+  assert.equal(result.loudness.integratedLufs, -14.2);
+});
+
+test("a correction that never converges fails closed after the bounded attempts", () => {
+  let corrections = 0;
+  assert.throws(
+    () =>
+      verifyAndCorrectDeliveredAudio({
+        filePath: "/tmp/episode.mp4",
+        probeFile: () => ({ success: true }),
+        measureLoudness: () => ({ integratedLufs: -14.1, truePeakDbtp: 0.14 }),
+        hashFile: () => "d".repeat(64),
+        applyCorrection: () => {
+          corrections += 1;
+        },
+      }),
+    (error) => error.code === "REHEARSAL_CORRECTIVE_LIMIT_EXCEEDED",
+  );
+  assert.equal(corrections, 3, "the corrective loop must stay bounded");
 });
 
 test("a delivered file inside the loudness window passes with its own measurement", () => {
