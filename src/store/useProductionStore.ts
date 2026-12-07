@@ -16,13 +16,29 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { OwnerApiClient, ApiError, describeFailure } from "../api/client";
 import { BACKEND_GAPS, createOwnerConsoleApi } from "../api/ownerConsoleApi";
 import type {
+  AcceptanceEvaluationDto,
+  CharacterReferenceDto,
+  CommercialLedgerEntryDto,
+  CommercialProgramDto,
+  CommercialSummaryDto,
+  ComplianceAuditDto,
   DashboardLedgerChartsDto,
+  DistributionAuditEventDto,
+  DistributionProfileDto,
+  EccRequestDto,
   HealthDto,
   HermesOverviewDto,
+  LocalizationPackageDto,
   MemoryEntryDto,
   MetricsDto,
+  PlatformCapabilityDto,
+  ProductionTelemetryRowDto,
   ReadyDto,
   SessionView,
+  SharedQuotaPoolDto,
+  SharedQuotaReservationDto,
+  TelemetrySummaryDto,
+  WorldBibleDto,
 } from "../types/ownerApi";
 import type { DataDomain, DataSourceStatus, DataState } from "../types/dataState";
 import { initialSources, pendingStatus } from "../types/dataState";
@@ -176,6 +192,23 @@ export function useProductionStore() {
   const [ledgerAnalytics, setLedgerAnalytics] = useState<DashboardLedgerChartsDto | null>(null);
   const [health, setHealth] = useState<HealthDto | null>(null);
   const [ready, setReady] = useState<ReadyDto | null>(null);
+
+  const [sharedPools, setSharedPools] = useState<SharedQuotaPoolDto[]>([]);
+  const [sharedReservations, setSharedReservations] = useState<SharedQuotaReservationDto[]>([]);
+  const [distributionProfiles, setDistributionProfiles] = useState<DistributionProfileDto[]>([]);
+  const [capabilities, setCapabilities] = useState<PlatformCapabilityDto[]>([]);
+  const [complianceAudits, setComplianceAudits] = useState<ComplianceAuditDto[]>([]);
+  const [distributionAudit, setDistributionAudit] = useState<DistributionAuditEventDto[]>([]);
+  const [commercialPrograms, setCommercialPrograms] = useState<CommercialProgramDto[]>([]);
+  const [commercialLedger, setCommercialLedger] = useState<CommercialLedgerEntryDto[]>([]);
+  const [commercialSummary, setCommercialSummary] = useState<CommercialSummaryDto | null>(null);
+  const [acceptanceEvaluation, setAcceptanceEvaluation] = useState<AcceptanceEvaluationDto | null>(null);
+  const [eccRequests, setEccRequests] = useState<EccRequestDto[]>([]);
+  const [worlds, setWorlds] = useState<WorldBibleDto[]>([]);
+  const [characterReferences, setCharacterReferences] = useState<CharacterReferenceDto[]>([]);
+  const [telemetryRows, setTelemetryRows] = useState<ProductionTelemetryRowDto[]>([]);
+  const [telemetrySummary, setTelemetrySummary] = useState<TelemetrySummaryDto | null>(null);
+  const [localizationPackages, setLocalizationPackages] = useState<LocalizationPackageDto[]>([]);
 
   const [preferences, setPreferences] = useState<Preferences>(() => loadPreferences());
   const [currentSection, setCurrentSection] = useState<ScreenSection>("overview");
@@ -408,6 +441,136 @@ export function useProductionStore() {
     [api, setSource]
   );
 
+  const refreshSharedQuotas = useCallback(async () => {
+    try {
+      const payload = await api.listSharedQuotas();
+      setSharedPools(Array.isArray(payload?.pools) ? payload.pools : []);
+      setSharedReservations(Array.isArray(payload?.reservations) ? payload.reservations : []);
+      setSource("sharedQuotas", () => liveStatus());
+    } catch (error) {
+      setSource("sharedQuotas", (prev) => failureStatus(error, prev));
+    }
+  }, [api, setSource]);
+
+  const refreshDistribution = useCallback(
+    async (agentId: string) => {
+      if (!agentId) {
+        setSource("distribution", unavailableStatus("No Director is selected."));
+        return;
+      }
+      try {
+        const [profilesRes, capsRes, auditsRes, logRes] = await Promise.all([
+          api.listDistributionProfiles({ directorId: agentId }),
+          api.listPlatformCapabilities({ directorId: agentId }),
+          api.listComplianceAudits({ directorId: agentId }),
+          api.listDistributionAudit({ directorId: agentId }),
+        ]);
+        setDistributionProfiles(Array.isArray(profilesRes?.profiles) ? profilesRes.profiles : []);
+        setCapabilities(Array.isArray(capsRes?.capabilities) ? capsRes.capabilities : []);
+        setComplianceAudits(Array.isArray(auditsRes?.complianceAudits) ? auditsRes.complianceAudits : []);
+        setDistributionAudit(Array.isArray(logRes?.events) ? logRes.events : []);
+        setSource("distribution", () => liveStatus());
+      } catch (error) {
+        setSource("distribution", (prev) => failureStatus(error, prev));
+      }
+    },
+    [api, setSource]
+  );
+
+  const refreshCommercial = useCallback(
+    async (agentId?: string) => {
+      const targetId = agentId ?? selectedAgentId;
+      try {
+        const [programsRes, ledgerRes, summaryRes] = await Promise.all([
+          api.listCommercialPrograms(targetId),
+          api.listCommercialLedger(targetId),
+          api.getCommercialSummary(targetId),
+        ]);
+        setCommercialPrograms(Array.isArray(programsRes?.programs) ? programsRes.programs : []);
+        setCommercialLedger(Array.isArray(ledgerRes?.entries) ? ledgerRes.entries : []);
+        setCommercialSummary((summaryRes as CommercialSummaryDto) ?? null);
+        setSource("commercial", () => liveStatus());
+      } catch (error) {
+        setSource("commercial", (prev) => failureStatus(error, prev));
+      }
+    },
+    [api, selectedAgentId, setSource]
+  );
+
+  const refreshAcceptance = useCallback(async () => {
+    try {
+      const payload = await api.dashboardAcceptance();
+      setAcceptanceEvaluation((payload?.evaluation as AcceptanceEvaluationDto) ?? null);
+      setSource("acceptance", () => liveStatus());
+    } catch (error) {
+      setSource("acceptance", (prev) => failureStatus(error, prev));
+    }
+  }, [api, setSource]);
+
+  const refreshEccQueue = useCallback(async () => {
+    try {
+      const payload = await api.listEccRequests();
+      setEccRequests(Array.isArray(payload?.requests) ? payload.requests : []);
+      setSource("eccQueue", () => liveStatus());
+    } catch (error) {
+      setSource("eccQueue", (prev) => failureStatus(error, prev));
+    }
+  }, [api, setSource]);
+
+  const refreshContinuity = useCallback(
+    async (agentId?: string) => {
+      const targetId = agentId ?? selectedAgentId;
+      if (!targetId) {
+        setSource("continuity", unavailableStatus("No Director is selected."));
+        return;
+      }
+      try {
+        const [worldsRes, refsRes] = await Promise.all([
+          api.listWorldBibles(targetId),
+          api.listCharacterReferences(targetId),
+        ]);
+        setWorlds(Array.isArray(worldsRes?.worlds) ? worldsRes.worlds : []);
+        setCharacterReferences(Array.isArray(refsRes?.references) ? refsRes.references : []);
+        setSource("continuity", () => liveStatus());
+      } catch (error) {
+        setSource("continuity", (prev) => failureStatus(error, prev));
+      }
+    },
+    [api, selectedAgentId, setSource]
+  );
+
+  const refreshTelemetry = useCallback(
+    async (agentId?: string) => {
+      const targetId = agentId ?? selectedAgentId;
+      try {
+        const [rowsRes, summaryRes] = await Promise.all([
+          api.listTelemetry(targetId),
+          api.summarizeTelemetry(targetId),
+        ]);
+        setTelemetryRows(Array.isArray(rowsRes?.records) ? rowsRes.records : []);
+        setTelemetrySummary((summaryRes?.summary as TelemetrySummaryDto) ?? null);
+        setSource("telemetry", () => liveStatus());
+      } catch (error) {
+        setSource("telemetry", (prev) => failureStatus(error, prev));
+      }
+    },
+    [api, selectedAgentId, setSource]
+  );
+
+  const refreshLocalization = useCallback(
+    async (agentId?: string) => {
+      const targetId = agentId ?? selectedAgentId;
+      try {
+        const payload = await api.listLocalizationPackages(targetId);
+        setLocalizationPackages(Array.isArray(payload?.packages) ? payload.packages : []);
+        setSource("localization", () => liveStatus());
+      } catch (error) {
+        setSource("localization", (prev) => failureStatus(error, prev));
+      }
+    },
+    [api, selectedAgentId, setSource]
+  );
+
   /** Jobs has no collection route in this repository — report the gap honestly. */
   const markJobsUnavailable = useCallback(() => {
     setSource("jobs", (prev) =>
@@ -423,19 +586,24 @@ export function useProductionStore() {
     await Promise.all([
       refreshOverview(),
       refreshLedgerAnalytics(),
+      refreshAcceptance(),
       refreshDirectors(),
       refreshSchedule(),
       refreshProduction(),
       refreshApprovals(),
       refreshProviders(),
+      refreshSharedQuotas(),
+      refreshEccQueue(),
       refreshEvidence(),
       refreshHermes(),
       refreshSessions(),
     ]);
   }, [
     markJobsUnavailable,
+    refreshAcceptance,
     refreshApprovals,
     refreshDirectors,
+    refreshEccQueue,
     refreshEvidence,
     refreshHermes,
     refreshLedgerAnalytics,
@@ -444,6 +612,7 @@ export function useProductionStore() {
     refreshProviders,
     refreshSchedule,
     refreshSessions,
+    refreshSharedQuotas,
     setSource,
   ]);
 
@@ -650,6 +819,22 @@ export function useProductionStore() {
       setSessions([]);
       setMetrics(null);
       setLedgerAnalytics(null);
+      setSharedPools([]);
+      setSharedReservations([]);
+      setDistributionProfiles([]);
+      setCapabilities([]);
+      setComplianceAudits([]);
+      setDistributionAudit([]);
+      setCommercialPrograms([]);
+      setCommercialLedger([]);
+      setCommercialSummary(null);
+      setAcceptanceEvaluation(null);
+      setEccRequests([]);
+      setWorlds([]);
+      setCharacterReferences([]);
+      setTelemetryRows([]);
+      setTelemetrySummary(null);
+      setLocalizationPackages([]);
       setSources(initialSources());
       setCurrentSection("overview");
       setBusy(false);
@@ -670,8 +855,24 @@ export function useProductionStore() {
     if (sessionStatus !== "authenticated" || !selectedAgentId) return;
     void refreshMemory(selectedAgentId);
     void refreshConnections(selectedAgentId);
+    void refreshDistribution(selectedAgentId);
     void refreshConversation(selectedAgentId);
-  }, [sessionStatus, selectedAgentId, refreshMemory, refreshConnections, refreshConversation]);
+    void refreshCommercial(selectedAgentId);
+    void refreshContinuity(selectedAgentId);
+    void refreshTelemetry(selectedAgentId);
+    void refreshLocalization(selectedAgentId);
+  }, [
+    sessionStatus,
+    selectedAgentId,
+    refreshMemory,
+    refreshConnections,
+    refreshDistribution,
+    refreshConversation,
+    refreshCommercial,
+    refreshContinuity,
+    refreshTelemetry,
+    refreshLocalization,
+  ]);
 
   useEffect(() => {
     if (sessionStatus !== "authenticated") markJobsUnavailable();
@@ -834,6 +1035,186 @@ export function useProductionStore() {
     [api, refreshConversation, setSource, withAction]
   );
 
+  const saveSharedQuotaPool = useCallback(
+    async (payload: Record<string, unknown>) => {
+      await withAction(async () => {
+        await api.upsertSharedQuotaPool(payload);
+        await Promise.all([refreshSharedQuotas(), refreshAcceptance()]);
+      });
+    },
+    [api, refreshAcceptance, refreshSharedQuotas, withAction]
+  );
+
+  const reserveSharedQuota = useCallback(
+    async (payload: Record<string, unknown>) => {
+      await withAction(async () => {
+        await api.reserveSharedQuota(payload);
+        await refreshSharedQuotas();
+      });
+    },
+    [api, refreshSharedQuotas, withAction]
+  );
+
+  const commitSharedQuota = useCallback(
+    async (reservationId: string) => {
+      await withAction(async () => {
+        await api.commitSharedQuotaReservation(reservationId);
+        await refreshSharedQuotas();
+      });
+    },
+    [api, refreshSharedQuotas, withAction]
+  );
+
+  const releaseSharedQuota = useCallback(
+    async (reservationId: string) => {
+      await withAction(async () => {
+        await api.releaseSharedQuotaReservation(reservationId);
+        await refreshSharedQuotas();
+      });
+    },
+    [api, refreshSharedQuotas, withAction]
+  );
+
+  const upsertDistributionProfile = useCallback(
+    async (payload: Record<string, unknown>) => {
+      await withAction(async () => {
+        await api.upsertDistributionProfile(payload);
+        await refreshDistribution(selectedAgentId);
+      });
+    },
+    [api, refreshDistribution, selectedAgentId, withAction]
+  );
+
+  const transitionDistributionProfile = useCallback(
+    async (directorId: string, platform: string, payload: Record<string, unknown>) => {
+      await withAction(async () => {
+        await api.transitionDistributionProfile(directorId, platform, payload);
+        await refreshDistribution(directorId);
+      });
+    },
+    [api, refreshDistribution, withAction]
+  );
+
+  const upsertCapability = useCallback(
+    async (payload: Record<string, unknown>) => {
+      await withAction(async () => {
+        await api.upsertPlatformCapability(payload);
+        await refreshDistribution(selectedAgentId);
+      });
+    },
+    [api, refreshDistribution, selectedAgentId, withAction]
+  );
+
+  const upsertComplianceAudit = useCallback(
+    async (payload: Record<string, unknown>) => {
+      await withAction(async () => {
+        await api.upsertComplianceAudit(payload);
+        await refreshDistribution(selectedAgentId);
+      });
+    },
+    [api, refreshDistribution, selectedAgentId, withAction]
+  );
+
+  const submitApprovalDecision = useCallback(
+    async (
+      approvalId: string,
+      payload: { decision: string; artifactSha256: string; reason?: string }
+    ) => {
+      await withAction(async () => {
+        await api.submitOwnerApprovalDecision(approvalId, payload);
+        await Promise.all([refreshApprovals(), refreshAcceptance(), refreshLedgerAnalytics()]);
+      });
+    },
+    [api, refreshAcceptance, refreshApprovals, refreshLedgerAnalytics, withAction]
+  );
+
+  const runApprovalDeadline = useCallback(async () => {
+    await withAction(async () => {
+      await api.runApprovalDeadlineCycle();
+      await Promise.all([refreshApprovals(), refreshLedgerAnalytics()]);
+    });
+  }, [api, refreshApprovals, refreshLedgerAnalytics, withAction]);
+
+  const createCommercialProgram = useCallback(
+    async (payload: Record<string, unknown>) => {
+      await withAction(async () => {
+        await api.createCommercialProgram(payload);
+        await Promise.all([refreshCommercial(selectedAgentId), refreshAcceptance()]);
+      });
+    },
+    [api, refreshAcceptance, refreshCommercial, selectedAgentId, withAction]
+  );
+
+  const transitionCommercialProgram = useCallback(
+    async (programId: string, payload: Record<string, unknown>) => {
+      await withAction(async () => {
+        await api.transitionCommercialProgramStatus(programId, payload);
+        await Promise.all([refreshCommercial(selectedAgentId), refreshAcceptance()]);
+      });
+    },
+    [api, refreshAcceptance, refreshCommercial, selectedAgentId, withAction]
+  );
+
+  const recordCommercialEntry = useCallback(
+    async (payload: Record<string, unknown>) => {
+      await withAction(async () => {
+        await api.recordCommercialLedgerEntry(payload);
+        await refreshCommercial(selectedAgentId);
+      });
+    },
+    [api, refreshCommercial, selectedAgentId, withAction]
+  );
+
+  const submitEccRequest = useCallback(
+    async (payload: Record<string, unknown>) => {
+      await withAction(async () => {
+        await api.submitEccRequest(payload);
+        await Promise.all([refreshEccQueue(), refreshAcceptance()]);
+      });
+    },
+    [api, refreshAcceptance, refreshEccQueue, withAction]
+  );
+
+  const triageEccRequest = useCallback(
+    async (requestId: string, payload: Record<string, unknown>) => {
+      await withAction(async () => {
+        await api.triageEccRequest(requestId, payload);
+        await Promise.all([refreshEccQueue(), refreshAcceptance()]);
+      });
+    },
+    [api, refreshAcceptance, refreshEccQueue, withAction]
+  );
+
+  const saveWorldBible = useCallback(
+    async (payload: Record<string, unknown>) => {
+      await withAction(async () => {
+        await api.saveWorldBible(payload);
+        await Promise.all([refreshContinuity(selectedAgentId), refreshAcceptance()]);
+      });
+    },
+    [api, refreshAcceptance, refreshContinuity, selectedAgentId, withAction]
+  );
+
+  const recordTelemetryRow = useCallback(
+    async (payload: Record<string, unknown>) => {
+      await withAction(async () => {
+        await api.recordTelemetry(payload);
+        await Promise.all([refreshTelemetry(selectedAgentId), refreshAcceptance()]);
+      });
+    },
+    [api, refreshAcceptance, refreshTelemetry, selectedAgentId, withAction]
+  );
+
+  const upsertLocalizationPackage = useCallback(
+    async (payload: Record<string, unknown>) => {
+      await withAction(async () => {
+        await api.upsertLocalizationPackage(payload);
+        await Promise.all([refreshLocalization(selectedAgentId), refreshAcceptance()]);
+      });
+    },
+    [api, refreshAcceptance, refreshLocalization, selectedAgentId, withAction]
+  );
+
   const inspectArtifact = useCallback((slot: MediaSlot) => {
     setInspectionData({
       title: slot.artifactTitle ?? slot.label,
@@ -893,6 +1274,22 @@ export function useProductionStore() {
     ledgerAnalytics,
     health,
     ready,
+    sharedPools,
+    sharedReservations,
+    distributionProfiles,
+    capabilities,
+    complianceAudits,
+    distributionAudit,
+    commercialPrograms,
+    commercialLedger,
+    commercialSummary,
+    acceptanceEvaluation,
+    eccRequests,
+    worlds,
+    characterReferences,
+    telemetryRows,
+    telemetrySummary,
+    localizationPackages,
 
     /* data-source status */
     sources,
@@ -936,6 +1333,7 @@ export function useProductionStore() {
     advancePipelineStage,
     inspectArtifact,
     refreshConnections,
+    refreshDistribution,
     refreshMemory,
     refreshConversation,
     refreshProduction,
@@ -944,7 +1342,32 @@ export function useProductionStore() {
     refreshEvidence,
     refreshHermes,
     refreshProviders,
+    refreshSharedQuotas,
+    refreshCommercial,
+    refreshAcceptance,
+    refreshEccQueue,
+    refreshContinuity,
+    refreshTelemetry,
+    refreshLocalization,
     refreshLedgerAnalytics,
     markJobsUnavailable,
+    saveSharedQuotaPool,
+    reserveSharedQuota,
+    commitSharedQuota,
+    releaseSharedQuota,
+    upsertDistributionProfile,
+    transitionDistributionProfile,
+    upsertCapability,
+    upsertComplianceAudit,
+    submitApprovalDecision,
+    runApprovalDeadline,
+    createCommercialProgram,
+    transitionCommercialProgram,
+    recordCommercialEntry,
+    submitEccRequest,
+    triageEccRequest,
+    saveWorldBible,
+    recordTelemetryRow,
+    upsertLocalizationPackage,
   };
 }

@@ -24,9 +24,9 @@ export const BACKEND_GAPS = Object.freeze({
   delegationPolicies:
     "Delegation policy toggles have no backend route; the matrix is a read-only blueprint.",
   connectionWrite:
-    "Connection slots are read-only here: writes need /api/connections/directors/:agentId with an opaque secret locator from a secret manager.",
+    "OAuth tokens stay out of browser state: /api/connections/directors/:agentId holds OAuth secret locators while /api/distribution-profiles manages governed publishing readiness, capabilities, and compliance audits.",
   approvalDecision:
-    "Approval decisions are Day 3/Day 4 scope; Day 2 reads GET /api/publishing-approvals/requests only.",
+    "Owner decisions bind to the exact artifact SHA-256 via POST /api/publishing-approvals/requests/:id/owner-decision; HERMES deadline checks run via POST /api/publishing-approvals/deadline/run.",
   memoryCharter:
     "Creative charters are not persisted; only GET /api/directors/:agentId/memory categories are durable.",
 });
@@ -99,6 +99,9 @@ export function createOwnerConsoleApi(client) {
     dashboardLedgerCharts() {
       return client.get("/api/dashboard/ledger-charts");
     },
+    dashboardAcceptance() {
+      return client.get("/api/dashboard/acceptance");
+    },
 
     /* ----------------------------------------------------------- directors */
     listAgents() {
@@ -137,6 +140,19 @@ export function createOwnerConsoleApi(client) {
     listApprovals() {
       return client.get("/api/publishing-approvals/requests");
     },
+    /**
+     * @param {string} approvalId
+     * @param {{ decision: string; artifactSha256: string; reason?: string | null }} body
+     */
+    submitOwnerApprovalDecision(approvalId, { decision, artifactSha256, reason = null }) {
+      return client.post(
+        `/api/publishing-approvals/requests/${encodeURIComponent(approvalId)}/owner-decision`,
+        { decision, artifactSha256, reason }
+      );
+    },
+    runApprovalDeadlineCycle() {
+      return client.post("/api/publishing-approvals/deadline/run", {});
+    },
 
     /* --------------------------------------------------------- connections */
     listConnections(agentId) {
@@ -144,6 +160,160 @@ export function createOwnerConsoleApi(client) {
     },
     providerCatalog() {
       return client.get("/api/providers/catalog");
+    },
+
+    /* ---------------------------------------------- distribution & audits */
+    listDistributionProfiles(filters = {}) {
+      const qs = new URLSearchParams();
+      if (filters.directorId) qs.set("directorId", filters.directorId);
+      if (filters.platform) qs.set("platform", filters.platform);
+      const q = qs.toString();
+      return client.get(`/api/distribution-profiles/profiles${q ? `?${q}` : ""}`);
+    },
+    upsertDistributionProfile(payload) {
+      return client.put("/api/distribution-profiles/profiles", payload);
+    },
+    transitionDistributionProfile(directorId, platform, payload) {
+      return client.post(
+        `/api/distribution-profiles/profiles/${encodeURIComponent(directorId)}/${encodeURIComponent(platform)}/transition`,
+        payload
+      );
+    },
+    applyCredentialLifecycle(directorId, platform, payload) {
+      return client.post(
+        `/api/distribution-profiles/profiles/${encodeURIComponent(directorId)}/${encodeURIComponent(platform)}/credential-lifecycle`,
+        payload
+      );
+    },
+    listDistributionAudit(filters = {}) {
+      const qs = new URLSearchParams();
+      if (filters.directorId) qs.set("directorId", filters.directorId);
+      if (filters.platform) qs.set("platform", filters.platform);
+      const q = qs.toString();
+      return client.get(`/api/distribution-profiles/audit${q ? `?${q}` : ""}`);
+    },
+    listPlatformCapabilities(filters = {}) {
+      const qs = new URLSearchParams();
+      if (filters.directorId) qs.set("directorId", filters.directorId);
+      if (filters.platform) qs.set("platform", filters.platform);
+      const q = qs.toString();
+      return client.get(`/api/distribution-profiles/capabilities${q ? `?${q}` : ""}`);
+    },
+    upsertPlatformCapability(payload) {
+      return client.put("/api/distribution-profiles/capabilities", payload);
+    },
+    listComplianceAudits(filters = {}) {
+      const qs = new URLSearchParams();
+      if (filters.directorId) qs.set("directorId", filters.directorId);
+      if (filters.platform) qs.set("platform", filters.platform);
+      const q = qs.toString();
+      return client.get(`/api/distribution-profiles/compliance-audits${q ? `?${q}` : ""}`);
+    },
+    upsertComplianceAudit(payload) {
+      return client.put("/api/distribution-profiles/compliance-audits", payload);
+    },
+
+    /* ------------------------------------------------------- shared quotas */
+    listSharedQuotas(filters = {}) {
+      const qs = new URLSearchParams();
+      if (filters.platform) qs.set("platform", filters.platform);
+      if (filters.directorId) qs.set("directorId", filters.directorId);
+      const q = qs.toString();
+      return client.get(`/api/quotas/shared-pool${q ? `?${q}` : ""}`);
+    },
+    upsertSharedQuotaPool(payload) {
+      return client.put("/api/quotas/shared-pool/pools", payload);
+    },
+    reserveSharedQuota(payload) {
+      return client.post("/api/quotas/shared-pool/reserve", payload);
+    },
+    commitSharedQuotaReservation(reservationId) {
+      return client.post(
+        `/api/quotas/shared-pool/reservations/${encodeURIComponent(reservationId)}/commit`,
+        {}
+      );
+    },
+    releaseSharedQuotaReservation(reservationId) {
+      return client.post(
+        `/api/quotas/shared-pool/reservations/${encodeURIComponent(reservationId)}/release`,
+        {}
+      );
+    },
+
+    /* ---------------------------------------------------------- commercial */
+    listCommercialPrograms(directorId = "") {
+      const q = directorId ? `?directorId=${encodeURIComponent(directorId)}` : "";
+      return client.get(`/api/commercial/programs${q}`);
+    },
+    createCommercialProgram(payload) {
+      return client.post("/api/commercial/programs", payload);
+    },
+    transitionCommercialProgramStatus(programId, payload) {
+      return client.post(`/api/commercial/programs/${encodeURIComponent(programId)}/status`, payload);
+    },
+    listCommercialLedger(directorId = "") {
+      const q = directorId ? `?directorId=${encodeURIComponent(directorId)}` : "";
+      return client.get(`/api/commercial/ledger${q}`);
+    },
+    recordCommercialLedgerEntry(payload) {
+      return client.post("/api/commercial/ledger", payload);
+    },
+    getCommercialSummary(directorId = "") {
+      const q = directorId ? `?directorId=${encodeURIComponent(directorId)}` : "";
+      return client.get(`/api/commercial/summary${q}`);
+    },
+
+    /* ---------------------------------------------------- HERMES -> ECC */
+    listEccRequests(filters = {}) {
+      const qs = new URLSearchParams();
+      if (filters.status) qs.set("status", filters.status);
+      if (filters.domain) qs.set("domain", filters.domain);
+      const q = qs.toString();
+      return client.get(`/api/ecc/engineering-requests${q ? `?${q}` : ""}`);
+    },
+    submitEccRequest(payload) {
+      return client.post("/api/ecc/engineering-requests", payload);
+    },
+    triageEccRequest(requestId, payload) {
+      return client.post(`/api/ecc/engineering-requests/${encodeURIComponent(requestId)}/triage`, payload);
+    },
+    closeEccRequest(requestId, payload) {
+      return client.post(`/api/ecc/engineering-requests/${encodeURIComponent(requestId)}/close`, payload);
+    },
+
+    /* ---------------------------------------------------------- continuity */
+    listWorldBibles(directorId = "") {
+      const q = directorId ? `?directorId=${encodeURIComponent(directorId)}` : "";
+      return client.get(`/api/continuity/worlds${q}`);
+    },
+    saveWorldBible(payload) {
+      return client.post("/api/continuity/worlds", payload);
+    },
+    listCharacterReferences(directorId = "") {
+      const q = directorId ? `?directorId=${encodeURIComponent(directorId)}` : "";
+      return client.get(`/api/continuity/character-references${q}`);
+    },
+
+    /* ----------------------------------------------------------- telemetry */
+    listTelemetry(directorId = "") {
+      const q = directorId ? `?directorId=${encodeURIComponent(directorId)}` : "";
+      return client.get(`/api/telemetry${q}`);
+    },
+    recordTelemetry(payload) {
+      return client.post("/api/telemetry", payload);
+    },
+    summarizeTelemetry(directorId = "") {
+      const q = directorId ? `?directorId=${encodeURIComponent(directorId)}` : "";
+      return client.get(`/api/telemetry/summary${q}`);
+    },
+
+    /* -------------------------------------------------------- localization */
+    listLocalizationPackages(directorId = "") {
+      const q = directorId ? `?directorId=${encodeURIComponent(directorId)}` : "";
+      return client.get(`/api/localization${q}`);
+    },
+    upsertLocalizationPackage(payload) {
+      return client.post("/api/localization/packages", payload);
     },
 
     /* ------------------------------------------------------------ evidence */

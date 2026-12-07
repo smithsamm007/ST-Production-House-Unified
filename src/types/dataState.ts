@@ -45,7 +45,15 @@ export type DataDomain =
   | "jobs"
   | "approvals"
   | "connections"
+  | "distribution"
   | "providers"
+  | "sharedQuotas"
+  | "commercial"
+  | "eccQueue"
+  | "continuity"
+  | "telemetry"
+  | "localization"
+  | "acceptance"
   | "evidence"
   | "hermes"
   | "memory"
@@ -62,7 +70,15 @@ export const DATA_DOMAINS: DataDomain[] = [
   "jobs",
   "approvals",
   "connections",
+  "distribution",
   "providers",
+  "sharedQuotas",
+  "commercial",
+  "eccQueue",
+  "continuity",
+  "telemetry",
+  "localization",
+  "acceptance",
   "evidence",
   "hermes",
   "memory",

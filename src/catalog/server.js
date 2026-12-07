@@ -96,6 +96,12 @@ import { createContinuityRouter } from "../api/continuityRouter.js";
 import { PostgresContinuityRepository } from "../characters/postgresContinuityRepository.js";
 import { isObjectStorageConfigured } from "../storage/objectStorage.js";
 import { createDashboardAnalyticsRouter } from "../api/dashboardAnalyticsRouter.js";
+import { createDistributionProfilesRouter } from "../api/distributionProfilesRouter.js";
+import { PostgresDistributionProfileRepository } from "../publishing/postgresDistributionProfileRepository.js";
+import { createSharedQuotaRouter } from "../api/sharedQuotaRouter.js";
+import { PostgresSharedQuotaRepository } from "../quotas/postgresSharedQuotaRepository.js";
+import { createLocalizationRouter } from "../api/localizationRouter.js";
+import { PostgresLocalizationRepository } from "../localization/postgresLocalizationRepository.js";
 
 const app = express();
 app.disable("x-powered-by");
@@ -2048,6 +2054,7 @@ app.use(
     evidenceRepo,
     agentsRepo,
     productionRepo: () => getProductionRepository(),
+    getStorageInfo: () => ({ storageMode, isDemoStorage: storageMode === "demo" }),
   })
 );
 
@@ -2406,6 +2413,70 @@ app.use(
     }
     return router(req, res, next);
   }
+);
+
+// Distribution Profiles, Platform Capability Matrix, Compliance Audits & Credential Lifecycle (G1, G3, G5).
+const distributionProfilesRouter = createDistributionProfilesRouter({
+  getRepository: () => (postgres ? new PostgresDistributionProfileRepository(postgres) : null),
+  verifyCsrf: (req) => req.forgeCsrfVerified === true,
+  getOwnerId: (req) => req.forgeSession?.id ?? null,
+  recordAuditEvent,
+});
+
+app.use(
+  "/api/distribution-profiles",
+  (req, res, next) => {
+    if (process.env.NODE_ENV === "production" && !postgres?.pool) {
+      return res.status(503).json({ error: "DISTRIBUTION_STORAGE_UNAVAILABLE" });
+    }
+    return next();
+  },
+  authenticateOwner,
+  createForgeOwnerSessionGate({ findOwnerById: (id) => ownersRepo.findById(id) }),
+  forgeCsrfGuard,
+  distributionProfilesRouter
+);
+
+// Shared Platform Quota Pools & Fair-Share Isolation (G4).
+const sharedQuotaRouter = createSharedQuotaRouter({
+  getRepository: () => (postgres ? new PostgresSharedQuotaRepository(postgres) : null),
+  verifyCsrf: (req) => req.forgeCsrfVerified === true,
+  getOwnerId: (req) => req.forgeSession?.id ?? null,
+});
+
+app.use(
+  "/api/quotas/shared-pool",
+  (req, res, next) => {
+    if (process.env.NODE_ENV === "production" && !postgres?.pool) {
+      return res.status(503).json({ error: "SHARED_QUOTA_STORAGE_UNAVAILABLE" });
+    }
+    return next();
+  },
+  authenticateOwner,
+  createForgeOwnerSessionGate({ findOwnerById: (id) => ownersRepo.findById(id) }),
+  forgeCsrfGuard,
+  sharedQuotaRouter
+);
+
+// Multi-Language Localization & Sibling Packages (G9, §6.1).
+const localizationRouter = createLocalizationRouter({
+  getRepository: () => (postgres ? new PostgresLocalizationRepository(postgres) : null),
+  verifyCsrf: (req) => req.forgeCsrfVerified === true,
+  getOwnerId: (req) => req.forgeSession?.id ?? null,
+});
+
+app.use(
+  "/api/localization",
+  (req, res, next) => {
+    if (process.env.NODE_ENV === "production" && !postgres?.pool) {
+      return res.status(503).json({ error: "LOCALIZATION_STORAGE_UNAVAILABLE" });
+    }
+    return next();
+  },
+  authenticateOwner,
+  createForgeOwnerSessionGate({ findOwnerById: (id) => ownersRepo.findById(id) }),
+  forgeCsrfGuard,
+  localizationRouter
 );
 
 // ---------------------------------------------------------------------------

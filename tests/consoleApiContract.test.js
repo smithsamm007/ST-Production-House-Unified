@@ -24,6 +24,10 @@ const OWNER_ROUTES = [
   "/api/providers/catalog",
   "/api/connections/directors/agent-01",
   "/api/director-comm/agent-01/messages",
+  "/api/dashboard/acceptance",
+  "/api/distribution-profiles/profiles",
+  "/api/quotas/shared-pool",
+  "/api/localization",
 ];
 
 test("every Owner read route refuses an unauthenticated caller", async () => {
@@ -40,6 +44,9 @@ test("Owner mutations refuse an unauthenticated caller before CSRF", async () =>
     ["post", "/api/productions"],
     ["put", "/api/scheduling/directors/agent-01"],
     ["post", "/api/director-comm/agent-01/messages"],
+    ["put", "/api/distribution-profiles/profiles"],
+    ["post", "/api/quotas/shared-pool/reserve"],
+    ["post", "/api/localization/packages"],
     ["post", "/api/auth/logout"],
   ];
   for (const [method, route] of mutations) {

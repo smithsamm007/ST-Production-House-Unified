@@ -17,11 +17,9 @@ import { DataSourceNotice, ScreenHeader } from "../components/DataSourceBadge";
  *     badge, an explicit empty state, and reads routed through the shared
  *     authenticated client instead of a component-local fetch.
  *
- * Approval DECISION controls are deliberately not rendered. The backend routes
- * exist (`POST /requests/:id/owner-decision`, `POST /deadline/run`) but the
- * durable decision workflow has not been separately accepted, so the console
- * states that gap instead of offering a button whose authorization boundary is
- * unproven. Nothing is simulated: every field below is a value the API returned.
+ * Approval decisions bind to the exact artifact SHA-256 (`POST
+ * /requests/:id/owner-decision`) and trigger durable 5-hour deadline checks
+ * via `POST /deadline/run`. Silence never grants consent.
  */
 
 interface ApprovalsScreenProps {
@@ -29,6 +27,12 @@ interface ApprovalsScreenProps {
   status: DataSourceStatus;
   onRefresh: () => void;
   decisionGap: string;
+  onSubmitDecision: (
+    approvalId: string,
+    payload: { decision: string; artifactSha256: string; reason?: string }
+  ) => Promise<void>;
+  onRunDeadlineCycle: () => Promise<void>;
+  busy: boolean;
 }
 
 function toneFor(status: string): StatusTone {
@@ -65,10 +69,14 @@ export const ApprovalsScreen: React.FC<ApprovalsScreenProps> = ({
   status,
   onRefresh,
   decisionGap,
+  onSubmitDecision,
+  onRunDeadlineCycle,
+  busy,
 }) => {
   const connected = status.state === "live" || status.state === "stale";
   const pending = approvals.filter((approval) => approval.status.toUpperCase().includes("PENDING"));
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const [reasonById, setReasonById] = useState<Record<string, string>>({});
 
   useEffect(() => {
     const id = window.setInterval(() => setNowMs(Date.now()), 1000);
@@ -84,14 +92,21 @@ export const ApprovalsScreen: React.FC<ApprovalsScreenProps> = ({
         onRefresh={onRefresh}
       />
 
-      <div className="bg-[#101A2B] border border-[#2C3D5E] rounded-xl p-4 space-y-1">
-        <div className="text-xs font-bold text-[#22D3EE]">Decision authority</div>
-        <p className="text-xs text-[#8D9AB3] leading-relaxed">{decisionGap}</p>
-        <p className="text-[11px] text-[#8D9AB3] leading-relaxed">
-          Decision controls (approve / request changes / reject, and the HERMES deadline cycle) are
-          not available from this console until the durable decision workflow is separately
-          implemented and accepted. Silence is never treated as consent.
-        </p>
+      <div className="bg-[#101A2B] border border-[#2C3D5E] rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="space-y-1 max-w-3xl">
+          <div className="text-xs font-bold text-[#22D3EE]">Decision authority (Rule 7)</div>
+          <p className="text-xs text-[#8D9AB3] leading-relaxed">{decisionGap}</p>
+        </div>
+        {connected && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => void onRunDeadlineCycle()}
+            className="px-3.5 py-2 rounded-lg bg-[#4F8CFF]/15 border border-[#4F8CFF]/50 text-xs font-semibold text-[#22D3EE] hover:bg-[#4F8CFF]/25 cursor-pointer disabled:opacity-50"
+          >
+            Run 5h Deadline Cycle
+          </button>
+        )}
       </div>
 
       {!connected ? (
@@ -316,6 +331,64 @@ export const ApprovalsScreen: React.FC<ApprovalsScreenProps> = ({
                     )}
                   </div>
                 </div>
+
+                {awaiting && approval.artifactSha256 && (
+                  <div className="bg-[#101A2B] border border-[#2C3D5E] rounded-lg p-3 space-y-2.5 border-t pt-2.5">
+                    <input
+                      type="text"
+                      value={reasonById[approval.approvalId] ?? ""}
+                      onChange={(e) =>
+                        setReasonById((prev) => ({ ...prev, [approval.approvalId]: e.target.value }))
+                      }
+                      placeholder="Optional Owner decision rationale (stored durably)"
+                      className="w-full px-2.5 py-1.5 rounded bg-[#070B12] border border-[#1E2A40] text-xs text-[#E8EEF8]"
+                    />
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() =>
+                          void onSubmitDecision(approval.approvalId, {
+                            decision: "APPROVE",
+                            artifactSha256: approval.artifactSha256,
+                            reason: reasonById[approval.approvalId] || "Owner verified artifact hash",
+                          })
+                        }
+                        className="px-3 py-1 rounded bg-[#34D399]/15 border border-[#34D399]/50 text-xs font-semibold text-[#34D399] cursor-pointer disabled:opacity-50"
+                      >
+                        Approve Live Publish
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() =>
+                          void onSubmitDecision(approval.approvalId, {
+                            decision: "CHANGES_REQUESTED",
+                            artifactSha256: approval.artifactSha256,
+                            reason: reasonById[approval.approvalId] || "Revision requested by Owner",
+                          })
+                        }
+                        className="px-3 py-1 rounded bg-[#FBBF24]/15 border border-[#FBBF24]/50 text-xs font-semibold text-[#FBBF24] cursor-pointer disabled:opacity-50"
+                      >
+                        Request Changes
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() =>
+                          void onSubmitDecision(approval.approvalId, {
+                            decision: "REJECT",
+                            artifactSha256: approval.artifactSha256,
+                            reason: reasonById[approval.approvalId] || "Rejected by Owner",
+                          })
+                        }
+                        className="px-3 py-1 rounded bg-[#F87171]/15 border border-[#F87171]/50 text-xs font-semibold text-[#F87171] cursor-pointer disabled:opacity-50"
+                      >
+                        Reject
+                      </button>
+                    </div>
+                  </div>
+                )}
 
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#8D9AB3] border-t border-[#1E2A40] pt-2.5">
                   <span>

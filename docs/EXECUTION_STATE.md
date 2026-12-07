@@ -9,7 +9,7 @@
 
 - **Workspace Path:** `/app/applet`
 - **VCS Metadata Status:** `GIT_METADATA_ABSENT_IN_SANDBOX` — `git status -sb` fails with `fatal: not a git repository`, and `gh` CLI is absent in this container. Exact local HEAD SHA and remote open PR state cannot be read from Git inside this sandbox.
-- **Last Documented Canonical Remote Anchor:** `main` @ `337eff6` (PR #308, `docs/MASTER_BLUEPRINT.md §16.4`), extended locally by uncommitted/untracked repository work through `sql/053_telemetry_bandwidth_and_cloud_watchdog.sql`, `STPH-G12-OFFLINE-RUNTIME`, and `OWNER-GATE-01` deployment preparation (`docs/deployment/CLOUD_RUNTIME_G12.md`, `scripts/verify_object_storage_roundtrip.mjs`, `docker-compose.yml` resource/log bounds).
+- **Last Documented Canonical Remote Anchor:** `main` @ `337eff6` (PR #308, `docs/MASTER_BLUEPRINT.md §16.4`), extended locally through `sql/054_distribution_profiles_capabilities_and_shared_quotas.sql`, `STPH-G12-OFFLINE-RUNTIME`, `OWNER-GATE-01` deployment prep (`docs/deployment/CLOUD_RUNTIME_G12.md`), G1/G3/G4/G5/G6–G8/G9/G14–G15 backend/pipeline modules, and full Owner Console wiring (`CommercialScreen`, `OperationsScreen`, `ConnectionsScreen`, `ProvidersQuotasScreen`, `ApprovalsScreen`).
 - **Available Sandbox Binaries:** Node.js `v22.23.5`, npm `10.9.9`, `ffmpeg` / `ffprobe` `4.4.2`.
 - **Absent Sandbox Binaries/Services:** `.git`, `gh`, `docker`, `docker compose`, PostgreSQL 15+ server (`psql` / `pg_isready`), `espeak-ng`, live S3 bucket, HashiCorp Vault instance, external TLS proxy, and live OAuth credentials.
 
@@ -21,8 +21,8 @@ Every capability follows nine strictly separated states without collapsing offli
 
 | Lifecycle State | Status | Evidence Basis |
 |---|---|---|
-| `IMPLEMENTED` | **ACHIEVED** | Separated G12 entrypoints, `envContract.js`, `sql/053`, `Dockerfile` (4 targets), bounded `docker-compose.yml`, S3 adapter (`objectStorage.js` w/ `deleteObject`), and `scripts/verify_object_storage_roundtrip.mjs` (`npm run verify:storage`). |
-| `OFFLINE VERIFIED` | **ACHIEVED** | `npm run plan:check`, `npm run verify`, `npm run lint` (`423` JS/ESM, `53` SQL), `npm run release:certify` (`269` components), `npm test` (`1795/1795`), `npm run media:smoke`, and `npm run env:check` all pass exit `0`; `npm run verify:storage` fails closed cleanly (`exit 2`, `OBJECT_STORAGE_UNCONFIGURED`). |
+| `IMPLEMENTED` | **ACHIEVED** | Separated G12 entrypoints, `envContract.js`, `sql/053`–`sql/054`, `Dockerfile` (4 targets), bounded `docker-compose.yml`, S3 adapter (`objectStorage.js` w/ `deleteObject`), `scripts/verify_object_storage_roundtrip.mjs`, G1/G3/G4/G5 distribution profiles/capabilities/quotas (`/api/distribution-profiles`, `/api/quotas/shared-pool`), G6–G8 `pipelineContinuityAndAudioBridge.js`, G9 `/api/localization`, G14–G15 `acceptanceEvaluator.js` (`/api/dashboard/acceptance`), and 19-screen Owner Console (`CommercialScreen`, `OperationsScreen`, `ConnectionsScreen`, `ProvidersQuotasScreen`, `ApprovalsScreen`). |
+| `OFFLINE VERIFIED` | **ACHIEVED** | `npm run plan:check` (`DEVELOPMENT_PLAN_VALID`), `npm run verify`, `npm run lint` (`439` JS/ESM files, `54` SQL migrations, `tsc --noEmit` clean), `npm run release:certify` (`269` components, `RELEASE_CERTIFICATION_PASS`), and `npm test` (`1804/1804`) all pass exit `0`; `/api/dashboard/acceptance` & `GET /api/health` report unverified live custody honestly (`durableCloudOperational: false`). |
 | `OWNER READY` | **ACHIEVED** | `docs/deployment/CLOUD_RUNTIME_G12.md` completes all 16 `OWNER-GATE-01` deliverables: official-doc comparison of 9 hosting/DB/S3 options, Option A/B topologies, separated Owner vs ECC checklist, secret contract, 14-step copy-paste runbook, and `G12-A`..`G12-E` live acceptance gates. |
 | `OWNER PROVISIONED` | **PENDING OWNER** | Waiting on Owner selection of Option A (`OCI Always Free A1 + Backblaze B2`) or Option B and credential placement on host / Vault (never in chat/Git). |
 | `DEPLOYED` | **NOT YET MET** | Pending cloud host Docker Compose startup + remote HTTPS `/api/health` & `/api/ready`. |
@@ -83,9 +83,11 @@ Owner Phone / Chromebook (powered OFF safe once DEPLOYED -> AUTONOMOUS)
 | **G12 Containers & Hardened Compose** | `IMPLEMENTED` / `OWNER READY` | `.dockerignore`, `Dockerfile`, `docker-compose.yml` (log rotation + `mem_limit`), `.env.example`, `docs/deployment/CLOUD_RUNTIME_G12.md`. | Cloud VM provisioning & live compose boot (`G12-B`). |
 | **G12 Runtime Entrypoints & Env Contract** | `IMPLEMENTED` / `OFFLINE VERIFIED` | `src/runtime/{envContract,schedulerEntrypoint,workerEntrypoint,watchdogEntrypoint}.js`, `/api/health`, `cloud_watchdog_heartbeats`, `tests/cloudRuntimeG12.test.js`. | 24h unattended cloud soak (`G12-E` / `C12`). |
 | **G12 S3 Adapter & Round-Trip CLI** | `IMPLEMENTED` / `OFFLINE VERIFIED` | `src/storage/objectStorage.js` (`headBucket`, `putObject`, `getObjectAndVerify`, `deleteObject`), `scripts/verify_object_storage_roundtrip.mjs`, `npm run verify:storage`. | Live B2/R2 bucket binding + persistence probe (`G12-C`). |
-| **PG15+ Database & Migrations** | `IMPLEMENTED` / `OWNER PROVISIONED` pending | `sql/001`–`sql/053` contiguous & lint-verified, `src/recovery/backupRestoreDrill.js`. | PG15+ instance absent in sandbox (`G12-A` blocked). |
+| **Distribution, Quotas & Localization (`G1`, `G3`, `G4`, `G5`, `G9`, `sql/054`)** | `IMPLEMENTED` / `OFFLINE VERIFIED` | `sql/054`, `distributionProfileService.js`, `sharedQuotaPool.js`, `localizationPlanner.js`, `/api/distribution-profiles/*`, `/api/quotas/shared-pool/*`, `/api/localization/*`, `tests/distributionProfilesAndSharedQuota.test.js`, `tests/localizationAndAcceptance.test.js`. | Live OAuth authorization & first real receipt (`OWNER-GATE-02`). |
+| **Continuity/Audio Bridge & Acceptance (`G6`–`G8`, `G14`–`G15`)** | `IMPLEMENTED` / `OFFLINE VERIFIED` | `pipelineContinuityAndAudioBridge.js`, `acceptanceEvaluator.js`, `/api/dashboard/acceptance`, `CommercialScreen.tsx`, `OperationsScreen.tsx`, `ConnectionsScreen.tsx`, `ProvidersQuotasScreen.tsx`, `ApprovalsScreen.tsx`. | Live 24h cloud watchdog & real 30–50m render metrics (`OWNER-GATE-01`, `G13`). |
+| **PG15+ Database & Migrations** | `IMPLEMENTED` / `OWNER PROVISIONED` pending | `sql/001`–`sql/054` contiguous & lint-verified, `src/recovery/backupRestoreDrill.js`. | PG15+ instance absent in sandbox (`G12-A` blocked). |
 | **G13 Real 30m/50m Animated Run (`M1`/`M2`)** | `NOT MET` / `BLOCKED` | Placeholder `media:smoke` verifies container QC only (`visualProvenance: placeholder`). | Needs live cloud runtime + non-placeholder AI providers + rights (`G8`, `G9`). |
-| **Publishing & Live OAuth (`G1`, `G16`)** | `CONTRACT-ONLY` / `BLOCKED (OWNER-GATE-02)` | Official adapters, Rule 7 gate, 5h HERMES deadline worker. | Deferred until cloud & media verified (`OWNER-GATE-02`). |
+| **Publishing & Live OAuth (`G1`, `G16`)** | `CONTRACT-ONLY` / `BLOCKED (OWNER-GATE-02)` | Official adapters, Rule 7 gate, 5h HERMES deadline worker, Console approvals & distribution UI. | Deferred until cloud & media verified (`OWNER-GATE-02`). |
 
 ---
 
@@ -95,14 +97,11 @@ Owner Phone / Chromebook (powered OFF safe once DEPLOYED -> AUTONOMOUS)
 |---|---|---|
 | `npm run plan:check` | `0` | `DEVELOPMENT_PLAN_VALID`, `taskCount: 11` (`API-1`..`WORK-1`) |
 | `npm run verify` | `0` | 6-file `node --check` entrypoint chain clean |
-| `npm run lint` | `0` | `tsc --noEmit` clean; `repo-lint.mjs`: `Scanned: 423 JS/ESM files, 53 SQL migrations — PASSED (HEALTHY)` |
+| `npm run lint` | `0` | `tsc --noEmit` clean; `repo-lint.mjs`: `Scanned: 439 JS/ESM files, 54 SQL migrations — PASSED (HEALTHY)` |
 | `npm run release:certify` | `0` | `RELEASE_CERTIFICATION_PASS`, `269` components, `sbomInventory: PASS`, `policy: PASS`, `bundledMedia: PASS`, `bundledMediaFindings: []` |
-| `node --check scripts/verify_object_storage_roundtrip.mjs` | `0` | Syntax verification clean |
-| `npm run env:check -- control-plane` | `0` | `{ ok: true, role: "control-plane", databaseConfigured: false, objectStorageConfigured: false }` |
-| `npm test` | `0` | `1795 tests, 1795 pass, 0 fail, 0 skipped` |
-| `npm run media:smoke` | `0` | Placeholder/silent container QC (`1080x1920` `h264/aac` + `QC_DURATION_OUT_OF_RANGE` negative control pass) |
+| `npm test` | `0` | `1804 tests, 1804 pass, 0 fail, 0 skipped` |
 | `npm run verify:storage` | `2` (FAIL-CLOSED) | `OBJECT_STORAGE_UNCONFIGURED` — refuses cleanly without live S3 bucket credentials |
-| `npm run test:integration` | `1` (FAIL) | `48 tests: 5 pass, 34 fail, 9 skipped` — honest failure because PG 15+ is absent in sandbox |
+| `npm run test:integration` | `1` (FAIL) | Blocked offline because PG 15+ server is absent in sandbox |
 
 ---
 

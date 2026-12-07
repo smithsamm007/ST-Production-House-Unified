@@ -317,3 +317,331 @@ export interface DashboardLedgerChartsDto {
     rows: PlatformMatrixRowDto[];
   };
 }
+
+/* ------------------------------- G1 / G3 / G5 Distribution & Capabilities */
+
+export interface DistributionProfileDto {
+  id: string | null;
+  directorId: string;
+  platform: string;
+  destination: string;
+  accountRef: string | null;
+  accountOwner: string | null;
+  language: string;
+  region: string;
+  allowedFormats: string[];
+  disclosureDefaults: string | null;
+  status: string;
+  suspensionReason: string | null;
+  receiptId: string | null;
+  charterVersion: number;
+  oauthConnectionId: string | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+}
+
+export interface DistributionAuditEventDto {
+  id: string | null;
+  directorId: string;
+  platform: string;
+  fromStatus: string | null;
+  toStatus: string;
+  reason: string;
+  receiptId: string | null;
+  actorRole: string;
+  charterVersion: number;
+  createdAt: string | null;
+}
+
+export interface PlatformCapabilityDto {
+  id: string | null;
+  directorId: string;
+  platform: string;
+  feature: string;
+  supportState: string;
+  mediaSpecs: Record<string, unknown>;
+  evidenceReceiptId: string | null;
+  observedAt: string | null;
+  updatedAt: string | null;
+}
+
+export interface ComplianceAuditDto {
+  id: string | null;
+  directorId: string;
+  platform: string;
+  auditKind: string;
+  status: string;
+  evidenceRef: string | null;
+  notes: string | null;
+  updatedAt: string | null;
+}
+
+/* ----------------------------------------------------- G4 Shared Quotas */
+
+export interface SharedQuotaPoolDto {
+  id: string | null;
+  platform: string;
+  poolKey: string;
+  dailyLimitUnits: number;
+  reservedHeadroomUnits: number;
+  perDirectorFairShareUnits: number;
+  usedUnits: number;
+  reservedUnits: number;
+  allocatableUnits: number;
+  remainingUnits: number;
+  resetAt: string | null;
+  status: string;
+  updatedAt: string | null;
+}
+
+export interface SharedQuotaReservationDto {
+  id: string | null;
+  poolId: string | null;
+  platform: string;
+  poolKey: string;
+  directorId: string;
+  operationKey: string;
+  units: number;
+  idempotencyKey: string;
+  status: string;
+  reason: string | null;
+  createdAt: string | null;
+  resolvedAt: string | null;
+}
+
+/* ------------------------------------------- G2 Commercial & 9-Class P&L */
+
+export interface CommercialProgramDto {
+  id: string;
+  directorId: string;
+  streamType: string;
+  title: string;
+  counterpartyName: string | null;
+  productIdentity: string | null;
+  promoteMainVideo: boolean;
+  disclosureText: string | null;
+  rightsVerified: boolean;
+  ownerApprovalRef: string | null;
+  status: string;
+  metadata: Record<string, unknown>;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CommercialLedgerEntryDto {
+  id: string;
+  directorId: string;
+  programId: string | null;
+  entryClass: string;
+  currency: string;
+  amountMinor: number;
+  occurredOn: string;
+  sourceReference: string;
+  artifactSha256: string | null;
+  releaseId: string | null;
+  disclosureVerified: boolean;
+  ownerApprovalRef: string | null;
+  notes: string | null;
+  createdAt: string;
+}
+
+export interface CommercialCurrencySummaryDto {
+  currency: string;
+  classes: Record<string, number>;
+  actualVerified: {
+    earnedRevenueMinor: number;
+    verifiedPlatformRevenueMinor: number;
+    affiliateCommissionMinor: number;
+    receivedPaymentMinor: number;
+    contractedRevenueMinor: number;
+    operatingCostMinor: number;
+    providerCostMinor: number;
+    totalCostsMinor: number;
+    cashProfitLossMinor: number;
+  };
+  nonActualExcludedFromPnl: {
+    excludedFromPnl: boolean;
+    estimatedRevenueMinor: number;
+    potentialRevenueMinor: number;
+    totalNonActualMinor: number;
+  };
+}
+
+export interface CommercialSummaryDto {
+  reportingRule: string;
+  estimatedExcludedFromPnl: boolean;
+  currencies: Record<string, CommercialCurrencySummaryDto>;
+}
+
+/* ------------------------------------------- G11 HERMES -> ECC Queue */
+
+export interface EccRequestDto {
+  id: string;
+  requestNumber: number;
+  requestingDomain: string;
+  title: string;
+  motivationEvidence: Record<string, unknown>;
+  affectedSystems: string[];
+  acceptanceTest: string;
+  authorityClass: string;
+  ownerApprovalRef: string | null;
+  priority: string;
+  status: string;
+  triageNote: string | null;
+  triageActor: string | null;
+  blockerReason: string | null;
+  closureEvidence: Record<string, unknown> | null;
+  closedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/* ------------------------------------------- G6/G7 Continuity & Worlds */
+
+export interface WorldBibleDto {
+  id: string | null;
+  ownerId?: string;
+  directorId: string;
+  worldKey: string;
+  universeName: string;
+  settingSummary: string;
+  canonicalRules: string[];
+  timelineEpoch: string | null;
+  version: number;
+  previousVersionId: string | null;
+  contentSha256: string;
+  createdAt: string | null;
+}
+
+export interface CharacterReferenceDto {
+  id: string | null;
+  ownerId?: string;
+  directorId: string;
+  characterKey: string;
+  displayName: string;
+  characterRecordId: string;
+  characterVersion: number;
+  referenceType: string;
+  referenceArtifactSha256: string;
+  referenceVerification: string;
+  assetSha256?: string;
+  verificationState?: string;
+  appearanceAnchor: string;
+  wardrobeAnchor: string | null;
+  paletteTokens: string[];
+  continuitySha256: string;
+  createdAt: string | null;
+}
+
+/* ------------------------------------------- G10 Production Telemetry */
+
+export interface ProductionTelemetryRowDto {
+  id: string | null;
+  directorId: string;
+  idempotencyKey: string;
+  releaseId: string;
+  productionRunId: string;
+  artifactSha256: string | null;
+  completedVideoSeconds: number | null;
+  completedVideoStatus: string;
+  renderWallClockMs: number | null;
+  renderWallClockStatus: string;
+  vcpuMinutes: number | null;
+  vcpuMinutesStatus: string;
+  gpuMinutes: number | null;
+  gpuMinutesStatus: string;
+  storageBytesWritten: number | null;
+  storageBytesWrittenStatus: string;
+  storageBytesRetained: number | null;
+  storageBytesRetainedStatus: string;
+  objectCount: number | null;
+  objectCountStatus: string;
+  bandwidthBytes: number | null;
+  bandwidthStatus: string;
+  providerQuotaUsage: { provider: string; unit: string; unitsConsumed: number }[];
+  costBasis: string;
+  currency: string | null;
+  recordedCostMinor: number | null;
+  costPerCompletedMinuteMinor: number | null;
+  costPerCompletedMinuteStatus: string;
+  environmentLabel: string;
+  measurementConditions: Record<string, unknown>;
+}
+
+export interface TelemetrySummaryDto {
+  runCount: number;
+  runsCount?: number;
+  measuredDurationRuns: number;
+  totalCompletedVideoSeconds: number | null;
+  measuredWallClockRuns: number;
+  totalRenderWallClockMs: number | null;
+  measuredVcpuRuns: number;
+  totalVcpuMinutes: number | null;
+  measuredGpuRuns: number;
+  totalGpuMinutes: number | null;
+  measuredStorageRuns: number;
+  totalStorageBytesWritten: number | null;
+  totalStorageBytesRetained: number | null;
+  measuredBandwidthRuns: number;
+  totalBandwidthBytes: number | null;
+  averageStorageBytesPerCompletedMinute: number | null;
+  averageWallClockSecondsPerCompletedMinute: number | null;
+  unknownMetricRuns: number;
+  byCurrency: Record<string, unknown>;
+  providerQuotaTotals: { provider: string; unit: string; totalUnitsConsumed: number }[];
+}
+
+/* ------------------------------------------------- G9 Localization */
+
+export interface LocalizationPackageDto {
+  id: string | null;
+  directorId: string;
+  sourceReleaseId: string;
+  sourceLanguage: string;
+  targetLanguage: string;
+  localizedTitle: string;
+  localizedDisclosure: string | null;
+  voiceProfileRef: string;
+  subtitleFormat: string;
+  scriptAdaptationStatus: string;
+  dubbingStatus: string;
+  packagingStatus: string;
+  sourceArtifactSha256: string | null;
+  packageSha256: string;
+  overwritesSourceArtifact: boolean;
+}
+
+/* ------------------------------------------- G14/G15 Acceptance & Capacity */
+
+export interface AcceptanceEvaluationDto {
+  evaluatedAt: string;
+  runtimeTruth: {
+    storageMode: string;
+    isDemoStorage: boolean;
+    durableCloudOperational: boolean;
+    watchdogSpanHours: number;
+    watchdogHeartbeatsCount: number;
+  };
+  acceptanceConditions: {
+    id: string;
+    title: string;
+    status: string;
+    evidence: string;
+  }[];
+  measurements: {
+    id: string;
+    name: string;
+    status: string;
+    count: number;
+  }[];
+  maximumSustainableVolume: {
+    youtubeUploadsPerDayCeiling: number | null;
+    youtubePoolDailyLimitUnits: number | null;
+    assumptionUnitsPerUpload: number;
+    measuredTotals: {
+      telemetryRuns: number;
+      completedVideoSeconds: number;
+    };
+  };
+}
+

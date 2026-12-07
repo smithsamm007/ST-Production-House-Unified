@@ -507,3 +507,32 @@ none · Media generated: none · Publishing: none
 - **Hinglish packages still require owner-supplied timed segments.** The
   repository ships no Hinglish narration-script builder, and Hindi cues are
   never mislabelled as Hinglish.
+
+---
+
+# 2026-12-07 Full Offline Application & Owner Console Completion (`G1`–`G15` / `sql/054`)
+
+Environment: `/app/applet` · Node v22.23.5 · npm 10.9.9 · ffmpeg/ffprobe 4.4.2 ·
+PostgreSQL 15+ server: NOT present in sandbox · Live providers/OAuth/S3: none ·
+Uploads/publishing performed: none
+
+## What changed
+
+- **SQL & Repository Layer (`sql/054`):** Added `sql/054_distribution_profiles_capabilities_and_shared_quotas.sql` (`director_distribution_profiles`, `director_distribution_audit_log`, `platform_capability_matrix`, `platform_compliance_audits`, `shared_quota_pools`, `shared_quota_reservations`, `localization_sibling_packages`).
+- **Backend Domain Services & Routers:** Added `distributionProfileService.js` + `postgresDistributionProfileRepository.js` + `distributionProfilesRouter.js` (`/api/distribution-profiles/*`), `sharedQuotaPool.js` + `postgresSharedQuotaRepository.js` + `sharedQuotaRouter.js` (`/api/quotas/shared-pool/*`), `localizationPlanner.js` + `postgresLocalizationRepository.js` + `localizationRouter.js` (`/api/localization/*`), `pipelineContinuityAndAudioBridge.js`, and `acceptanceEvaluator.js` + `GET /api/dashboard/acceptance`.
+- **Owner Console UI & Store Wiring:** Extended `ownerConsoleApi.js`, `ownerApi.ts`, and `useProductionStore.ts`; added interactive `CommercialScreen.tsx` and `OperationsScreen.tsx`; upgraded `ApprovalsScreen.tsx` (Owner decisions + 5h deadline runner), `ConnectionsScreen.tsx` (G1/G3/G5 distribution profiles & compliance), and `ProvidersQuotasScreen.tsx` (G4 shared quota pools).
+- **Tests Added/Extended:** `tests/distributionProfilesAndSharedQuota.test.js`, `tests/localizationAndAcceptance.test.js`, `tests/consoleApiContract.test.js`, `tests/ownerConsoleApiWiring.test.js`.
+
+## Commands and exact observed results
+
+- `npm run plan:check` — exit `0` (`DEVELOPMENT_PLAN_VALID`, `taskCount: 11`)
+- `npm run verify` — exit `0`
+- `npm run lint` — exit `0` (`tsc --noEmit` clean; `repo-lint.mjs`: `Scanned: 439 JS/ESM files, 54 SQL migrations — PASSED (HEALTHY)`)
+- `npm run release:certify` — exit `0` (`RELEASE_CERTIFICATION_PASS`, `269` components, `sbomInventory: PASS`, `policy: PASS`, `bundledMedia: PASS`)
+- `npm test` — exit `0` (**1804 tests, 1804 pass, 0 fail, 0 skipped**)
+
+## Not verified here (remaining external Owner-gated prerequisites)
+
+- **`OWNER-GATE-01` (Persistent Cloud Runtime, PG15+, S3, 24h Watchdog):** Sandbox lacks `docker`, managed PostgreSQL 15+, and live S3 credentials; `/api/dashboard/acceptance` honestly evaluates `durableCloudOperational: false` and `A1` = `NOT_MET`.
+- **`G13` (First Real 30–50m Animated Episode & 3 Promotional Reels):** Requires live persistent cloud runtime + real media provider keys + licensed audio stems.
+- **`OWNER-GATE-02` (Live OAuth & Publishing Receipts):** OAuth client credentials and first verified upload receipt remain Owner-gated.

@@ -172,6 +172,14 @@ test("Owner Console React wiring enforces real auth/API integration and Rule 15/
     "/api/hermes/decisions",
     "/api/scheduling/directors",
     "/api/dashboard/ledger-charts",
+    "/api/dashboard/acceptance",
+    "/api/distribution-profiles/profiles",
+    "/api/quotas/shared-pool",
+    "/api/localization",
+    "/api/commercial/programs",
+    "/api/ecc/engineering-requests",
+    "/api/continuity/worlds",
+    "/api/telemetry",
   ]) {
     assert.ok(apiHelperSrc.includes(route), `Missing API binding in ownerConsoleApi.js: ${route}`);
   }
@@ -199,6 +207,11 @@ test("Owner Console React wiring enforces real auth/API integration and Rule 15/
     ["AppShell.tsx", appShellSrc],
     ["OverviewScreen.tsx", overviewSrc],
     ["OverviewLedgerCharts.tsx", ledgerChartsSrc],
+    ["CommercialScreen.tsx", await readFile(path.join(rootDir, "src/screens/CommercialScreen.tsx"), "utf8")],
+    ["OperationsScreen.tsx", await readFile(path.join(rootDir, "src/screens/OperationsScreen.tsx"), "utf8")],
+    ["ConnectionsScreen.tsx", await readFile(path.join(rootDir, "src/screens/ConnectionsScreen.tsx"), "utf8")],
+    ["ProvidersQuotasScreen.tsx", await readFile(path.join(rootDir, "src/screens/ProvidersQuotasScreen.tsx"), "utf8")],
+    ["ApprovalsScreen.tsx", await readFile(path.join(rootDir, "src/screens/ApprovalsScreen.tsx"), "utf8")],
   ]) {
     for (const name of internalNames) {
       assert.doesNotMatch(

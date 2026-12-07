@@ -57,6 +57,16 @@ const ApprovalsScreen = lazy(() =>
     default: m.ApprovalsScreen,
   }))
 );
+const CommercialScreen = lazy(() =>
+  import("./screens/CommercialScreen").then((m) => ({
+    default: m.CommercialScreen,
+  }))
+);
+const OperationsScreen = lazy(() =>
+  import("./screens/OperationsScreen").then((m) => ({
+    default: m.OperationsScreen,
+  }))
+);
 const NotificationsScreen = lazy(() =>
   import("./screens/NotificationsScreen").then((m) => ({
     default: m.NotificationsScreen,
@@ -260,7 +270,19 @@ export const App: React.FC = () => {
             <ProvidersQuotasScreen
               providers={store.providers}
               status={store.sources.providers}
-              onRefresh={store.refreshProviders}
+              sharedPools={store.sharedPools}
+              sharedReservations={store.sharedReservations}
+              sharedQuotasStatus={store.sources.sharedQuotas}
+              selectedAgentId={store.selectedAgentId}
+              onRefresh={() => {
+                void store.refreshProviders();
+                void store.refreshSharedQuotas();
+              }}
+              onSavePool={store.saveSharedQuotaPool}
+              onReserveQuota={store.reserveSharedQuota}
+              onCommitReservation={store.commitSharedQuota}
+              onReleaseReservation={store.releaseSharedQuota}
+              busy={store.busy}
             />
           )}
 
@@ -268,11 +290,24 @@ export const App: React.FC = () => {
             <ConnectionsScreen
               agents={store.agents}
               connections={store.connections}
+              distributionProfiles={store.distributionProfiles}
+              capabilities={store.capabilities}
+              complianceAudits={store.complianceAudits}
+              distributionAudit={store.distributionAudit}
               selectedAgentId={store.selectedAgentId}
               onSelectAgent={store.selectAgent}
               status={store.sources.connections}
-              onRefresh={() => void store.refreshConnections(store.selectedAgentId)}
+              distributionStatus={store.sources.distribution}
+              onRefresh={() => {
+                void store.refreshConnections(store.selectedAgentId);
+                void store.refreshDistribution(store.selectedAgentId);
+              }}
+              onUpsertProfile={store.upsertDistributionProfile}
+              onTransitionProfile={store.transitionDistributionProfile}
+              onUpsertCapability={store.upsertCapability}
+              onUpsertComplianceAudit={store.upsertComplianceAudit}
               backendGap={store.backendGaps.connectionWrite}
+              busy={store.busy}
             />
           )}
 
@@ -282,6 +317,57 @@ export const App: React.FC = () => {
               status={store.sources.approvals}
               onRefresh={store.refreshApprovals}
               decisionGap={store.backendGaps.approvalDecision}
+              onSubmitDecision={store.submitApprovalDecision}
+              onRunDeadlineCycle={store.runApprovalDeadline}
+              busy={store.busy}
+            />
+          )}
+
+          {store.currentSection === "commercial" && (
+            <CommercialScreen
+              agents={store.agents}
+              selectedAgentId={store.selectedAgentId}
+              onSelectAgent={store.selectAgent}
+              programs={store.commercialPrograms}
+              ledgerEntries={store.commercialLedger}
+              summary={store.commercialSummary}
+              status={store.sources.commercial}
+              onRefresh={store.refreshCommercial}
+              onCreateProgram={store.createCommercialProgram}
+              onTransitionProgram={store.transitionCommercialProgram}
+              onRecordEntry={store.recordCommercialEntry}
+              busy={store.busy}
+            />
+          )}
+
+          {store.currentSection === "operations" && (
+            <OperationsScreen
+              agents={store.agents}
+              selectedAgentId={store.selectedAgentId}
+              onSelectAgent={store.selectAgent}
+              acceptanceEvaluation={store.acceptanceEvaluation}
+              acceptanceStatus={store.sources.acceptance}
+              eccRequests={store.eccRequests}
+              eccStatus={store.sources.eccQueue}
+              worlds={store.worlds}
+              characterReferences={store.characterReferences}
+              continuityStatus={store.sources.continuity}
+              telemetryRows={store.telemetryRows}
+              telemetrySummary={store.telemetrySummary}
+              telemetryStatus={store.sources.telemetry}
+              localizationPackages={store.localizationPackages}
+              localizationStatus={store.sources.localization}
+              onRefreshAcceptance={() => {
+                void store.refreshAcceptance();
+                void store.refreshLocalization();
+              }}
+              onRefreshEcc={store.refreshEccQueue}
+              onSubmitEcc={store.submitEccRequest}
+              onTriageEcc={store.triageEccRequest}
+              onSaveWorld={store.saveWorldBible}
+              onRecordTelemetry={store.recordTelemetryRow}
+              onUpsertLocalization={store.upsertLocalizationPackage}
+              busy={store.busy}
             />
           )}
 

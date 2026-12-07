@@ -9,6 +9,8 @@ export type ScreenSection =
   | "providers"
   | "connections"
   | "approvals"
+  | "commercial"
+  | "operations"
   | "notifications"
   | "fleet"
   | "evidence"
@@ -33,6 +35,8 @@ export const NAV_ITEMS: NavItemConfig[] = [
   { id: "providers", title: "Providers & Quota" },
   { id: "connections", title: "OAuth & Secrets" },
   { id: "approvals", title: "Approvals" },
+  { id: "commercial", title: "Commercial & P&L" },
+  { id: "operations", title: "Ops & Acceptance" },
   { id: "notifications", title: "Inbox & Reports" },
   { id: "fleet", title: "Director Fleet", shortLabel: "Fleet" },
   { id: "evidence", title: "Evidence Ledger" },

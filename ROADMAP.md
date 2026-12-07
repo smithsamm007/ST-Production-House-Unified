@@ -36,7 +36,9 @@ reconciliation is owner-gated (issue #118) so the item stays open.
 - [x] WORK-1: Add leased production workers with dead-letter recovery (delivered: docs/task3 SLICE_31..38; lease contention integration test)
 - [x] MEDIA-1: Integrate verified media adapters and artifact validation (delivered: `src/media/nodeMediaTransport.js` + executors + `npm run media:smoke` real-render evidence)
 - [ ] PUBLISH-1: Add owner-approved campaign publishing and receipt reconciliation (offline contracts complete; live reconciliation owner-gated — issue #118)
-- [ ] HARDEN-1: Complete staging, backup, restore, security, and rights verification (partially delivered: adversarial fuzzing + runbook; backup/restore drill outstanding)
+- [ ] HARDEN-1: Complete staging, backup, restore, security, and rights verification (partially delivered: adversarial fuzzing + runbook + offline backup/restore drill; live cloud PG15+/S3 staging owner-gated)
+
+> **2026-12-07 Software Completion Note:** All offline-executable software components (`sql/001`–`sql/054`, G1–G15 backend services/routers/bridges, and the 19-screen Owner Console UI) are implemented and offline-verified (`npm run lint`, `npm test` 1804/1804, `npm run release:certify`). Only external Owner-gated live prerequisites remain (`OWNER-GATE-01` persistent cloud runtime + PG15+ + S3, `G13` real 30–50m animated episode & 3 promo Reels, and `OWNER-GATE-02` live OAuth + first verified upload receipt); see [`docs/EXECUTION_STATE.md`](docs/EXECUTION_STATE.md).
 
 ## Operating Rules
 
