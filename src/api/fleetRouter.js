@@ -64,7 +64,7 @@ function fail(res, code, message, status = 400) {
 }
 
 function publicError(error) {
-  const status = Number(error?.status) || 500;
+  const status = Number(error?.status ?? error?.httpStatus) || 500;
   return {
     code: error?.code ?? "FLEET_REQUEST_FAILED",
     message: status < 500 ? error.message : "The fleet request could not be processed.",
@@ -73,12 +73,21 @@ function publicError(error) {
   };
 }
 
+import {
+  GOVERNANCE_ROLES,
+  REFERENCE_PILOT_DIRECTOR_ID,
+  SPECIALIST_WORKER_MODES,
+  CANONICAL_50_DIRECTOR_IDS,
+} from "../fleet/directorBrainTemplate.js";
+import { PUBLISHING_DESTINATIONS } from "../publishing/destinationCatalog.js";
+
 export function createFleetRouter({
   repository,
   manager,
   healthService = null,
   workerRepository = null,
   contentPackageReads = null,
+  brainRepository = null,
   workerRuntimeProvider = () => null,
   getOwnerId = (req) => req?.forgeSession?.id ?? null,
   verifyCsrf = () => false,
@@ -120,6 +129,82 @@ export function createFleetRouter({
   };
 
   // ------------------------------------------------------------- fleet list
+  router.get(
+    "/brain-template",
+    guard(async (req, res) => {
+      if (brainRepository) {
+        return res.status(200).json(brainRepository.getBrainTemplateSpec());
+      }
+      return res.status(200).json({
+        templateVersion: "ecc-brain-v1",
+        ownership: GOVERNANCE_ROLES,
+        scaleArchitecture: {
+          maxDirectors: CANONICAL_50_DIRECTOR_IDS.length,
+          destinationsPerDirector: PUBLISHING_DESTINATIONS.length,
+          totalConfiguredDestinationCapacity:
+            CANONICAL_50_DIRECTOR_IDS.length * PUBLISHING_DESTINATIONS.length,
+          specialistModesPerDirector: SPECIALIST_WORKER_MODES.length,
+          theoreticalRoleCombinations:
+            CANONICAL_50_DIRECTOR_IDS.length * SPECIALIST_WORKER_MODES.length,
+          liveRuntimeProcesses: 1,
+          executionModel: "shared_worker_modes",
+          referencePilotDirectorId: REFERENCE_PILOT_DIRECTOR_ID,
+        },
+        canonicalDestinations: [...PUBLISHING_DESTINATIONS],
+        specialistWorkerModes: SPECIALIST_WORKER_MODES,
+        pillars: ["charter", "memory", "voiceAndStyleRules", "commercialProfile", "platformSlots"],
+      });
+    })
+  );
+
+  router.get(
+    "/worker-modes",
+    guard(async (req, res) => {
+      return res.status(200).json({
+        executionModel: "shared_worker_modes",
+        liveRuntimeProcesses: 1,
+        maxDirectors: CANONICAL_50_DIRECTOR_IDS.length,
+        modesCount: SPECIALIST_WORKER_MODES.length,
+        theoreticalRoleCombinations:
+          CANONICAL_50_DIRECTOR_IDS.length * SPECIALIST_WORKER_MODES.length,
+        referencePilotDirectorId: REFERENCE_PILOT_DIRECTOR_ID,
+        modes: SPECIALIST_WORKER_MODES,
+      });
+    })
+  );
+
+  router.get(
+    "/destination-slots/summary",
+    guard(async (req, res, ownerId) => {
+      if (!brainRepository) {
+        return fail(res, "DIRECTOR_BRAIN_UNAVAILABLE", "Director brain repository is not configured.", 503);
+      }
+      return res.status(200).json(await brainRepository.summarizeDestinationSlots(ownerId));
+    })
+  );
+
+  router.get(
+    "/directors/:directorId/brain",
+    guard(async (req, res, ownerId) => {
+      if (!brainRepository) {
+        return fail(res, "DIRECTOR_BRAIN_UNAVAILABLE", "Director brain repository is not configured.", 503);
+      }
+      return res.status(200).json(await brainRepository.getDirectorBrain(ownerId, req.params.directorId));
+    })
+  );
+
+  router.put(
+    "/directors/:directorId/brain",
+    guard(async (req, res, ownerId) => {
+      if (!brainRepository) {
+        return fail(res, "DIRECTOR_BRAIN_UNAVAILABLE", "Director brain repository is not configured.", 503);
+      }
+      return res.status(200).json(
+        await brainRepository.upsertDirectorBrain(ownerId, req.params.directorId, req.body ?? {})
+      );
+    })
+  );
+
   router.get(
     "/directors",
     guard(async (req, res) => {

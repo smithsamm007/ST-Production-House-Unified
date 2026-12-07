@@ -909,8 +909,19 @@ export const OverviewLedgerCharts: React.FC<OverviewLedgerChartsProps> = ({
               Director × Platform Publishing Status
             </h2>
             <p className="text-[11px] text-[#8D9AB3] mt-0.5">
-              Live connection &amp; private-first authorization states derived from OAuth accounts, channel destinations, and verified receipts.
+              Live connection &amp; private-first authorization states across 6 canonical destinations (YouTube Shorts shares the Director&apos;s YouTube OAuth connection without duplicating secrets).
             </p>
+            {platformMatrix.destinationCapacity && (
+              <p className="text-[11px] font-mono tabular-nums text-[#22D3EE] mt-1">
+                {platformMatrix.destinationCapacity.registeredDirectors} Directors ×{" "}
+                {platformMatrix.destinationCapacity.destinationsPerDirector} destinations ={" "}
+                {platformMatrix.destinationCapacity.configuredCapacitySlots} configured capacity (
+                {platformMatrix.destinationCapacity.theoreticalMaxSlots} max at 50) ·{" "}
+                {platformMatrix.destinationCapacity.configuredSlots} configured ·{" "}
+                {platformMatrix.destinationCapacity.connectedSlots} verified connected ·{" "}
+                {platformMatrix.destinationCapacity.liveEnabledSlots} live
+              </p>
+            )}
           </div>
           <button
             type="button"
@@ -940,19 +951,28 @@ export const OverviewLedgerCharts: React.FC<OverviewLedgerChartsProps> = ({
             <thead>
               <tr className="text-[#8D9AB3] text-[11px]">
                 <th className="text-left font-medium py-1 px-2">Director</th>
-                <th className="text-center font-medium py-1 px-1">YouTube</th>
-                <th className="text-center font-medium py-1 px-1">Shorts</th>
-                <th className="text-center font-medium py-1 px-1">Instagram</th>
-                <th className="text-center font-medium py-1 px-1">Facebook</th>
-                <th className="text-center font-medium py-1 px-1">Snapchat</th>
-                <th className="text-center font-medium py-1 px-1">Bilibili</th>
+                {platformMatrix.platforms.map((platform) => {
+                  const labels: Record<string, string> = {
+                    instagram: "Instagram",
+                    facebook: "Facebook",
+                    bilibili: "Bilibili",
+                    youtube: "YouTube",
+                    youtube_shorts: "YT Shorts",
+                    snapchat: "Snapchat",
+                  };
+                  return (
+                    <th key={platform} className="text-center font-medium py-1 px-1">
+                      {labels[platform] ?? platform}
+                    </th>
+                  );
+                })}
                 <th className="text-right font-medium py-1 px-2">Published</th>
               </tr>
             </thead>
             <tbody>
               {visibleMatrixRows.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-4 px-2 text-center text-[#8D9AB3]">
+                  <td colSpan={platformMatrix.platforms.length + 2} className="py-4 px-2 text-center text-[#8D9AB3]">
                     No Directors registered in this workspace yet.
                   </td>
                 </tr>
@@ -971,10 +991,13 @@ export const OverviewLedgerCharts: React.FC<OverviewLedgerChartsProps> = ({
                         handle: null,
                       };
                       const style = MATRIX_STATE_STYLE[cell.state] ?? MATRIX_STATE_STYLE.not_configured;
+                      const oauthNote = cell.sharesOAuthWith
+                        ? ` · shares ${cell.sharesOAuthWith} OAuth`
+                        : "";
                       return (
                         <td key={platform} className="p-0.5">
                           <div
-                            title={`${row.displayLabel} · ${platform}: ${style.label}${
+                            title={`${row.displayLabel} · ${platform}: ${style.label}${oauthNote}${
                               cell.handle ? ` (${cell.handle})` : ""
                             }`}
                             aria-label={`${row.displayLabel} ${platform} ${style.label}`}

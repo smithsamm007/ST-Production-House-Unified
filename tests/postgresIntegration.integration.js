@@ -100,11 +100,11 @@ test('PostgreSQL Live Integration Test Suite', async (t) => {
     const socialSlotRes = await adapter.query(
       "SELECT platform, connection_status, is_primary, public_account_name, external_account_id, secret_locator, public_profile_url FROM agent_social_accounts WHERE agent_id = 'agent-21' ORDER BY platform"
     );
-    assert.equal(socialSlotRes.rows.length, 4, 'exactly four social slots');
+    assert.equal(socialSlotRes.rows.length, 6, 'all six canonical destination slots backfilled via sql/055');
     assert.deepEqual(
       socialSlotRes.rows.map((r) => r.platform),
-      ['facebook', 'instagram', 'snapchat', 'youtube'],
-      'one slot per supported platform'
+      ['bilibili', 'facebook', 'instagram', 'snapchat', 'youtube', 'youtube_shorts'],
+      'one slot per supported destination'
     );
     for (const row of socialSlotRes.rows) {
       assert.equal(row.connection_status, 'unconfigured');
@@ -123,19 +123,19 @@ test('PostgreSQL Live Integration Test Suite', async (t) => {
     assert.equal(nishaRes.rows[0].name, 'NISHA');
     assert.equal(nishaRes.rows[0].namespace, 'st.agent.nisha');
 
-    // 2d. Migration 018 is idempotent: re-applying changes nothing
+    // 2d. Migration 018 + 055 backfill is idempotent: re-applying changes nothing
     const beforeSnapshot = await snapshotNewtonRows(adapter);
     await adapter.query("INSERT INTO agents (id, name, namespace) VALUES ('agent-21','NEWTON','st.agent.newton') ON CONFLICT (id) DO NOTHING");
     const emailBefore = (await adapter.query("SELECT count(*) as c FROM agent_email_connections WHERE agent_id = 'agent-21'")).rows[0].c;
     const socialBefore = (await adapter.query("SELECT count(*) as c FROM agent_social_accounts WHERE agent_id = 'agent-21'")).rows[0].c;
     await adapter.query("INSERT INTO agent_email_connections (agent_id, connection_status, is_primary) SELECT 'agent-21','unconfigured',true WHERE NOT EXISTS (SELECT 1 FROM agent_email_connections WHERE agent_id = 'agent-21')");
-    await adapter.query("INSERT INTO agent_social_accounts (agent_id, platform, connection_status, is_primary) SELECT 'agent-21', p.platform, 'unconfigured', true FROM (VALUES ('youtube'),('instagram'),('facebook'),('snapchat')) AS p(platform) WHERE NOT EXISTS (SELECT 1 FROM agent_social_accounts WHERE agent_id = 'agent-21' AND platform = p.platform)");
+    await adapter.query("INSERT INTO agent_social_accounts (agent_id, platform, connection_status, is_primary) SELECT 'agent-21', p.platform, 'unconfigured', true FROM (VALUES ('instagram'),('facebook'),('bilibili'),('youtube'),('youtube_shorts'),('snapchat')) AS p(platform) WHERE NOT EXISTS (SELECT 1 FROM agent_social_accounts WHERE agent_id = 'agent-21' AND platform = p.platform)");
     const emailAfter = (await adapter.query("SELECT count(*) as c FROM agent_email_connections WHERE agent_id = 'agent-21'")).rows[0].c;
     const socialAfter = (await adapter.query("SELECT count(*) as c FROM agent_social_accounts WHERE agent_id = 'agent-21'")).rows[0].c;
     assert.equal(String(emailBefore), String(emailAfter), 'email slot count unchanged on re-run');
     assert.equal(String(emailBefore), '1', 'still exactly one email slot');
     assert.equal(String(socialBefore), String(socialAfter), 'social slot count unchanged on re-run');
-    assert.equal(String(socialBefore), '4', 'still exactly four social slots');
+    assert.equal(String(socialBefore), '6', 'still exactly six social destination slots');
     const afterSnapshot = await snapshotNewtonRows(adapter);
     assert.deepEqual(afterSnapshot, beforeSnapshot, 'NEWTON rows identical after idempotent re-run');
 

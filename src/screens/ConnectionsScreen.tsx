@@ -35,7 +35,23 @@ interface ConnectionsScreenProps {
   busy: boolean;
 }
 
-const PLATFORMS = ["youtube", "instagram", "facebook", "snapchat", "bilibili"];
+const PLATFORMS = [
+  "instagram",
+  "facebook",
+  "bilibili",
+  "youtube",
+  "youtube_shorts",
+  "snapchat",
+];
+
+const DEFAULT_FORMATS_BY_PLATFORM: Record<string, string[]> = {
+  instagram: ["reels", "vertical"],
+  facebook: ["reels", "longform", "vertical"],
+  bilibili: ["longform", "shorts", "vertical"],
+  youtube: ["longform"],
+  youtube_shorts: ["shorts", "vertical"],
+  snapchat: ["spotlight", "shorts", "vertical"],
+};
 
 function toneFor(status: string): StatusTone {
   if (
@@ -100,15 +116,29 @@ export const ConnectionsScreen: React.FC<ConnectionsScreenProps> = ({
     <div className="space-y-6">
       <ScreenHeader
         title="Platform Connections &amp; Distribution Governance (Rules 16 &amp; 17)"
-        subtitle="Each Director owns isolated OAuth locators and a 6-state distribution profile. Live publishing cannot be enabled without a verified platform receipt."
+        subtitle="Each Director owns 6 publishing destination slots (50 × 6 = 300 configured capacity) with isolated OAuth locators. YouTube Shorts reuses the Director's YouTube OAuth connection without duplicating secrets."
         status={status}
         onRefresh={onRefresh}
       />
 
       <div className="space-y-2">
-        <div className="text-xs font-semibold text-[#8D9AB3]">Select Director</div>
-        <div className="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-8 gap-2">
-          {agents.slice(0, 24).map((agent) => {
+        <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[#8D9AB3]">
+          <span>Select Director ({agents.length} registered · {agents.length * PLATFORMS.length} destination slots capacity)</span>
+          <select
+            aria-label="Select Director dropdown"
+            value={selectedAgentId}
+            onChange={(e) => onSelectAgent(e.target.value)}
+            className="px-2.5 py-1 rounded bg-[#0D1420] border border-[#1E2A40] text-xs font-mono text-[#E8EEF8]"
+          >
+            {agents.map((agent) => (
+              <option key={agent.id} value={agent.id}>
+                {agent.id}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-8 gap-2 max-h-40 overflow-y-auto pr-1">
+          {agents.map((agent) => {
             const selected = agent.id === selectedAgentId;
             return (
               <button
@@ -195,7 +225,7 @@ export const ConnectionsScreen: React.FC<ConnectionsScreenProps> = ({
           <section className="bg-[#0D1420] border border-[#1E2A40] rounded-xl p-5 space-y-4">
             <div>
               <h2 className="text-sm font-bold font-display text-[#E8EEF8]">
-                Director Distribution Profiles (G1 / G5 — 6-State Machine)
+                Director Distribution Profiles (6 Destination Slots · 6-State Machine)
               </h2>
               <p className="text-xs text-[#8D9AB3] mt-0.5">
                 Profiles track per-Director isolation, allowed formats, disclosure defaults, and
@@ -213,7 +243,7 @@ export const ConnectionsScreen: React.FC<ConnectionsScreenProps> = ({
                   accountRef: accountRef.trim() || undefined,
                   language: language.trim() || "en",
                   region: region.trim() || "global",
-                  allowedFormats: ["longform", "reels"],
+                  allowedFormats: DEFAULT_FORMATS_BY_PLATFORM[platform] ?? ["vertical"],
                 });
                 setAccountRef("");
               }}
@@ -258,6 +288,12 @@ export const ConnectionsScreen: React.FC<ConnectionsScreenProps> = ({
               </button>
             </form>
 
+            {platform === "youtube_shorts" && (
+              <p className="text-[11px] text-[#22D3EE]">
+                YouTube Shorts is tracked as an independent destination slot while sharing this Director&apos;s own `youtube` OAuth connection without duplicating secrets.
+              </p>
+            )}
+
             {distributionProfiles.length === 0 ? (
               <p className="text-xs text-[#8D9AB3]">
                 No distribution profiles configured for Director {selectedAgentId}.
@@ -280,6 +316,7 @@ export const ConnectionsScreen: React.FC<ConnectionsScreenProps> = ({
                           <div className="text-[11px] font-mono text-[#8D9AB3]">
                             {prof.language}/{prof.region} · v{prof.charterVersion} · formats:{" "}
                             {prof.allowedFormats.join(", ")}
+                            {prof.sharesOAuthWith ? ` · OAuth: ${prof.sharesOAuthWith}` : ""}
                           </div>
                         </div>
                         <StatusBadge label={prof.status} tone={toneFor(prof.status)} />

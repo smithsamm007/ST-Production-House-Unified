@@ -20,6 +20,8 @@ import {
   isValidDistributionDirectorId,
 } from "../publishing/distributionProfileService.js";
 
+import { normalizePublishingDestination } from "../publishing/destinationCatalog.js";
+
 const PLATFORM_SET = new Set(DISTRIBUTION_PLATFORMS);
 
 function handleProfileError(res, err, logEvent) {
@@ -92,10 +94,12 @@ export function createDistributionProfilesRouter({
       typeof req.query.directorId === "string" && req.query.directorId !== ""
         ? req.query.directorId.trim()
         : null;
-    const platform =
+    const rawPlatform =
       typeof req.query.platform === "string" && req.query.platform !== ""
         ? req.query.platform.trim().toLowerCase()
         : null;
+    const platform =
+      rawPlatform === null ? null : normalizePublishingDestination(rawPlatform) ?? rawPlatform;
     if (directorId !== null && !isValidDistributionDirectorId(directorId)) {
       res.status(400).json({ error: "PROFILE_DIRECTOR_ID_INVALID" });
       return null;

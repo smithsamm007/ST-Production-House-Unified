@@ -19,12 +19,13 @@
 
 import { randomUUID } from "node:crypto";
 import { EPISODE_DURATION_OPTIONS_SECONDS } from "../scheduling/directorSchedule.js";
+import { PUBLISHING_DESTINATIONS } from "../publishing/destinationCatalog.js";
 
 const RELEASE_STATUSES = Object.freeze([
   "planned", "in_production", "rendering", "review", "published", "cancelled",
 ]);
 
-const PLATFORMS = Object.freeze(["youtube", "instagram", "facebook", "snapchat", "bilibili"]);
+const PLATFORMS = PUBLISHING_DESTINATIONS;
 
 function toIso(value) {
   if (value instanceof Date) return value.toISOString();

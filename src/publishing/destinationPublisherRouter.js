@@ -29,6 +29,7 @@
 
 const SUPPORTED_DESTINATIONS = Object.freeze([
   "youtube",
+  "youtube_shorts",
   "instagram",
   "facebook",
   "snapchat",

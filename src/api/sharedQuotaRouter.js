@@ -11,6 +11,7 @@
 
 import express, { Router } from "express";
 import { QUOTA_PLATFORMS, isValidQuotaDirectorId } from "../quotas/sharedQuotaPool.js";
+import { normalizePublishingDestination } from "../publishing/destinationCatalog.js";
 
 const PLATFORM_SET = new Set(QUOTA_PLATFORMS);
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -78,10 +79,11 @@ export function createSharedQuotaRouter({
 
   router.get("/", async (req, res) => {
     try {
-      const platform =
+      const rawPlatform =
         typeof req.query.platform === "string" && req.query.platform !== ""
           ? req.query.platform.trim().toLowerCase()
           : null;
+      const platform = rawPlatform ? normalizePublishingDestination(rawPlatform) ?? rawPlatform : null;
       const directorId =
         typeof req.query.directorId === "string" && req.query.directorId !== ""
           ? req.query.directorId.trim()

@@ -579,3 +579,40 @@ test("publish: satisfies PublishingService.dispatch end-to-end with an honest re
   );
   assert.equal(script.count, 2);
 });
+
+test("publish: supports youtube_shorts destination using Director youtube OAuth and separate idempotency", async () => {
+  const media = await makeMedia("shorts-vertical-bytes");
+  const script = scriptedTransport([
+    okInit(),
+    okPut(JSON.stringify({ id: "short12345" })),
+    okInit(),
+    okPut(JSON.stringify({ id: "main123456" })),
+  ]);
+  const { publisher } = makePublisher(script);
+
+  const shortsReceipt = await publisher.publish(
+    buildRequest(media, {
+      id: "req-shorts-1",
+      destination: "youtube_shorts",
+      approval: { destination: "youtube_shorts" },
+    })
+  );
+  assert.equal(shortsReceipt.platform, "youtube");
+  assert.equal(shortsReceipt.destination, "youtube_shorts");
+  assert.equal(shortsReceipt.accountPlatform, "youtube");
+  assert.equal(shortsReceipt.platformPostId, "short12345");
+  assert.equal(shortsReceipt.duplicate, false);
+
+  const mainReceipt = await publisher.publish(
+    buildRequest(media, {
+      id: "req-main-1",
+      destination: "youtube",
+      approval: { destination: "youtube" },
+    })
+  );
+  assert.equal(mainReceipt.platform, "youtube");
+  assert.equal(mainReceipt.destination, "youtube");
+  assert.equal(mainReceipt.platformPostId, "main123456");
+  assert.equal(mainReceipt.duplicate, false);
+  assert.equal(script.count, 4);
+});

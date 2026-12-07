@@ -81,6 +81,15 @@ import { HermesFleetManager } from "../fleet/hermesFleetManager.js";
 import { FleetHealthService } from "../fleet/fleetHealthService.js";
 import { PostgresDirectorWorkerRepository } from "../fleet/workerRepository.js";
 import { PostgresContentPackageReadRepository } from "../fleet/contentPackageReadRepository.js";
+import { PostgresDirectorBrainRepository } from "../fleet/directorBrainRepository.js";
+import {
+  CANONICAL_50_DIRECTORS,
+  SPECIALIST_WORKER_MODES,
+  GOVERNANCE_ROLES,
+  REFERENCE_PILOT_DIRECTOR_ID,
+  CANONICAL_50_DIRECTOR_IDS,
+} from "../fleet/directorBrainTemplate.js";
+import { PUBLISHING_DESTINATIONS } from "../publishing/destinationCatalog.js";
 import { createStageHandlerRegistry } from "../worker/stageHandlers.js";
 import { createDirectorWorkerRuntime } from "../worker/workerRuntime.js";
 import { createDirectorCommunicationRouter } from "../communication/directorCommunicationRouter.js";
@@ -621,8 +630,42 @@ export async function seedDemoData() {
     if (existingAgentIds.has(agent.id)) continue;
     try {
       await agentsRepo.add(agent);
+      existingAgentIds.add(agent.id);
     } catch (error) {
       if (error.message !== "DUPLICATE_AGENT_IDENTITY" && error.message !== "AGENT_CAP_REACHED") throw error;
+    }
+  }
+  for (const canonical of CANONICAL_50_DIRECTORS) {
+    if (existingAgentIds.has(canonical.id)) continue;
+    try {
+      await agentsRepo.add({
+        id: canonical.id,
+        name: canonical.internalName,
+        namespace: canonical.namespace,
+      });
+      existingAgentIds.add(canonical.id);
+    } catch (error) {
+      if (error.message !== "DUPLICATE_AGENT_IDENTITY" && error.message !== "AGENT_CAP_REACHED") throw error;
+    }
+  }
+
+  // Ensure DemoStorageAdapter holds all 50 × 6 = 300 unconfigured primary destination slots cleanly.
+  const existingSocialRes = await postgres.query(
+    "SELECT agent_id, platform FROM agent_social_accounts WHERE is_primary = true;"
+  );
+  const existingSocialPairs = new Set(
+    (existingSocialRes.rows ?? []).map((r) => `${r.agent_id}::${String(r.platform ?? "").toLowerCase()}`)
+  );
+  for (const canonical of CANONICAL_50_DIRECTORS) {
+    for (const platform of PUBLISHING_DESTINATIONS) {
+      const pair = `${canonical.id}::${platform}`;
+      if (existingSocialPairs.has(pair)) continue;
+      await postgres.query(
+        `INSERT INTO agent_social_accounts (agent_id, platform, connection_status, is_primary)
+         VALUES ($1, $2, 'unconfigured', true)`,
+        [canonical.id, platform]
+      );
+      existingSocialPairs.add(pair);
     }
   }
 
@@ -1688,7 +1731,8 @@ app.post("/api/productions/:id/publish", authenticateOwner, requireCsrf, async (
     }
 
     // ---- Wired YouTube path (Issue #217): real private upload, receipt-first.
-    if (destination.platform === "youtube") {
+    // `youtube_shorts` reuses the Director's own YouTube OAuth connection without duplicating secrets.
+    if (destination.platform === "youtube" || destination.platform === "youtube_shorts") {
       let upload;
       try {
         const oauthService = new YouTubeOAuthService({ db: postgres });
@@ -1730,7 +1774,8 @@ app.post("/api/productions/:id/publish", authenticateOwner, requireCsrf, async (
         detail: {
           publishIntentRecorded: true,
           platformUpload: {
-            platform: "youtube",
+            platform: destination.platform,
+            accountPlatform: "youtube",
             destinationId: destination.id,
             platformPostId: upload.platformPostId,
             visibility: upload.visibility,
@@ -2682,10 +2727,12 @@ function getFleetRuntime() {
     notifier = null;
   }
   const healthService = new FleetHealthService({ repository, notifier });
+  const brainRepository = new PostgresDirectorBrainRepository(postgres);
   fleetRuntime = {
     repository,
     workerRepository,
     contentPackageReads,
+    brainRepository,
     manager,
     healthService,
     router: null,
@@ -2696,6 +2743,7 @@ function getFleetRuntime() {
     healthService,
     workerRepository,
     contentPackageReads,
+    brainRepository,
     workerRuntimeProvider: () => directorWorkerRuntime,
     verifyCsrf: (req) => req.forgeCsrfVerified === true,
     getOwnerId: (req) => req.forgeSession?.id ?? null,
@@ -2762,6 +2810,70 @@ function fleetUnavailable(res) {
   });
 }
 
+function isBrainTemplateSubpath(reqPath) {
+  return (
+    reqPath === "/brain-template" ||
+    reqPath === "/worker-modes" ||
+    reqPath === "/destination-slots/summary" ||
+    /^\/directors\/[^/]+\/brain$/.test(reqPath)
+  );
+}
+
+let brainFallbackRouter = null;
+function getBrainFallbackRouter() {
+  if (brainFallbackRouter) return brainFallbackRouter;
+  if (!postgres) return null;
+  const brainRepo = new PostgresDirectorBrainRepository(postgres);
+  const sub = express.Router();
+  sub.use(express.json({ limit: "64kb" }));
+
+  sub.get("/brain-template", (_req, res) => res.status(200).json(brainRepo.getBrainTemplateSpec()));
+  sub.get("/worker-modes", (_req, res) =>
+    res.status(200).json({
+      executionModel: "shared_worker_modes",
+      liveRuntimeProcesses: 1,
+      maxDirectors: CANONICAL_50_DIRECTOR_IDS.length,
+      modesCount: SPECIALIST_WORKER_MODES.length,
+      theoreticalRoleCombinations: CANONICAL_50_DIRECTOR_IDS.length * SPECIALIST_WORKER_MODES.length,
+      referencePilotDirectorId: REFERENCE_PILOT_DIRECTOR_ID,
+      modes: SPECIALIST_WORKER_MODES,
+      ownership: GOVERNANCE_ROLES,
+    })
+  );
+  sub.get("/destination-slots/summary", async (req, res) => {
+    try {
+      return res.status(200).json(await brainRepo.summarizeDestinationSlots(req.forgeSession?.id));
+    } catch (error) {
+      const status = Number(error?.status ?? error?.httpStatus) || 500;
+      return res.status(status).json({ code: error?.code ?? "DESTINATION_SLOTS_FAILED", message: error?.message ?? "Failed" });
+    }
+  });
+  sub.get("/directors/:directorId/brain", async (req, res) => {
+    try {
+      return res.status(200).json(await brainRepo.getDirectorBrain(req.forgeSession?.id, req.params.directorId));
+    } catch (error) {
+      const status = Number(error?.status ?? error?.httpStatus) || 500;
+      return res.status(status).json({ code: error?.code ?? "DIRECTOR_BRAIN_FAILED", message: error?.message ?? "Failed" });
+    }
+  });
+  sub.put("/directors/:directorId/brain", async (req, res) => {
+    if (req.forgeCsrfVerified !== true) {
+      return res.status(403).json({ code: "CSRF_REJECTED", message: "A valid CSRF token is required for mutations." });
+    }
+    try {
+      return res.status(200).json(
+        await brainRepo.upsertDirectorBrain(req.forgeSession?.id, req.params.directorId, req.body ?? {})
+      );
+    } catch (error) {
+      const status = Number(error?.status ?? error?.httpStatus) || 500;
+      return res.status(status).json({ code: error?.code ?? "DIRECTOR_BRAIN_SAVE_FAILED", message: error?.message ?? "Failed" });
+    }
+  });
+
+  brainFallbackRouter = sub;
+  return brainFallbackRouter;
+}
+
 app.use(
   "/api/fleet",
   (req, res, next) => {
@@ -2779,7 +2891,13 @@ app.use(
       logInternalError("DIRECTOR_FLEET_WIRING_FAILED", error);
       return fleetUnavailable(res);
     }
-    if (!runtime) return fleetUnavailable(res);
+    if (!runtime) {
+      if (postgres && isBrainTemplateSubpath(req.path)) {
+        const brainRouter = getBrainFallbackRouter();
+        if (brainRouter) return brainRouter(req, res, next);
+      }
+      return fleetUnavailable(res);
+    }
     return runtime.router(req, res, next);
   }
 );

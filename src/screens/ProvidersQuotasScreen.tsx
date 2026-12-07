@@ -23,7 +23,14 @@ interface ProvidersQuotasScreenProps {
   busy: boolean;
 }
 
-const QUOTA_PLATFORMS = ["youtube", "instagram", "facebook", "snapchat", "bilibili"];
+const QUOTA_PLATFORMS = [
+  "instagram",
+  "facebook",
+  "bilibili",
+  "youtube",
+  "youtube_shorts",
+  "snapchat",
+];
 
 function toneForReservation(status: string): StatusTone {
   if (status === "committed") return "ok";

@@ -280,11 +280,14 @@ test("GET /api/dashboard/ledger-charts fails closed without session and serves l
   assert.equal(res.body.approvalQueue.fiveHourWindowMs, FIVE_HOURS_MS);
   assert.ok(res.body.quotaAndCost.youtubePool);
   assert.deepEqual(res.body.platformMatrix.platforms, [
-    "youtube",
-    "shorts",
     "instagram",
     "facebook",
-    "snapchat",
     "bilibili",
+    "youtube",
+    "youtube_shorts",
+    "snapchat",
   ]);
+  assert.ok(res.body.platformMatrix.destinationCapacity);
+  assert.equal(res.body.platformMatrix.destinationCapacity.destinationsPerDirector, 6);
+  assert.equal(res.body.platformMatrix.destinationCapacity.connectedSlots, 0);
 });

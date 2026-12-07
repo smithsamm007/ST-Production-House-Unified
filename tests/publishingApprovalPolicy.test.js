@@ -213,7 +213,7 @@ test("repository input validation fails closed before any query runs", async () 
   );
 });
 
-test("repository destination validation supports all 5 canonical platforms including bilibili", async () => {
+test("repository destination validation supports all 6 canonical destinations including youtube_shorts", async () => {
   const queries = [];
   const repository = new PostgresPublishingApprovalRepository({
     query: async (sql, params) => {
@@ -247,30 +247,31 @@ test("repository destination validation supports all 5 canonical platforms inclu
   });
 
   const created = await repository.createRequest({
-    idempotencyKey: "idem-five-platforms-1",
+    idempotencyKey: "idem-six-destinations-1",
     ownerId: "11111111-1111-4111-8111-111111111111",
     directorId: "agent-01",
     artifactSha256: ARTIFACT,
-    destinations: ["youtube", "instagram", "facebook", "snapchat", "bilibili"],
+    destinations: ["instagram", "facebook", "bilibili", "youtube", "youtube_shorts", "snapchat"],
     policyVersion: "1",
   });
   assert.equal(created.deduplicated, false);
   assert.deepEqual(created.request.destinations, [
-    "youtube",
     "instagram",
     "facebook",
-    "snapchat",
     "bilibili",
+    "youtube",
+    "youtube_shorts",
+    "snapchat",
   ]);
   assert.equal(queries.length, 1);
 
   await assert.rejects(
     repository.createRequest({
-      idempotencyKey: "idem-six-platforms-1",
+      idempotencyKey: "idem-seven-destinations-1",
       ownerId: "11111111-1111-4111-8111-111111111111",
       directorId: "agent-01",
       artifactSha256: ARTIFACT,
-      destinations: ["youtube", "instagram", "facebook", "snapchat", "bilibili", "extra"],
+      destinations: ["instagram", "facebook", "bilibili", "youtube", "youtube_shorts", "snapchat", "extra"],
       policyVersion: "1",
     }),
     (error) => error instanceof ApprovalError && error.code === "DESTINATIONS_REQUIRED"

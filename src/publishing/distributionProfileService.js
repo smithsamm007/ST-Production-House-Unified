@@ -15,23 +15,21 @@
  *   - Rule 15 & Rule 17: rejects internal Director codenames & secret tokens/locators.
  */
 
-import { PRELOADED_AGENTS } from "../catalog/agents.js";
+import {
+  INTERNAL_DIRECTOR_NAME_REGEX,
+  isCanonicalDirectorId,
+} from "../fleet/directorBrainTemplate.js";
+import {
+  PUBLISHING_DESTINATIONS,
+  normalizePublishingDestination,
+  resolveUnderlyingAccountPlatform,
+} from "./destinationCatalog.js";
 
-export const DISTRIBUTION_PLATFORMS = Object.freeze([
-  "youtube",
-  "instagram",
-  "facebook",
-  "snapchat",
-  "bilibili",
-]);
+export const DISTRIBUTION_PLATFORMS = PUBLISHING_DESTINATIONS;
 
 export const DISTRIBUTION_DESTINATIONS = Object.freeze([
-  "youtube",
+  ...PUBLISHING_DESTINATIONS,
   "shorts",
-  "instagram",
-  "facebook",
-  "snapchat",
-  "bilibili",
 ]);
 
 export const DISTRIBUTION_PROFILE_STATUSES = Object.freeze([
@@ -58,11 +56,12 @@ export const COMPLIANCE_AUDIT_STATUSES = Object.freeze([
 ]);
 
 export const DEFAULT_PLATFORM_COMPLIANCE_AUDITS = Object.freeze({
-  youtube: Object.freeze(["youtube_api_quota_audit"]),
   instagram: Object.freeze(["meta_app_review_instagram"]),
   facebook: Object.freeze(["meta_app_review_pages"]),
-  snapchat: Object.freeze(["snapchat_public_profile_approval"]),
   bilibili: Object.freeze(["bilibili_open_platform_review"]),
+  youtube: Object.freeze(["youtube_api_quota_audit"]),
+  youtube_shorts: Object.freeze(["youtube_api_quota_audit"]),
+  snapchat: Object.freeze(["snapchat_public_profile_approval"]),
 });
 
 const PLATFORM_SET = new Set(DISTRIBUTION_PLATFORMS);
@@ -70,13 +69,9 @@ const DESTINATION_SET = new Set(DISTRIBUTION_DESTINATIONS);
 const STATUS_SET = new Set(DISTRIBUTION_PROFILE_STATUSES);
 const CAPABILITY_STATE_SET = new Set(CAPABILITY_SUPPORT_STATES);
 const COMPLIANCE_STATUS_SET = new Set(COMPLIANCE_AUDIT_STATUSES);
-const ALLOWED_FORMATS_SET = new Set(["longform", "shorts", "reels", "vertical", "square"]);
+const ALLOWED_FORMATS_SET = new Set(["longform", "shorts", "reels", "vertical", "square", "spotlight"]);
 
-const AGENT_ID_SET = new Set(PRELOADED_AGENTS.map((a) => a.id));
-const INTERNAL_AGENT_NAME_RE = new RegExp(
-  `\\b(?:${PRELOADED_AGENTS.map(({ name }) => name.toLowerCase()).join("|")})\\b`,
-  "i"
-);
+const INTERNAL_AGENT_NAME_RE = INTERNAL_DIRECTOR_NAME_REGEX;
 const SECRET_LIKE_RE =
   /(?:password|api[_ -]?key|bearer\s|vault:\/\/|opaque:\/\/|private[_ -]?key|access[_ -]?token|secret[_ -]?locator|refresh[_ -]?token|ghp_[a-zA-Z0-9]+|sk-[a-zA-Z0-9]+)/i;
 const ID_KEY_RE = /^[a-z0-9][a-z0-9._:-]{1,79}$/;
@@ -131,7 +126,7 @@ function scanSafety(value, field) {
 }
 
 export function isValidDistributionDirectorId(directorId) {
-  return typeof directorId === "string" && AGENT_ID_SET.has(directorId.trim());
+  return isCanonicalDirectorId(directorId);
 }
 
 function requireDirectorId(directorId) {
@@ -142,10 +137,14 @@ function requireDirectorId(directorId) {
 }
 
 function requirePlatform(platform) {
-  if (typeof platform !== "string" || !PLATFORM_SET.has(platform.trim().toLowerCase())) {
+  if (typeof platform !== "string") {
     throw profileError("PROFILE_PLATFORM_INVALID", 400);
   }
-  return platform.trim().toLowerCase();
+  const normalized = normalizePublishingDestination(platform) ?? platform.trim().toLowerCase();
+  if (!PLATFORM_SET.has(normalized)) {
+    throw profileError("PROFILE_PLATFORM_INVALID", 400);
+  }
+  return normalized;
 }
 
 function cleanOptionalText(value, code, max, field) {
@@ -190,6 +189,8 @@ export function validateDistributionProfileInput(input) {
   if (!DESTINATION_SET.has(destinationRaw)) {
     throw profileError("PROFILE_DESTINATION_INVALID", 400);
   }
+  const normalizedDestination =
+    destinationRaw === "shorts" ? "youtube_shorts" : destinationRaw;
 
   const language =
     input.language === undefined || input.language === null
@@ -216,7 +217,7 @@ export function validateDistributionProfileInput(input) {
   return Object.freeze({
     directorId,
     platform,
-    destination: destinationRaw,
+    destination: normalizedDestination,
     accountRef: cleanOptionalText(input.accountRef, "PROFILE_ACCOUNT_REF_INVALID", 160, "accountRef"),
     accountOwner: cleanOptionalText(input.accountOwner, "PROFILE_ACCOUNT_OWNER_INVALID", 160, "accountOwner"),
     language,
@@ -463,11 +464,16 @@ function parseJsonField(val, fallback) {
 
 export function toSafeDistributionProfileDto(row) {
   if (!row || typeof row !== "object") return null;
+  const platform = normalizePublishingDestination(row.platform) ?? row.platform;
+  const destination = normalizePublishingDestination(row.destination ?? row.platform) ?? row.destination ?? row.platform;
+  const underlyingAccountPlatform = resolveUnderlyingAccountPlatform(platform);
   return Object.freeze({
     id: row.id ?? null,
     directorId: row.director_id ?? row.directorId,
-    platform: row.platform,
-    destination: row.destination ?? row.platform,
+    platform,
+    destination,
+    underlyingAccountPlatform,
+    sharesOAuthWith: platform === "youtube_shorts" ? "youtube" : null,
     accountRef: row.account_ref ?? row.accountRef ?? null,
     accountOwner: row.account_owner ?? row.accountOwner ?? null,
     language: row.language ?? "en",

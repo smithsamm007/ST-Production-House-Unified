@@ -11,24 +11,18 @@
  *   - Rules 15 & 17: rejects internal Director codenames & secret tokens/locators.
  */
 
-import { PRELOADED_AGENTS } from "../catalog/agents.js";
+import {
+  INTERNAL_DIRECTOR_NAME_REGEX,
+  isCanonicalDirectorId,
+} from "../fleet/directorBrainTemplate.js";
+import { PUBLISHING_DESTINATIONS } from "../publishing/destinationCatalog.js";
 
-export const QUOTA_PLATFORMS = Object.freeze([
-  "youtube",
-  "instagram",
-  "facebook",
-  "snapchat",
-  "bilibili",
-]);
+export const QUOTA_PLATFORMS = PUBLISHING_DESTINATIONS;
 
 const PLATFORM_SET = new Set(QUOTA_PLATFORMS);
-const AGENT_ID_SET = new Set(PRELOADED_AGENTS.map((a) => a.id));
 const KEY_RE = /^[a-zA-Z0-9][a-zA-Z0-9._:-]{1,79}$/;
 const IDEMPOTENCY_RE = /^[a-zA-Z0-9][a-zA-Z0-9._:-]{2,119}$/;
-const INTERNAL_AGENT_NAME_RE = new RegExp(
-  `\\b(?:${PRELOADED_AGENTS.map(({ name }) => name.toLowerCase()).join("|")})\\b`,
-  "i"
-);
+const INTERNAL_AGENT_NAME_RE = INTERNAL_DIRECTOR_NAME_REGEX;
 const SECRET_LIKE_RE =
   /(?:password|api[_ -]?key|bearer\s|vault:\/\/|opaque:\/\/|private[_ -]?key|access[_ -]?token|secret[_ -]?locator|ghp_[a-zA-Z0-9]+|sk-[a-zA-Z0-9]+)/i;
 
@@ -53,7 +47,7 @@ function scanSafety(value, field) {
 }
 
 export function isValidQuotaDirectorId(directorId) {
-  return typeof directorId === "string" && AGENT_ID_SET.has(directorId.trim());
+  return isCanonicalDirectorId(directorId);
 }
 
 export function validateSharedPoolInput(input) {

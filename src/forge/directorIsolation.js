@@ -11,6 +11,8 @@
  *   - Honest failure (`ACCOUNT_NOT_CONFIGURED`) when a slot is disconnected
  */
 
+import { PUBLISHING_DESTINATIONS, resolveUnderlyingAccountPlatform } from "../publishing/destinationCatalog.js";
+
 export const DIRECTOR_ACCOUNT_PLATFORMS = Object.freeze([
   "instagram",
   "facebook",
@@ -18,6 +20,8 @@ export const DIRECTOR_ACCOUNT_PLATFORMS = Object.freeze([
   "snapchat",
   "bilibili",
 ]);
+
+export const DIRECTOR_PUBLISHING_DESTINATIONS = PUBLISHING_DESTINATIONS;
 
 export const YOUTUBE_SHORTS_FORMAT = "youtube_shorts";
 
@@ -127,8 +131,8 @@ export class IsolatedDirectorPoolRegistry {
 
   /**
    * Resolve publishing destination for a Director.
-   * `youtube_shorts` routes to the Director's own `youtube` account connection.
-   * Never falls back to another Director's account.
+   * `youtube_shorts` routes to the Director's own `youtube` account connection
+   * without duplicating OAuth secrets. Never falls back to another Director's account.
    */
   resolvePublishingAccount({ directorId, targetPlatformOrFormat, requestedAccountDirectorId = directorId }) {
     if (requestedAccountDirectorId !== directorId) {
@@ -139,7 +143,7 @@ export class IsolatedDirectorPoolRegistry {
       };
     }
     const normalized = String(targetPlatformOrFormat).toLowerCase();
-    const accountPlatform = normalized === YOUTUBE_SHORTS_FORMAT ? "youtube" : normalized;
+    const accountPlatform = resolveUnderlyingAccountPlatform(normalized);
     if (!DIRECTOR_ACCOUNT_PLATFORMS.includes(accountPlatform)) {
       return { ok: false, code: "UNSUPPORTED_PLATFORM", reason: `Unsupported platform: ${targetPlatformOrFormat}` };
     }
@@ -151,13 +155,36 @@ export class IsolatedDirectorPoolRegistry {
         reason: `Director '${directorId}' has no configured '${accountPlatform}' account; honest failure (no substitution).`,
       };
     }
+    const isShorts = normalized === YOUTUBE_SHORTS_FORMAT;
     return {
       ok: true,
       code: "RESOLVED",
       directorId,
+      destination: isShorts ? YOUTUBE_SHORTS_FORMAT : accountPlatform,
       accountPlatform,
-      format: normalized === YOUTUBE_SHORTS_FORMAT ? YOUTUBE_SHORTS_FORMAT : "standard",
+      sharedOAuthSlot: isShorts ? "youtube" : null,
+      sharesOAuthWithoutDuplication: isShorts,
+      format: isShorts ? YOUTUBE_SHORTS_FORMAT : "standard",
       vaultLocator: slot.vaultLocator,
     };
+  }
+
+  /**
+   * Enumerate all 6 canonical publishing destination slots for a single Director.
+   * Unconfigured slots report status "unconfigured" with null vault locators.
+   */
+  listSixDestinationSlots(directorId) {
+    return DIRECTOR_PUBLISHING_DESTINATIONS.map((destination) => {
+      const accountPlatform = resolveUnderlyingAccountPlatform(destination);
+      const slot = this._connections.get(`${directorId}:${accountPlatform}`);
+      return Object.freeze({
+        directorId,
+        destination,
+        accountPlatform,
+        sharedOAuthSlot: destination === YOUTUBE_SHORTS_FORMAT ? "youtube" : null,
+        status: slot?.status ?? "unconfigured",
+        configured: Boolean(slot && slot.status !== "unconfigured"),
+      });
+    });
   }
 }

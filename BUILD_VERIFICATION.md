@@ -536,3 +536,40 @@ Uploads/publishing performed: none
 - **`OWNER-GATE-01` (Persistent Cloud Runtime, PG15+, S3, 24h Watchdog):** Sandbox lacks `docker`, managed PostgreSQL 15+, and live S3 credentials; `/api/dashboard/acceptance` honestly evaluates `durableCloudOperational: false` and `A1` = `NOT_MET`.
 - **`G13` (First Real 30–50m Animated Episode & 3 Promotional Reels):** Requires live persistent cloud runtime + real media provider keys + licensed audio stems.
 - **`OWNER-GATE-02` (Live OAuth & Publishing Receipts):** OAuth client credentials and first verified upload receipt remain Owner-gated.
+
+---
+
+# 2026-12-07 Canonical 6 Publishing Destinations (300 Capacity), Director Brain & 7 Shared Worker Modes (`sql/055`)
+
+Environment: `/app/applet` · Node v22.23.5 · npm 10.9.9 · ffmpeg/ffprobe 4.4.2 ·
+PostgreSQL 15+ server: NOT present in sandbox · Live providers/OAuth/S3: none ·
+Uploads/publishing performed: none
+
+## What changed
+
+- **SQL & Data Layer (`sql/055`):** Added `sql/055_six_destination_slots_and_director_brain.sql` introducing `director_brain_profiles` with PG15 Row-Level Security (`director_brain_profiles_self_policy`), updating platform CHECK constraints across tables for 6 destinations (`instagram`, `facebook`, `bilibili`, `youtube`, `youtube_shorts`, `snapchat`), and idempotently backfilling unconfigured primary slots across all 50 Directors.
+- **50 Directors × 6 Publishing Destination Slots (300 Slots Configured Capacity):** Added `src/publishing/destinationCatalog.js` formalizing 6 publishing destinations and 5 underlying OAuth accounts, where `youtube_shorts` shares the Director's own `youtube` OAuth custody without credential duplication (Rule 16/17). Honesty contract enforced: 300 is configured capacity, never claimed connected without verified evidence.
+- **Director Brain Architecture & 7 Specialist Worker Modes:** Added `src/fleet/directorBrainTemplate.js` and `src/fleet/directorBrainRepository.js` implementing the 3-role governance model:
+  - **ECC (`establishes`):** builds single reusable Director Brain Template (`ecc-brain-v1`), per-Director isolation, and pipeline.
+  - **HERMES (`manages`):** schedules across all 50 brains, allocates shared quota, monitors performance, escalates to Owner.
+  - **Each Director (`owns_brand_brain`):** owns 5 pillars (`charter`, `memory`, `voiceAndStyleRules`, `commercialProfile`, `platformSlots` × 6).
+  - **7 Specialist Worker Modes:** (`strategist`, `scriptwriter`, `producer`, `quality_checker`, `publisher`, `community_manager`, `analyst`) execute as modes of a **single shared worker runtime** (`shared_worker_modes`, 1 runtime, zero invented 350-process inflation). `agent-01` operates as reference pilot; the remaining 49 Directors are template-provisioned.
+- **API & UI Wiring:** Integrated routes in `server.js`, `fleetRouter.js`, `ownerConsoleApi.js`, `OverviewLedgerCharts.tsx`, `FleetScreen.tsx`, `DirectorsScreen.tsx`, `ConnectionsScreen.tsx`, and `ProvidersQuotasScreen.tsx`.
+- **Tests Added/Extended:** `tests/sixDestinationsAndDirectorBrain.test.js` (7 subtests verifying Rules 1–3, 15, 16, 17, backwards invariants, capacity calculations, and HTTP endpoints).
+
+## Commands and exact observed results
+
+- `npm run plan:check` — exit `0` (`DEVELOPMENT_PLAN_VALID`, `taskCount: 11`)
+- `npm run verify` — exit `0` (6-file `node --check` entrypoint chain clean)
+- `npm run lint` — exit `0` (`tsc --noEmit` clean; `repo-lint.mjs`: `Scanned: 443 JS/ESM files, 55 SQL migrations — PASSED (HEALTHY)`)
+- `npm run release:certify` — exit `0` (`RELEASE_CERTIFICATION_PASS`, `269` components, `sbomInventory: PASS`, `policy: PASS`, `bundledMedia: PASS`)
+- `npm test` — exit `0` (**1812 tests, 1812 pass, 0 fail, 0 skipped**)
+
+## Invariants Preserved
+
+- `PRELOADED_AGENTS.length === 21` preserved.
+- `DIRECTOR_ACCOUNT_PLATFORMS.length === 5` preserved.
+- `sql/001`..`sql/054` remain byte-identical; `sql/055` is strictly additive.
+- Zero fabricated platform connections or media files (Rules 1–3).
+- Rule 15: all 50 internal director codenames strictly rejected from public fields.
+

@@ -176,7 +176,14 @@ test("9. Token expiration triggers reauthentication-required status", () => {
 });
 
 test("10, 11 & 12. Multiple non-primary accounts and platforms validation", () => {
-  assert.deepEqual([...SUPPORTED_PLATFORMS], ["youtube", "instagram", "facebook", "snapchat"]);
+  assert.deepEqual([...SUPPORTED_PLATFORMS], [
+    "instagram",
+    "facebook",
+    "bilibili",
+    "youtube",
+    "youtube_shorts",
+    "snapchat",
+  ]);
   assert.deepEqual([...CONNECTION_STATUSES], ["unconfigured", "connected", "expired", "disconnected"]);
 
   const accounts = [

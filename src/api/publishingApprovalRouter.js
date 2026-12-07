@@ -30,7 +30,7 @@ import {
 import { buildOwnerApprovalRequestNotification } from "../publishing/publishingApprovalDeadlineWorker.js";
 
 const SHA256 = /^[a-f0-9]{64}$/;
-const PLATFORMS = new Set(["youtube", "instagram", "facebook", "snapchat", "bilibili"]);
+const PLATFORMS = new Set(["instagram", "facebook", "bilibili", "youtube", "youtube_shorts", "snapchat"]);
 
 function fail(res, code, message, status = 400) {
   return res.status(status).json({ code, message: message ?? code });

@@ -17,6 +17,12 @@
  *   - Rule 17: Safe allowlisted DTOs only; zero secret material or locators.
  */
 
+import {
+  PUBLISHING_DESTINATIONS,
+  normalizePublishingDestination,
+  summarizeFleetDestinationCapacity,
+} from "../publishing/destinationCatalog.js";
+
 export const FIVE_HOURS_MS = 5 * 60 * 60 * 1000;
 
 export const PIPELINE_STAGES_ORDER = Object.freeze([
@@ -29,14 +35,7 @@ export const PIPELINE_STAGES_ORDER = Object.freeze([
   "published",
 ]);
 
-export const MATRIX_PLATFORMS = Object.freeze([
-  "youtube",
-  "shorts",
-  "instagram",
-  "facebook",
-  "snapchat",
-  "bilibili",
-]);
+export const MATRIX_PLATFORMS = PUBLISHING_DESTINATIONS;
 
 const TERMINAL_APPROVAL_STATUSES = new Set([
   "OWNER_APPROVED",
@@ -185,6 +184,8 @@ export function buildEvidenceDashboardAnalytics({
   telemetryRows = [],
   youtubeAccounts = [],
   socialAccounts = [],
+  socialAccountSlots = [],
+  distributionProfiles = [],
   publishDestinations = [],
   directorCapabilities = [],
   availability = {},
@@ -310,7 +311,10 @@ export function buildEvidenceDashboardAnalytics({
             id: ev.id ?? dedupeKey,
             directorId,
             releaseId,
-            platform: nonEmptyString(payload.destination ?? payload.platform) ?? "youtube",
+            platform:
+              normalizePublishingDestination(payload.destination ?? payload.platform) ??
+              nonEmptyString(payload.destination ?? payload.platform) ??
+              "youtube",
             platformPostId: postId,
             platformUrl: String(payload.platformUrl).trim(),
             providerResponseSha256: sha,
@@ -340,7 +344,7 @@ export function buildEvidenceDashboardAnalytics({
     const artifactId = pubReq?.artifactId ?? pubReq?.artifact_id ?? null;
     const releaseId = artifactId ? releaseIdByArtifactId.get(artifactId) ?? null : null;
     const rel = releaseId ? releaseById.get(releaseId) : null;
-    const directorId = rel?.agentId ?? null;
+    const directorId = rel?.agentId ?? pubReq?.directorId ?? pubReq?.agent_id ?? pubReq?.agentId ?? null;
     if (releaseId) publishedReleaseIds.add(releaseId);
     if (!seenReceiptKeys.has(dedupeKey) && directorId) {
       seenReceiptKeys.add(dedupeKey);
@@ -349,7 +353,10 @@ export function buildEvidenceDashboardAnalytics({
         id: rc.id ?? dedupeKey,
         directorId,
         releaseId,
-        platform: nonEmptyString(pubReq?.destination) ?? "youtube",
+        platform:
+          normalizePublishingDestination(pubReq?.destination) ??
+          nonEmptyString(pubReq?.destination) ??
+          "youtube",
         platformPostId: postId,
         platformUrl: url,
         providerResponseSha256: sha,
@@ -1069,49 +1076,65 @@ export function buildEvidenceDashboardAnalytics({
     }
   }
 
+  const distByDirectorPlatform = new Map();
+  for (const dp of distributionProfiles) {
+    const dirId = dp?.directorId ?? dp?.director_id;
+    const p = normalizePublishingDestination(dp?.platform) ?? nonEmptyString(dp?.platform)?.toLowerCase();
+    if (dirId && p) distByDirectorPlatform.set(`${dirId}::${p}`, dp);
+  }
+
   const computePlatformCell = (directorId, platform) => {
     const capStatus = capabilityByDirector.get(directorId);
     const agentEnabled = agentsById.get(directorId)?.enabled ?? true;
     if (!agentEnabled || capStatus === "SUSPENDED" || capStatus === "RETIRED") {
-      return { state: "suspended", handle: null };
+      return { state: "suspended", handle: null, receipts: 0 };
     }
 
     const ch = channelsByAgentId.get(directorId);
-    const destKey = ch ? `${ch.id}::${platform === "shorts" ? "youtube" : platform}` : null;
-    const dest = destKey ? destinationsByChannelPlatform.get(destKey) : null;
-    const handle = nonEmptyString(dest?.handle) ?? null;
+    const destKey = ch ? `${ch.id}::${platform}` : null;
+    const dest =
+      (destKey ? destinationsByChannelPlatform.get(destKey) : null) ??
+      (platform === "youtube_shorts" && ch
+        ? destinationsByChannelPlatform.get(`${ch.id}::youtube`)
+        : null);
+    const distProfile = distByDirectorPlatform.get(`${directorId}::${platform}`);
+    const handle = nonEmptyString(dest?.handle) ?? nonEmptyString(distProfile?.accountRef ?? distProfile?.account_ref) ?? null;
 
-    if (platform === "youtube" || platform === "shorts") {
+    if (platform === "youtube" || platform === "youtube_shorts") {
       const yt = ytByAgent.get(directorId);
-      const receipts =
-        (receiptCountByDirectorPlatform.get(`${directorId}::youtube`) ?? 0) +
-        (receiptCountByDirectorPlatform.get(`${directorId}::shorts`) ?? 0);
-      if (!yt && !dest) return { state: "not_configured", handle: null };
-      const status = String(yt?.status ?? "unconfigured").toLowerCase();
-      const verified = Boolean(yt?.verifiedAt ?? yt?.verified_at);
+      const socialYt = socialByAgentPlatform.get(`${directorId}::${platform}`);
+      const receipts = receiptCountByDirectorPlatform.get(`${directorId}::${platform}`) ?? 0;
+      const sharesOAuthWith = platform === "youtube_shorts" ? "youtube" : null;
+      if (!yt && !socialYt && !dest && !distProfile) {
+        return { state: "not_configured", handle: null, receipts, sharesOAuthWith };
+      }
+      const status = String(socialYt?.status ?? yt?.status ?? "unconfigured").toLowerCase();
+      const verified = Boolean(socialYt?.verifiedAt ?? socialYt?.verified_at ?? yt?.verifiedAt ?? yt?.verified_at);
       if (status === "connected" && verified) {
         const hasPublicLiveReceipt = verifiedReceipts.some(
           (r) =>
             r.directorId === directorId &&
-            (r.platform === "youtube" || r.platform === "shorts") &&
+            r.platform === platform &&
             r.mode === "public"
         );
         return {
           state: hasPublicLiveReceipt ? "live_enabled" : "approved_private_only",
           handle: nonEmptyString(yt?.channelHandle ?? yt?.channel_handle) ?? handle,
           receipts,
+          sharesOAuthWith,
         };
       }
       return {
         state: "credentials_pending",
         handle: nonEmptyString(yt?.channelHandle ?? yt?.channel_handle) ?? handle,
         receipts,
+        sharesOAuthWith,
       };
     }
 
     const social = socialByAgentPlatform.get(`${directorId}::${platform}`);
     const receipts = receiptCountByDirectorPlatform.get(`${directorId}::${platform}`) ?? 0;
-    if (!social && !dest) return { state: "not_configured", handle: null, receipts };
+    if (!social && !dest && !distProfile) return { state: "not_configured", handle: null, receipts };
     const status = String(social?.status ?? "unconfigured").toLowerCase();
     const verified = Boolean(social?.verifiedAt ?? social?.verified_at);
     if (status === "connected" && verified) {
@@ -1160,6 +1183,32 @@ export function buildEvidenceDashboardAnalytics({
       if (a.hasChannel !== b.hasChannel) return a.hasChannel ? -1 : 1;
       return a.directorId.localeCompare(b.directorId);
     });
+
+  const combinedSlots = [
+    ...socialAccountSlots.map((row) => ({
+      agentId: row.agentId ?? row.agent_id,
+      platform: row.platform,
+      connectionStatus: row.connectionStatus ?? row.connection_status ?? row.status ?? "unconfigured",
+    })),
+    ...youtubeAccounts.map((row) => ({
+      agentId: row.agentId ?? row.agent_id,
+      platform: "youtube",
+      connectionStatus: row.status ?? "unconfigured",
+      verifiedAt: row.verifiedAt ?? row.verified_at ?? null,
+    })),
+    ...socialAccounts.map((row) => ({
+      agentId: row.agentId ?? row.agent_id,
+      platform: row.providerKey ?? row.provider_key,
+      connectionStatus: row.status ?? "unconfigured",
+      verifiedAt: row.verifiedAt ?? row.verified_at ?? null,
+    })),
+  ];
+
+  const destinationCapacity = summarizeFleetDestinationCapacity({
+    directorCount: Math.max(matrixDirectorIds.size, agents.length),
+    socialSlots: combinedSlots,
+    distributionProfiles,
+  });
 
   return {
     generatedAt: nowIso,
@@ -1220,6 +1269,7 @@ export function buildEvidenceDashboardAnalytics({
     },
     platformMatrix: {
       platforms: [...MATRIX_PLATFORMS],
+      destinationCapacity,
       rows: platformMatrix,
     },
   };
@@ -1271,6 +1321,8 @@ export async function loadEvidenceDashboardAnalytics({
     telemetryRes,
     ytRes,
     socialRes,
+    socialSlotsRes,
+    distProfilesRes,
     destRes,
     capRes,
   ] = await Promise.all([
@@ -1287,6 +1339,8 @@ export async function loadEvidenceDashboardAnalytics({
     safeQueryRows(db, "SELECT id, director_id, release_id, production_run_id, completed_video_seconds, render_wall_clock_ms, vcpu_minutes, gpu_minutes, storage_bytes_written, bandwidth_bytes, provider_quota_usage, cost_basis, currency, recorded_cost_minor, cost_per_completed_minute_minor, recorded_at FROM production_cost_telemetry WHERE owner_id = $1 ORDER BY recorded_at DESC LIMIT 200;", [ownerId]),
     safeQueryRows(db, "SELECT agent_id, status, channel_id, channel_title, channel_handle, verified_at, updated_at FROM youtube_director_accounts WHERE owner_id = $1;", [ownerId]),
     safeQueryRows(db, "SELECT agent_id, provider_key, status, account_id, account_name, account_handle, verified_at, updated_at FROM social_director_accounts WHERE owner_id = $1;", [ownerId]),
+    safeQueryRows(db, "SELECT agent_id, platform, connection_status, is_primary FROM agent_social_accounts WHERE is_primary = true;"),
+    safeQueryRows(db, "SELECT director_id, platform, destination, account_ref, status FROM director_distribution_profiles WHERE owner_id = $1;", [ownerId]),
     safeQueryRows(db, "SELECT id, channel_id, platform, handle, is_primary FROM publish_destinations WHERE owner_id = $1;", [ownerId]),
     safeQueryRows(db, "SELECT director_id, operational_status FROM director_capabilities;"),
   ]);
@@ -1307,6 +1361,8 @@ export async function loadEvidenceDashboardAnalytics({
     telemetryRows: telemetryRes.rows,
     youtubeAccounts: ytRes.rows,
     socialAccounts: socialRes.rows,
+    socialAccountSlots: socialSlotsRes.rows,
+    distributionProfiles: distProfilesRes.rows,
     publishDestinations: destRes.rows,
     directorCapabilities: capRes.rows,
     availability: {

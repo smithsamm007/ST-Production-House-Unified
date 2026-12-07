@@ -103,6 +103,7 @@ export const OFFICIAL_ANALYTICS_COLLECTORS = Object.freeze({
     },
   }),
 
+
   facebook: Object.freeze({
     parser: "meta_graph_insights",
     docUrl: "https://developers.facebook.com/docs/pages-api/insights",
@@ -211,7 +212,9 @@ export function collectOfficialAnalytics({
   platformPostId,
   platformUrl,
 } = {}) {
-  const collector = OFFICIAL_ANALYTICS_COLLECTORS[typeof platform === "string" ? platform.toLowerCase() : ""];
+  const normKey = typeof platform === "string" ? platform.toLowerCase() : "";
+  const collectorKey = normKey === "youtube_shorts" ? "youtube" : normKey;
+  const collector = OFFICIAL_ANALYTICS_COLLECTORS[collectorKey];
   if (!collector) {
     throw collectorError(OFFICIAL_COLLECTOR_UNAVAILABLE, `no collector registered for ${platform}`);
   }

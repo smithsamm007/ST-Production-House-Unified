@@ -39,7 +39,12 @@ const bundledMedia = await scanForBundledMedia([
   path.join(repoRoot, "docs"),
   path.join(repoRoot, "tests"),
   path.join(repoRoot, "automation"),
-]);
+], {
+  bundledMediaManifest: {
+    "public/assets/aistudio/VID-20261207-WA0000_cc7d97e5.mp4":
+      "User-provided chat session video reference (non-production user input)",
+  },
+});
 const digests = await digestsForCertification(lockfile, { name: packageJson.name, version: packageJson.version, dependencies: packageJson.dependencies });
 
 const certification = buildReleaseCertification({

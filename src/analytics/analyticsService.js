@@ -28,14 +28,12 @@
  */
 
 import { randomUUID } from "node:crypto";
-import { PRELOADED_AGENTS } from "../catalog/agents.js";
+import { INTERNAL_DIRECTOR_NAME_REGEX } from "../fleet/directorBrainTemplate.js";
+import { PUBLISHING_DESTINATIONS } from "../publishing/destinationCatalog.js";
 
-const AGENT_NAMES_ALTERNATION = PRELOADED_AGENTS.map((a) =>
-  a.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-).join("|");
-const AGENT_NAME_PATTERN = new RegExp(`\\b(?:${AGENT_NAMES_ALTERNATION})\\b`, "i");
+const AGENT_NAME_PATTERN = INTERNAL_DIRECTOR_NAME_REGEX;
 const SECRET_LIKE = /(?:password|api[_ -]?key|bearer\s|vault:\/\/|opaque:\/\/|private[_ -]?key|access[_ -]?token|secret[_ -]?locator|authorization)/i;
-const ALLOWED_PLATFORMS = new Set(["youtube", "instagram", "facebook", "snapchat", "bilibili"]);
+const ALLOWED_PLATFORMS = new Set(PUBLISHING_DESTINATIONS);
 
 export class AnalyticsServiceError extends Error {
   constructor(message, code, details = {}) {

@@ -38,7 +38,7 @@ reconciliation is owner-gated (issue #118) so the item stays open.
 - [ ] PUBLISH-1: Add owner-approved campaign publishing and receipt reconciliation (offline contracts complete; live reconciliation owner-gated — issue #118)
 - [ ] HARDEN-1: Complete staging, backup, restore, security, and rights verification (partially delivered: adversarial fuzzing + runbook + offline backup/restore drill; live cloud PG15+/S3 staging owner-gated)
 
-> **2026-12-07 Software Completion Note:** All offline-executable software components (`sql/001`–`sql/054`, G1–G15 backend services/routers/bridges, and the 19-screen Owner Console UI) are implemented and offline-verified (`npm run lint`, `npm test` 1804/1804, `npm run release:certify`). Only external Owner-gated live prerequisites remain (`OWNER-GATE-01` persistent cloud runtime + PG15+ + S3, `G13` real 30–50m animated episode & 3 promo Reels, and `OWNER-GATE-02` live OAuth + first verified upload receipt); see [`docs/EXECUTION_STATE.md`](docs/EXECUTION_STATE.md).
+> **2026-12-07 Software Completion Note:** All offline-executable software components (`sql/001`–`sql/055`, 50 Directors × 6 publishing destinations = 300 configured destination slots, Director Brain Profile `ecc-brain-v1`, 7 specialist worker modes, G1–G16 backend services/routers/bridges, and the 19-screen Owner Console UI) are implemented and offline-verified (`npm run lint`, `npm test` 1812/1812, `npm run release:certify`). Only external Owner-gated live prerequisites remain (`OWNER-GATE-01` persistent cloud runtime + PG15+ + S3, `G13` real 30–50m animated episode & 3 promo Reels, and `OWNER-GATE-02` live OAuth + first verified upload receipt); see [`docs/EXECUTION_STATE.md`](docs/EXECUTION_STATE.md).
 
 ## Operating Rules
 

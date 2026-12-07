@@ -1,4 +1,6 @@
-export const SUPPORTED_PLATFORMS = Object.freeze(["youtube", "instagram", "facebook", "snapchat"]);
+import { PUBLISHING_DESTINATIONS } from "../publishing/destinationCatalog.js";
+
+export const SUPPORTED_PLATFORMS = PUBLISHING_DESTINATIONS;
 export const CONNECTION_STATUSES = Object.freeze(["unconfigured", "connected", "expired", "disconnected"]);
 export const PROFILE_STATUSES = Object.freeze(["draft", "active", "suspended"]);
 

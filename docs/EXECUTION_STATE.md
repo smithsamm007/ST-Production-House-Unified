@@ -21,8 +21,8 @@ Every capability follows nine strictly separated states without collapsing offli
 
 | Lifecycle State | Status | Evidence Basis |
 |---|---|---|
-| `IMPLEMENTED` | **ACHIEVED** | Separated G12 entrypoints, `envContract.js`, `sql/053`–`sql/054`, `Dockerfile` (4 targets), bounded `docker-compose.yml`, S3 adapter (`objectStorage.js` w/ `deleteObject`), `scripts/verify_object_storage_roundtrip.mjs`, G1/G3/G4/G5 distribution profiles/capabilities/quotas (`/api/distribution-profiles`, `/api/quotas/shared-pool`), G6–G8 `pipelineContinuityAndAudioBridge.js`, G9 `/api/localization`, G14–G15 `acceptanceEvaluator.js` (`/api/dashboard/acceptance`), and 19-screen Owner Console (`CommercialScreen`, `OperationsScreen`, `ConnectionsScreen`, `ProvidersQuotasScreen`, `ApprovalsScreen`). |
-| `OFFLINE VERIFIED` | **ACHIEVED** | `npm run plan:check` (`DEVELOPMENT_PLAN_VALID`), `npm run verify`, `npm run lint` (`439` JS/ESM files, `54` SQL migrations, `tsc --noEmit` clean), `npm run release:certify` (`269` components, `RELEASE_CERTIFICATION_PASS`), and `npm test` (`1804/1804`) all pass exit `0`; `/api/dashboard/acceptance` & `GET /api/health` report unverified live custody honestly (`durableCloudOperational: false`). |
+| `IMPLEMENTED` | **ACHIEVED** | Separated G12 entrypoints, `envContract.js`, `sql/053`–`sql/055`, `Dockerfile` (4 targets), bounded `docker-compose.yml`, S3 adapter (`objectStorage.js` w/ `deleteObject`), `scripts/verify_object_storage_roundtrip.mjs`, G1/G3/G4/G5 distribution profiles/capabilities/quotas (`/api/distribution-profiles`, `/api/quotas/shared-pool`), G6–G8 `pipelineContinuityAndAudioBridge.js`, G9 `/api/localization`, G14–G15 `acceptanceEvaluator.js` (`/api/dashboard/acceptance`), 50 Directors × 6 publishing destinations (300 configured capacity), Director Brain Profile (`ecc-brain-v1`), 7 shared specialist worker modes, and 19-screen Owner Console (`CommercialScreen`, `OperationsScreen`, `ConnectionsScreen`, `ProvidersQuotasScreen`, `ApprovalsScreen`, `FleetScreen`, `DirectorsScreen`). |
+| `OFFLINE VERIFIED` | **ACHIEVED** | `npm run plan:check` (`DEVELOPMENT_PLAN_VALID`), `npm run verify`, `npm run lint` (`443` JS/ESM files, `55` SQL migrations, `tsc --noEmit` clean), `npm run release:certify` (`269` components, `RELEASE_CERTIFICATION_PASS`), and `npm test` (`1812/1812`) all pass exit `0`; `/api/dashboard/acceptance` & `GET /api/health` report unverified live custody honestly (`durableCloudOperational: false`). |
 | `OWNER READY` | **ACHIEVED** | `docs/deployment/CLOUD_RUNTIME_G12.md` completes all 16 `OWNER-GATE-01` deliverables: official-doc comparison of 9 hosting/DB/S3 options, Option A/B topologies, separated Owner vs ECC checklist, secret contract, 14-step copy-paste runbook, and `G12-A`..`G12-E` live acceptance gates. |
 | `OWNER PROVISIONED` | **PENDING OWNER** | Waiting on Owner selection of Option A (`OCI Always Free A1 + Backblaze B2`) or Option B and credential placement on host / Vault (never in chat/Git). |
 | `DEPLOYED` | **NOT YET MET** | Pending cloud host Docker Compose startup + remote HTTPS `/api/health` & `/api/ready`. |
@@ -97,9 +97,9 @@ Owner Phone / Chromebook (powered OFF safe once DEPLOYED -> AUTONOMOUS)
 |---|---|---|
 | `npm run plan:check` | `0` | `DEVELOPMENT_PLAN_VALID`, `taskCount: 11` (`API-1`..`WORK-1`) |
 | `npm run verify` | `0` | 6-file `node --check` entrypoint chain clean |
-| `npm run lint` | `0` | `tsc --noEmit` clean; `repo-lint.mjs`: `Scanned: 439 JS/ESM files, 54 SQL migrations — PASSED (HEALTHY)` |
-| `npm run release:certify` | `0` | `RELEASE_CERTIFICATION_PASS`, `269` components, `sbomInventory: PASS`, `policy: PASS`, `bundledMedia: PASS`, `bundledMediaFindings: []` |
-| `npm test` | `0` | `1804 tests, 1804 pass, 0 fail, 0 skipped` |
+| `npm run lint` | `0` | `tsc --noEmit` clean; `repo-lint.mjs`: `Scanned: 443 JS/ESM files, 55 SQL migrations — PASSED (HEALTHY)` |
+| `npm run release:certify` | `0` | `RELEASE_CERTIFICATION_PASS`, `269` components, `sbomInventory: PASS`, `policy: PASS`, `bundledMedia: PASS` |
+| `npm test` | `0` | `1812 tests, 1812 pass, 0 fail, 0 skipped` |
 | `npm run verify:storage` | `2` (FAIL-CLOSED) | `OBJECT_STORAGE_UNCONFIGURED` — refuses cleanly without live S3 bucket credentials |
 | `npm run test:integration` | `1` (FAIL) | Blocked offline because PG 15+ server is absent in sandbox |
 

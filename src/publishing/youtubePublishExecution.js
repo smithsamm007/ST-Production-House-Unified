@@ -128,7 +128,10 @@ export async function executeYouTubePublish({
   if (!oauthService || typeof oauthService.getPublishingAccessToken !== "function") {
     throw fail("OAUTH_SERVICE_UNAVAILABLE");
   }
-  if (destination?.platform !== "youtube") throw fail("YOUTUBE_DESTINATION_REQUIRED");
+  if (destination?.platform !== "youtube" && destination?.platform !== "youtube_shorts") {
+    throw fail("YOUTUBE_DESTINATION_REQUIRED");
+  }
+  const targetDestination = destination.platform;
   // Director binding: release → channel → agent resolved by getRelease.
   if (!release.agentId) throw fail("DIRECTOR_BINDING_MISSING");
 
@@ -136,15 +139,16 @@ export async function executeYouTubePublish({
   const artifact = selectMainUploadArtifact(artifacts);
   if (!artifact.mediaPath) throw fail("ARTIFACT_MEDIA_UNAVAILABLE");
 
-  // ---- Durable idempotency: a real receipt for this artifact already
-  // exists → replay it. Zero network calls; never double-publish.
-  const priorRequest = await publishingRepo.findLatestRequestByArtifact(artifact.id, "youtube");
+  // ---- Durable idempotency: a real receipt for this artifact + destination
+  // already exists → replay it. Zero network calls; never double-publish.
+  const priorRequest = await publishingRepo.findLatestRequestByArtifact(artifact.id, targetDestination);
   if (priorRequest) {
     const priorReceipt = await publishingRepo.findReceiptByRequestId(priorRequest.id);
     if (priorReceipt) {
       return Object.freeze({
         publishingRequestId: priorRequest.id,
         receiptId: priorReceipt.id,
+        destination: targetDestination,
         platformPostId: priorReceipt.platform_post_id,
         platformUrl: priorReceipt.platform_url,
         providerResponseSha256: priorReceipt.provider_response_sha256,
@@ -161,7 +165,7 @@ export async function executeYouTubePublish({
   // ---- Durable owner approval bound to the EXACT artifact (Rule 7).
   const requestRow = await publishingRepo.createRequest({
     artifactId: artifact.id,
-    destination: "youtube",
+    destination: targetDestination,
     captionSnapshot: JSON.stringify(caption),
     mode: "private",
     status: "pending",
@@ -171,6 +175,7 @@ export async function executeYouTubePublish({
   await publishingRepo.approveRequest(requestRow.id, ownerId, expiresAt);
 
   // ---- Real upload through the existing adapter (private visibility forced).
+  // `youtube_shorts` uses the same Director-scoped YouTube OAuth token without duplicating secrets.
   const publisher = createYouTubePublisher({
     resolveAccessToken: ({ ownerId: tokenOwner, agentId: tokenAgent }) =>
       oauthService.getPublishingAccessToken({ ownerId: tokenOwner, agentId: tokenAgent }),
@@ -181,14 +186,14 @@ export async function executeYouTubePublish({
     ownerId,
     agentId: release.agentId,
     artifactSha256: artifact.sha256,
-    destination: "youtube",
+    destination: targetDestination,
     captionSnapshot: caption,
     visibility: "private",
     approval: {
       ownerId,
       expiresAt,
       artifactSha256: artifact.sha256,
-      destination: "youtube",
+      destination: targetDestination,
     },
     mediaFilePath: artifact.mediaPath,
   });
@@ -214,7 +219,8 @@ export async function executeYouTubePublish({
       payload: {
         ownerId,
         agentId: release.agentId,
-        destination: "youtube",
+        destination: targetDestination,
+        accountPlatform: "youtube",
         mode: "private",
         artifactSha256: artifact.sha256,
         platformPostId: receipt.platformPostId,

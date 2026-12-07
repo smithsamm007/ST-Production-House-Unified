@@ -101,7 +101,7 @@ export const DirectorsScreen: React.FC<DirectorsScreenProps> = ({
     <div className="space-y-5">
       <ScreenHeader
         title="Director Registry"
-        subtitle="Durable Director records from PostgreSQL. Internal Director names stay server-side (Rule 15); only opaque ids and public channel branding are shown."
+        subtitle="Durable Director registry (50 Directors × 6 destination slots = 300 configured capacity). Internal Director names stay server-side (Rule 15); only opaque ids and public channel branding are shown."
         status={status}
         onRefresh={onRefresh}
         busy={busy}
@@ -123,14 +123,14 @@ export const DirectorsScreen: React.FC<DirectorsScreenProps> = ({
           <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <MetricCard label="Registry records" value={agents.length} tone="info" />
             <MetricCard
+              label="Destination slots capacity"
+              value={agents.length * 6}
+              tone="info"
+            />
+            <MetricCard
               label="Enabled"
               value={agents.filter((agent) => agent.enabled).length}
               tone="ok"
-            />
-            <MetricCard
-              label="Disabled"
-              value={agents.filter((agent) => !agent.enabled).length}
-              tone="warn"
             />
             <MetricCard label="Channels" value={channels.length} tone="info" />
           </section>
@@ -197,6 +197,7 @@ export const DirectorsScreen: React.FC<DirectorsScreenProps> = ({
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
               {visible.map((agent) => {
                 const channel = channelByAgent.get(agent.id);
+                const isPilot = agent.id === "agent-01";
                 return (
                   <div
                     key={agent.id}
@@ -208,7 +209,7 @@ export const DirectorsScreen: React.FC<DirectorsScreenProps> = ({
                           {agent.id}
                         </h2>
                         <p className="text-[11px] text-[#8D9AB3] font-mono truncate">
-                          {agent.namespace || "namespace not set"}
+                          {agent.namespace || "namespace not set"} · {isPilot ? "Reference Pilot Brain" : "ECC Template-Provisioned"}
                         </p>
                       </div>
                       <StatusBadge
@@ -231,8 +232,7 @@ export const DirectorsScreen: React.FC<DirectorsScreenProps> = ({
                     </div>
 
                     <p className="text-[11px] text-[#8D9AB3] border-t border-[#1E2A40] pt-2 leading-relaxed">
-                      Media slots, renders and evidence are per-release data; this record exposes none,
-                      so none are displayed.
+                      6 publishing destination slots (Instagram, Facebook, Bilibili, YouTube, YT Shorts, Snapchat) · 7 shared specialist worker modes. See Fleet &amp; Connections for per-Brain inspection.
                     </p>
                   </div>
                 );

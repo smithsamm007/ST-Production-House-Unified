@@ -256,12 +256,35 @@ export type MatrixCellState =
   | "live_enabled"
   | "suspended";
 
+export interface FleetDestinationCapacityDto {
+  destinationsPerDirector: number;
+  destinations: string[];
+  registeredDirectors: number;
+  theoreticalMaxDirectors: number;
+  theoreticalMaxSlots: number;
+  configuredCapacitySlots: number;
+  configuredSlots: number;
+  unconfiguredSlots: number;
+  connectedSlots: number;
+  approvedPrivateSlots: number;
+  liveEnabledSlots: number;
+  operationalClaimPolicy: string;
+}
+
 export interface PlatformMatrixRowDto {
   directorId: string;
   displayLabel: string;
   channelSlug: string | null;
   hasChannel: boolean;
-  platforms: Record<string, { state: MatrixCellState; handle: string | null; receipts?: number }>;
+  platforms: Record<
+    string,
+    {
+      state: MatrixCellState;
+      handle: string | null;
+      receipts?: number;
+      sharesOAuthWith?: string | null;
+    }
+  >;
   publishedCount: number;
 }
 
@@ -314,8 +337,105 @@ export interface DashboardLedgerChartsDto {
   };
   platformMatrix: {
     platforms: string[];
+    destinationCapacity?: FleetDestinationCapacityDto;
     rows: PlatformMatrixRowDto[];
   };
+}
+
+export interface SpecialistWorkerModeDto {
+  id: string;
+  label: string;
+  stages: string[];
+  capabilities: string[];
+  executionModel: string;
+  requiresOwnerApproval: boolean;
+}
+
+export interface BrainTemplateSpecDto {
+  templateVersion: string;
+  ownership: {
+    ECC: { responsibility: string; scope: string[]; runsDailyProduction: boolean };
+    HERMES: { responsibility: string; scope: string[]; canOverrideOwnerAuthority: boolean };
+    DIRECTOR: { responsibility: string; scope: string[]; isolatedFromOtherDirectors: boolean };
+  };
+  scaleArchitecture: {
+    maxDirectors: number;
+    destinationsPerDirector: number;
+    totalConfiguredDestinationCapacity: number;
+    specialistModesPerDirector: number;
+    theoreticalRoleCombinations: number;
+    liveRuntimeProcesses: number;
+    executionModel: string;
+    referencePilotDirectorId: string;
+  };
+  canonicalDestinations: string[];
+  specialistWorkerModes: SpecialistWorkerModeDto[];
+  pillars: string[];
+}
+
+export interface DirectorBrainSlotDto {
+  destination: string;
+  label: string;
+  formats: string[];
+  underlyingAccountPlatform: string;
+  sharesOAuthWith: string | null;
+  sharingYoutubeOAuth: boolean;
+  accountStatus: string;
+  distributionStatus: string;
+  publicAccountName: string | null;
+  lastVerifiedAt: string | null;
+}
+
+export interface DirectorBrainDto {
+  directorId: string;
+  displayLabel?: string;
+  persisted?: boolean;
+  templateVersion: string;
+  instantiationMode: string;
+  referencePilot: boolean;
+  status: string;
+  executionModel: string;
+  enabledWorkerModes: string[];
+  charter: {
+    niche: string | null;
+    language: string;
+    targetAudience: string | null;
+    visualStyle: string | null;
+    narrativeStyle: string | null;
+    ownerDecisionNote: string | null;
+  };
+  memory: {
+    worldContinuityRef: string | null;
+    characterIds: string[];
+    pastEpisodesCount: number;
+    performanceSignalsSummary: string | null;
+    isolationScope: string;
+  };
+  voiceAndStyleRules: {
+    narrationTone: string | null;
+    captionRules: string[];
+    disclosureRules: string[];
+  };
+  commercialProfile: {
+    brandFit: string | null;
+    exclusions: string[];
+    offersSummary: string | null;
+  };
+  platformSlots: DirectorBrainSlotDto[];
+  slotSummary: {
+    totalSlots: number;
+    configuredSlots: number;
+    connectedSlots: number;
+    liveEnabledSlots: number;
+  };
+  observedCounts?: {
+    worldBibles: number;
+    characterReferences: number;
+    commercialPrograms: number;
+    configuredDestinationSlots: number;
+    totalDestinationCapacity: number;
+  };
+  updatedAt: string | null;
 }
 
 /* ------------------------------- G1 / G3 / G5 Distribution & Capabilities */
@@ -325,6 +445,8 @@ export interface DistributionProfileDto {
   directorId: string;
   platform: string;
   destination: string;
+  underlyingAccountPlatform?: string;
+  sharesOAuthWith?: string | null;
   accountRef: string | null;
   accountOwner: string | null;
   language: string;

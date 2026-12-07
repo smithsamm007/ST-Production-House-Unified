@@ -1,5 +1,11 @@
 import { OwnerApiClient, ApiError } from "../api/client";
 import React, { useCallback, useEffect, useState } from "react";
+import type {
+  BrainTemplateSpecDto,
+  DirectorBrainDto,
+  FleetDestinationCapacityDto,
+  SpecialistWorkerModeDto,
+} from "../types/ownerApi";
 
 /**
  * Owner Director Fleet console (Day 5).
@@ -229,6 +235,62 @@ export const FleetScreen: React.FC = () => {
   const [workers, setWorkers] = useState<WorkerRow[]>([]);
   const [metrics, setMetrics] = useState<WorkerMetrics | null>(null);
   const [deadLetters, setDeadLetters] = useState<DeadLetterRow[]>([]);
+  const [brainTemplate, setBrainTemplate] = useState<BrainTemplateSpecDto | null>(null);
+  const [workerModes, setWorkerModes] = useState<{
+    executionModel: string;
+    liveRuntimeProcesses: number;
+    maxDirectors: number;
+    modesCount: number;
+    theoreticalRoleCombinations: number;
+    referencePilotDirectorId: string;
+    modes: SpecialistWorkerModeDto[];
+  } | null>(null);
+  const [destinationSummary, setDestinationSummary] = useState<FleetDestinationCapacityDto | null>(null);
+  const [directorBrain, setDirectorBrain] = useState<DirectorBrainDto | null>(null);
+  const [charterNiche, setCharterNiche] = useState("");
+  const [charterLanguage, setCharterLanguage] = useState("en");
+  const [charterAudience, setCharterAudience] = useState("");
+  const [charterVisual, setCharterVisual] = useState("");
+  const [charterNarrative, setCharterNarrative] = useState("");
+
+  const refreshBrainGovernance = useCallback(async () => {
+    try {
+      const [tmpl, modes, slots] = await Promise.all([
+        api<BrainTemplateSpecDto>("/api/fleet/brain-template"),
+        api<{
+          executionModel: string;
+          liveRuntimeProcesses: number;
+          maxDirectors: number;
+          modesCount: number;
+          theoreticalRoleCombinations: number;
+          referencePilotDirectorId: string;
+          modes: SpecialistWorkerModeDto[];
+        }>("/api/fleet/worker-modes"),
+        api<{ summary: FleetDestinationCapacityDto }>("/api/fleet/destination-slots/summary"),
+      ]);
+      setBrainTemplate(tmpl);
+      setWorkerModes(modes);
+      setDestinationSummary(slots?.summary ?? null);
+    } catch {
+      // Governance metadata degrades honestly if endpoint unavailable.
+    }
+  }, []);
+
+  const refreshDirectorBrain = useCallback(async (directorId: string) => {
+    try {
+      const res = await api<{ brain: DirectorBrainDto }>(
+        `/api/fleet/directors/${encodeURIComponent(directorId)}/brain`
+      );
+      setDirectorBrain(res.brain ?? null);
+      setCharterNiche(res.brain?.charter?.niche ?? "");
+      setCharterLanguage(res.brain?.charter?.language ?? "en");
+      setCharterAudience(res.brain?.charter?.targetAudience ?? "");
+      setCharterVisual(res.brain?.charter?.visualStyle ?? "");
+      setCharterNarrative(res.brain?.charter?.narrativeStyle ?? "");
+    } catch {
+      setDirectorBrain(null);
+    }
+  }, []);
 
   const refreshWorkers = useCallback(async () => {
     try {
@@ -288,14 +350,48 @@ export const FleetScreen: React.FC = () => {
     }
   }, []);
 
+  const saveCharter = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selected) return;
+    setBusy("brain");
+    setNotice(null);
+    try {
+      const res = await api<{ brain: DirectorBrainDto }>(
+        `/api/fleet/directors/${encodeURIComponent(selected)}/brain`,
+        {
+          method: "PUT",
+          body: JSON.stringify({
+            charter: {
+              niche: charterNiche.trim() || null,
+              language: charterLanguage.trim() || "en",
+              targetAudience: charterAudience.trim() || null,
+              visualStyle: charterVisual.trim() || null,
+              narrativeStyle: charterNarrative.trim() || null,
+            },
+          }),
+        }
+      );
+      setDirectorBrain(res.brain ?? null);
+      setNotice(`Saved Director Brain charter for ${selected}.`);
+    } catch (caught) {
+      setNotice(`Brain update refused: ${caught instanceof Error ? caught.message : "UNKNOWN"}`);
+    } finally {
+      setBusy(null);
+    }
+  };
+
   useEffect(() => {
     void refreshFleet();
     void refreshWorkers();
-  }, [refreshFleet, refreshWorkers]);
+    void refreshBrainGovernance();
+  }, [refreshFleet, refreshWorkers, refreshBrainGovernance]);
 
   useEffect(() => {
-    if (selected) void refreshDetail(selected);
-  }, [selected, refreshDetail]);
+    if (selected) {
+      void refreshDetail(selected);
+      void refreshDirectorBrain(selected);
+    }
+  }, [selected, refreshDetail, refreshDirectorBrain]);
 
   const runAction = async (action: string) => {
     if (!selected) return;
@@ -673,6 +769,183 @@ export const FleetScreen: React.FC = () => {
                   </li>
                 ))}
               </ul>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {(brainTemplate || workerModes || destinationSummary) && (
+        <section className="rounded-lg border border-[#2A3550] bg-[#111A2B] p-4 space-y-4">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-semibold text-[#E6EDF7]">
+                ECC Director Brain Template &amp; 7 Specialist Worker Modes
+              </h2>
+              <p className="text-[11px] text-[#8D9AB3] mt-0.5">
+                ECC establishes the single reusable template &amp; isolation; HERMES manages scheduling, quota, and escalations; each Director owns an independent Brand Brain.
+              </p>
+            </div>
+            {workerModes && (
+              <span className="text-[11px] font-mono text-[#22D3EE] border border-[#2A3550] rounded px-2 py-0.5">
+                {workerModes.executionModel} · {workerModes.liveRuntimeProcesses} shared runtime (not {workerModes.theoreticalRoleCombinations} daemons)
+              </span>
+            )}
+          </div>
+
+          {destinationSummary && (
+            <div className="rounded border border-[#1F2A41] bg-[#0D1420] px-3 py-2 text-[11px] font-mono text-[#C7D2E5] flex flex-wrap gap-x-4 gap-y-1">
+              <span>
+                Capacity: {destinationSummary.registeredDirectors} Directors × {destinationSummary.destinationsPerDirector} destinations ={" "}
+                {destinationSummary.configuredCapacitySlots} slots ({destinationSummary.theoreticalMaxSlots} max at 50)
+              </span>
+              <span>Configured: {destinationSummary.configuredSlots}</span>
+              <span>Verified connected: {destinationSummary.connectedSlots}</span>
+              <span>Live enabled: {destinationSummary.liveEnabledSlots}</span>
+              <span className="text-[#8D9AB3]">Policy: {destinationSummary.operationalClaimPolicy}</span>
+            </div>
+          )}
+
+          {brainTemplate && (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+              <div className="rounded border border-[#1F2A41] bg-[#0D1420] p-3">
+                <div className="text-[10px] uppercase tracking-wide text-[#22D3EE] font-semibold">ECC · Establishes</div>
+                <div className="text-[#C7D2E5] mt-1">{brainTemplate.ownership.ECC.scope.join(" · ")}</div>
+              </div>
+              <div className="rounded border border-[#1F2A41] bg-[#0D1420] p-3">
+                <div className="text-[10px] uppercase tracking-wide text-[#34D399] font-semibold">HERMES · Manages</div>
+                <div className="text-[#C7D2E5] mt-1">{brainTemplate.ownership.HERMES.scope.join(" · ")}</div>
+              </div>
+              <div className="rounded border border-[#1F2A41] bg-[#0D1420] p-3">
+                <div className="text-[10px] uppercase tracking-wide text-[#FBBF24] font-semibold">Director · Brand Brain</div>
+                <div className="text-[#C7D2E5] mt-1">{brainTemplate.pillars.join(" · ")}</div>
+              </div>
+            </div>
+          )}
+
+          {workerModes && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+              {workerModes.modes.map((mode) => (
+                <div key={mode.id} className="rounded border border-[#1F2A41] bg-[#0D1420] p-2.5 text-xs space-y-1">
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="font-semibold text-[#E6EDF7]">{mode.label}</span>
+                    <span className="text-[10px] font-mono text-[#8D9AB3]">{mode.id}</span>
+                  </div>
+                  <div className="text-[11px] font-mono text-[#22D3EE]">
+                    {mode.stages.length > 0 ? mode.stages.join(", ") : "event-driven"}
+                  </div>
+                  <div className="text-[10px] text-[#8D9AB3]">{mode.capabilities.join(" · ")}</div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      {directorBrain && (
+        <section className="rounded-lg border border-[#2A3550] bg-[#111A2B] p-4 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-semibold text-[#E6EDF7]">
+                Director Brand Brain — {directorBrain.directorId}
+              </h2>
+              <p className="text-[11px] text-[#8D9AB3]">
+                Template v{directorBrain.templateVersion} · {directorBrain.referencePilot ? "Reference Pilot (active build focus)" : "Template Config-Only (ready via configuration)"} · Scope {directorBrain.memory.isolationScope}
+              </p>
+            </div>
+            <div className="flex items-center gap-2 text-[11px] font-mono">
+              <span className="rounded border border-[#2A3550] px-2 py-0.5 text-[#22D3EE]">
+                {directorBrain.instantiationMode}
+              </span>
+              <span className="rounded border border-[#2A3550] px-2 py-0.5 text-[#C7D2E5]">
+                {directorBrain.slotSummary.connectedSlots}/{directorBrain.slotSummary.totalSlots} connected
+              </span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+            <form onSubmit={(e) => void saveCharter(e)} className="rounded border border-[#1F2A41] bg-[#0D1420] p-3.5 space-y-2.5">
+              <div className="text-xs font-semibold text-[#E6EDF7]">1. Charter (Owner-Assigned Niche &amp; Style)</div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  value={charterNiche}
+                  onChange={(e) => setCharterNiche(e.target.value)}
+                  placeholder="Niche (Owner decides)"
+                  className="px-2.5 py-1.5 rounded bg-[#070B12] border border-[#1E2A40] text-xs text-[#E8EEF8]"
+                />
+                <input
+                  type="text"
+                  value={charterLanguage}
+                  onChange={(e) => setCharterLanguage(e.target.value)}
+                  placeholder="Language (e.g. en, hi)"
+                  className="px-2.5 py-1.5 rounded bg-[#070B12] border border-[#1E2A40] text-xs font-mono text-[#E8EEF8]"
+                />
+                <input
+                  type="text"
+                  value={charterAudience}
+                  onChange={(e) => setCharterAudience(e.target.value)}
+                  placeholder="Target audience"
+                  className="px-2.5 py-1.5 rounded bg-[#070B12] border border-[#1E2A40] text-xs text-[#E8EEF8]"
+                />
+                <input
+                  type="text"
+                  value={charterVisual}
+                  onChange={(e) => setCharterVisual(e.target.value)}
+                  placeholder="Visual style"
+                  className="px-2.5 py-1.5 rounded bg-[#070B12] border border-[#1E2A40] text-xs text-[#E8EEF8]"
+                />
+                <input
+                  type="text"
+                  value={charterNarrative}
+                  onChange={(e) => setCharterNarrative(e.target.value)}
+                  placeholder="Narrative style"
+                  className="sm:col-span-2 px-2.5 py-1.5 rounded bg-[#070B12] border border-[#1E2A40] text-xs text-[#E8EEF8]"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={busy !== null}
+                className="rounded border border-[#4F8CFF]/50 bg-[#4F8CFF]/15 px-3 py-1 text-xs font-semibold text-[#22D3EE] hover:bg-[#4F8CFF]/25 disabled:opacity-50"
+              >
+                {busy === "brain" ? "Saving…" : "Save Brain Charter"}
+              </button>
+            </form>
+
+            <div className="grid grid-cols-1 gap-2.5 text-xs">
+              <div className="rounded border border-[#1F2A41] bg-[#0D1420] p-3 space-y-1">
+                <div className="font-semibold text-[#E6EDF7]">2. Memory, 3. Voice &amp; 4. Commercial Profile</div>
+                <div className="text-[#8D9AB3]">
+                  Worlds: {directorBrain.observedCounts?.worldBibles ?? 0} · Characters: {directorBrain.observedCounts?.characterReferences ?? 0} · Commercial programs: {directorBrain.observedCounts?.commercialPrograms ?? 0}
+                </div>
+                <div className="text-[#C7D2E5]">
+                  Narration tone: {directorBrain.voiceAndStyleRules.narrationTone ?? "not set yet"} · Brand fit: {directorBrain.commercialProfile.brandFit ?? "not set yet"}
+                </div>
+              </div>
+              <div className="rounded border border-[#1F2A41] bg-[#0D1420] p-3 space-y-2">
+                <div className="font-semibold text-[#E6EDF7]">5. Six Publishing Destination Slots</div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                  {directorBrain.platformSlots.map((slot) => (
+                    <div
+                      key={slot.destination}
+                      className="rounded border border-[#1E2A40] px-2.5 py-1.5 flex items-center justify-between gap-2 text-[11px]"
+                    >
+                      <div className="min-w-0">
+                        <div className="font-mono text-[#E8EEF8] truncate">{slot.destination}</div>
+                        <div className="text-[10px] text-[#8D9AB3] truncate">
+                          {slot.sharesOAuthWith ? `shares ${slot.sharesOAuthWith} OAuth` : slot.formats.join(", ")}
+                        </div>
+                      </div>
+                      <span
+                        className={`font-mono text-[10px] shrink-0 ${
+                          slot.accountStatus === "connected" ? "text-[#4ADE80]" : "text-[#8D9AB3]"
+                        }`}
+                      >
+                        {slot.accountStatus}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         </section>

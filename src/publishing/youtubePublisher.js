@@ -54,7 +54,7 @@ import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
 import { Readable } from "node:stream";
-import { PRELOADED_AGENTS } from "../catalog/agents.js";
+import { INTERNAL_DIRECTOR_NAME_REGEX } from "../fleet/directorBrainTemplate.js";
 import { sanitizeErrorMessage } from "../credentials/credentialBroker.js";
 
 /** Official resumable-upload session endpoint (YouTube Data API v3). */
@@ -79,12 +79,7 @@ const VISIBILITIES = new Set(["private", "unlisted"]);
  * would silently miss it). Case-insensitive: internal identifiers are
  * uppercase, but a lowercase leak is still a leak.
  */
-const AGENT_NAME_PATTERN = new RegExp(
-  `\\b(?:${PRELOADED_AGENTS.map((agent) =>
-    agent.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
-  ).join("|")})\\b`,
-  "i",
-);
+const AGENT_NAME_PATTERN = INTERNAL_DIRECTOR_NAME_REGEX;
 
 function fail(code, detail = undefined) {
   const error = new Error(code);
@@ -282,12 +277,16 @@ function validatePublishRequest(request, nowMs) {
   ) {
     throw fail("APPROVAL_ARTIFACT_MISMATCH");
   }
-  if (approval.destination !== undefined && approval.destination !== "youtube") {
-    throw fail("APPROVAL_DESTINATION_MISMATCH");
-  }
-
-  if (request.destination !== "youtube") {
+  const reqDestination =
+    typeof request.destination === "string" ? request.destination.trim().toLowerCase() : "";
+  if (reqDestination !== "youtube" && reqDestination !== "youtube_shorts") {
     throw fail("YOUTUBE_DESTINATION_REQUIRED");
+  }
+  if (approval.destination !== undefined) {
+    const appDest = String(approval.destination).trim().toLowerCase();
+    if ((appDest !== "youtube" && appDest !== "youtube_shorts") || appDest !== reqDestination) {
+      throw fail("APPROVAL_DESTINATION_MISMATCH");
+    }
   }
 
   const caption = request.captionSnapshot;
@@ -332,6 +331,7 @@ function validatePublishRequest(request, nowMs) {
   return Object.freeze({
     ownerId: approval.ownerId,
     agentId,
+    destination: reqDestination,
     artifactSha256,
     title,
     description,
@@ -374,6 +374,7 @@ function idempotencyKeyFor(normalized) {
       [
         normalized.ownerId,
         normalized.agentId,
+        normalized.destination ?? "youtube",
         normalized.artifactSha256,
         normalized.visibility,
         normalized.title,
@@ -505,6 +506,8 @@ export function createYouTubePublisher(options = {}) {
 
     return Object.freeze({
       platform: "youtube",
+      destination: normalized.destination ?? "youtube",
+      accountPlatform: "youtube",
       platformPostId: id,
       platformUrl: `${YOUTUBE_WATCH_BASE}${id}`,
       rawResponse: response.body,

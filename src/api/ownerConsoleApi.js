@@ -334,6 +334,23 @@ export function createOwnerConsoleApi(client) {
       return client.get(`/api/directors/${encodeURIComponent(agentId)}/memory`);
     },
 
+    /* ---------------------------------------------------- director brains */
+    fleetBrainTemplate() {
+      return client.get("/api/fleet/brain-template");
+    },
+    fleetWorkerModes() {
+      return client.get("/api/fleet/worker-modes");
+    },
+    destinationSlotsSummary() {
+      return client.get("/api/fleet/destination-slots/summary");
+    },
+    getDirectorBrain(directorId) {
+      return client.get(`/api/fleet/directors/${encodeURIComponent(directorId)}/brain`);
+    },
+    saveDirectorBrain(directorId, payload) {
+      return client.put(`/api/fleet/directors/${encodeURIComponent(directorId)}/brain`, payload);
+    },
+
     /* ------------------------------------------------------- communication */
     listMessages(agentId) {
       return client.get(`/api/director-comm/${encodeURIComponent(agentId)}/messages`);
