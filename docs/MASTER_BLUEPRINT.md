@@ -9,7 +9,7 @@
 > production, automation and commercial decision is measured against it.
 > It is a specification, never a claim that a capability exists. Current
 > implementation status is recorded separately in
-> [§16](#16-implementation-status-2026-11-27).
+> [§16](#16-implementation-status-audited-2026-11-27-corrected-2026-12-06).
 
 ---
 
