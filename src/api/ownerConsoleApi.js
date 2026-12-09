@@ -129,11 +129,22 @@ export function createOwnerConsoleApi(client) {
     listProductions() {
       return client.get("/api/productions");
     },
+    getProductionDetail(releaseId) {
+      return client.get(`/api/productions/${encodeURIComponent(releaseId)}`);
+    },
+    getProductionArtifact(releaseId, artifactId) {
+      return client.get(
+        `/api/productions/${encodeURIComponent(releaseId)}/artifacts/${encodeURIComponent(artifactId)}`
+      );
+    },
     createProduction({ channelId, title, season, episode }) {
       return client.post("/api/productions", { channelId, title, season, episode });
     },
     runProduction(releaseId) {
       return client.post(`/api/productions/${encodeURIComponent(releaseId)}/run`, {});
+    },
+    submitProductionForApproval(releaseId) {
+      return client.post(`/api/productions/${encodeURIComponent(releaseId)}/submit-approval`, {});
     },
 
     /* ----------------------------------------------------------- approvals */
@@ -152,6 +163,12 @@ export function createOwnerConsoleApi(client) {
     },
     runApprovalDeadlineCycle() {
       return client.post("/api/publishing-approvals/deadline/run", {});
+    },
+    simulateApprovalTimeout(approvalId) {
+      return client.post(
+        `/api/publishing-approvals/requests/${encodeURIComponent(approvalId)}/simulate-timeout`,
+        {}
+      );
     },
 
     /* --------------------------------------------------------- connections */

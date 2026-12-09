@@ -1,8 +1,6 @@
 BEGIN;
--- 053 — G10 Bandwidth Telemetry Completion & G12 Cloud Watchdog Heartbeats
--- (Blueprint §19.3 Measurement Duty bandwidth, §19.7 Plane 7 Monitoring/Recovery).
---
--- Additive only: sql/001..052 are untouched (AGENTS.md R1). PostgreSQL 15+ compatible.
+-- Deferred (originally 053) — G10 Bandwidth Telemetry Completion & G12 Cloud Watchdog Heartbeats
+-- (Blueprint §19.3 Measurement Duty bandwidth, §19.7 Plane 7 Monitoring/Recovery). PostgreSQL 15+ compatible.
 
 ALTER TABLE production_cost_telemetry
   ADD COLUMN IF NOT EXISTS bandwidth_bytes BIGINT NULL

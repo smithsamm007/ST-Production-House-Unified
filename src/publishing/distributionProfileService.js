@@ -27,10 +27,7 @@ import {
 
 export const DISTRIBUTION_PLATFORMS = PUBLISHING_DESTINATIONS;
 
-export const DISTRIBUTION_DESTINATIONS = Object.freeze([
-  ...PUBLISHING_DESTINATIONS,
-  "shorts",
-]);
+export const DISTRIBUTION_DESTINATIONS = PUBLISHING_DESTINATIONS;
 
 export const DISTRIBUTION_PROFILE_STATUSES = Object.freeze([
   "not_configured",
@@ -186,11 +183,10 @@ export function validateDistributionProfileInput(input) {
   const directorId = requireDirectorId(input.directorId);
   const platform = requirePlatform(input.platform);
   const destinationRaw = input.destination ? String(input.destination).trim().toLowerCase() : platform;
-  if (!DESTINATION_SET.has(destinationRaw)) {
+  const normalizedDestination = normalizePublishingDestination(destinationRaw) ?? destinationRaw;
+  if (!DESTINATION_SET.has(normalizedDestination)) {
     throw profileError("PROFILE_DESTINATION_INVALID", 400);
   }
-  const normalizedDestination =
-    destinationRaw === "shorts" ? "youtube_shorts" : destinationRaw;
 
   const language =
     input.language === undefined || input.language === null

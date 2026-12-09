@@ -78,7 +78,11 @@ test(
       ).rows[0].id;
 
       const repo = new PostgresPublishingApprovalRepository(pool);
-      const policy = await repo.registerPolicy({ policyId: `pol-pub-${Date.now()}` });
+      const policy = await repo.registerPolicy({
+        policyId: `pol-pub-${Date.now()}`,
+        permitsLivePublishing: true,
+        explicitOwnerAction: true,
+      });
       assert.equal(policy.active, true);
       assert.equal(policy.permitsLivePublishing, true);
 
@@ -348,9 +352,9 @@ test(
       await deliver(requestG.id);
       await expireNow(requestG.id);
       const gCycle = await worker(async () => allPassingChecks(), "d5-g").runOnce();
-      assert.equal(gCycle.rejected, 1);
+      assert.equal(gCycle.escalatedPaused, 1);
       stored = await repo.getRequest(requestG.id);
-      assert.equal(stored.status, "HERMES_REJECTED");
+      assert.equal(stored.status, "ESCALATED_PAUSED");
       assert.equal(stored.publishingAuthorized, false);
       assert.ok(stored.decisionReasonCodes.includes("POLICY_NOT_ACTIVE"));
       gate = await repo.verifyAuthorization({
@@ -504,7 +508,11 @@ test(
       );
 
       /* ------------------------------------------------------------ Test L */
-      const revocable = await repo.registerPolicy({ policyId: `pol-revoked-${Date.now()}` });
+      const revocable = await repo.registerPolicy({
+        policyId: `pol-revoked-${Date.now()}`,
+        permitsLivePublishing: true,
+        explicitOwnerAction: true,
+      });
       const requestL = await createPending("L", {
         delegatedPolicyId: revocable.policyId,
         policyVersion: String(revocable.policyVersion),
@@ -514,9 +522,9 @@ test(
       await repo.revokePolicy(revocable.policyId);
 
       const lCycle = await worker(async () => allPassingChecks(), "d5-l").runOnce();
-      assert.equal(lCycle.rejected, 1);
+      assert.equal(lCycle.escalatedPaused, 1);
       stored = await repo.getRequest(requestL.id);
-      assert.equal(stored.status, "HERMES_REJECTED");
+      assert.equal(stored.status, "ESCALATED_PAUSED");
       assert.equal(stored.publishingAuthorized, false);
       assert.ok(stored.decisionReasonCodes.includes("POLICY_NOT_ACTIVE"));
       gate = await repo.verifyAuthorization({

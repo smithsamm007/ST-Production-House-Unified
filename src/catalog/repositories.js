@@ -521,6 +521,31 @@ export class JobRepository {
     return res.rows[0] || null;
   }
 
+  async claimLeaseById(jobId, ownerId, leaseOwner, leaseExpiresAt) {
+    const expiresIso = leaseExpiresAt instanceof Date ? leaseExpiresAt.toISOString() : leaseExpiresAt;
+    const queued = await query(
+      `UPDATE jobs
+       SET status = 'leased', lease_owner = $3, lease_expires_at = $4, updated_at = now()
+       WHERE id = $1
+         AND owner_id = $2
+         AND status = 'queued'
+       RETURNING *;`,
+      [jobId, ownerId, leaseOwner, expiresIso]
+    );
+    if (queued.rows[0]) return queued.rows[0];
+    const expired = await query(
+      `UPDATE jobs
+       SET status = 'leased', lease_owner = $3, lease_expires_at = $4, updated_at = now()
+       WHERE id = $1
+         AND owner_id = $2
+         AND status = 'leased'
+         AND lease_expires_at < now()
+       RETURNING *;`,
+      [jobId, ownerId, leaseOwner, expiresIso]
+    );
+    return expired.rows[0] || null;
+  }
+
   async updateStatus(id, status, attempts = null) {
     if (attempts !== null) {
       await query(

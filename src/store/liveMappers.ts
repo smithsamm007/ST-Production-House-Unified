@@ -230,6 +230,24 @@ export function mapApprovalCard(raw: Json): ApprovalCard | null {
     requestedAction: typeof raw.requestedAction === "string" ? raw.requestedAction : "",
     artifactSha256: typeof raw.artifactSha256 === "string" ? raw.artifactSha256 : "",
     destinations: Array.isArray(raw.destinations) ? raw.destinations.filter((d: Json) => typeof d === "string") : [],
+    captionSnapshot:
+      raw.captionSnapshot && typeof raw.captionSnapshot === "object"
+        ? {
+            title: typeof raw.captionSnapshot.title === "string" ? raw.captionSnapshot.title : null,
+            channelName:
+              typeof raw.captionSnapshot.channelName === "string" ? raw.captionSnapshot.channelName : null,
+            season: Number.isFinite(Number(raw.captionSnapshot.season))
+              ? Number(raw.captionSnapshot.season)
+              : null,
+            episode: Number.isFinite(Number(raw.captionSnapshot.episode))
+              ? Number(raw.captionSnapshot.episode)
+              : null,
+            generationMode:
+              typeof raw.captionSnapshot.generationMode === "string"
+                ? raw.captionSnapshot.generationMode
+                : null,
+          }
+        : null,
     status: typeof raw.status === "string" ? raw.status : "unknown",
     policyVersion: typeof raw.policyVersion === "string" ? raw.policyVersion : "",
     createdAt: typeof raw.createdAt === "string" ? raw.createdAt : null,

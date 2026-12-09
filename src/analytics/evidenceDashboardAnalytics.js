@@ -50,6 +50,7 @@ const TERMINAL_APPROVAL_STATUSES = new Set([
 const WAITING_APPROVAL_STATUSES = new Set([
   "PENDING_NOTIFICATION",
   "AWAITING_OWNER",
+  "ESCALATED_PAUSED",
 ]);
 
 function toIso(value) {

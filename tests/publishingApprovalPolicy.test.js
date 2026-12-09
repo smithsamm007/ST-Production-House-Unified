@@ -105,25 +105,25 @@ test("missing or unverified evidence is a REJECT, never an implicit pass", () =>
   assert.equal(result.evaluatedChecks.copyrightLicensing.passed, false);
 });
 
-test("silence without a delegated policy can never publish", () => {
+test("silence without a delegated policy pauses as ESCALATE_PAUSE and never publishes", () => {
   const result = evaluateDelegatedPublishingDecision({
     request: request(),
     policy: null,
     checks: passingChecks(),
     now: AFTER_DEADLINE,
   });
-  assert.equal(result.decision, "REJECT");
+  assert.equal(result.decision, "ESCALATE_PAUSE");
   assert.ok(result.reasonCodes.includes("POLICY_NOT_ACTIVE"));
 });
 
-test("a revoked or version-mismatched policy blocks an otherwise perfect request", () => {
+test("a revoked or version-mismatched policy escalates to ESCALATE_PAUSE without live authorization", () => {
   const revoked = evaluateDelegatedPublishingDecision({
     request: request(),
     policy: { ...policy, active: false, revokedAt: "2026-01-01T00:30:00.000Z" },
     checks: passingChecks(),
     now: AFTER_DEADLINE,
   });
-  assert.equal(revoked.decision, "REJECT");
+  assert.equal(revoked.decision, "ESCALATE_PAUSE");
 
   const versionDrift = evaluateDelegatedPublishingDecision({
     request: request({ policyVersion: "1" }),
@@ -131,7 +131,7 @@ test("a revoked or version-mismatched policy blocks an otherwise perfect request
     checks: passingChecks(),
     now: AFTER_DEADLINE,
   });
-  assert.equal(versionDrift.decision, "REJECT");
+  assert.equal(versionDrift.decision, "ESCALATE_PAUSE");
 });
 
 test("artifact drift and a non-five-hour deadline are both rejected", () => {

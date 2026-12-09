@@ -6,6 +6,7 @@
  * `DemoStorageAdapter` using single-table parameterized SQL queries.
  */
 
+import { normalizePublishingDestination } from "./destinationCatalog.js";
 import {
   DEFAULT_PLATFORM_COMPLIANCE_AUDITS,
   DISTRIBUTION_PLATFORMS,
@@ -21,6 +22,11 @@ import {
   validateDistributionProfileInput,
   validateProfileTransition,
 } from "./distributionProfileService.js";
+
+function normalizePlatformKey(platform) {
+  const cleaned = String(platform ?? "").trim().toLowerCase();
+  return normalizePublishingDestination(cleaned) ?? cleaned;
+}
 
 async function runTx(db, fn) {
   if (typeof db.withTransaction === "function") {
@@ -83,7 +89,8 @@ export class PostgresDistributionProfileRepository {
       clauses.push(`director_id = $${params.length}`);
     }
     if (platform !== null) {
-      params.push(platform);
+      const normalizedPlatform = normalizePlatformKey(platform);
+      params.push(normalizedPlatform);
       clauses.push(`platform = $${params.length}`);
     }
     const res = await this.db.query(
@@ -215,17 +222,23 @@ export class PostgresDistributionProfileRepository {
     if (!isValidDistributionDirectorId(directorId)) {
       throw profileError("PROFILE_DIRECTOR_ID_INVALID", 400);
     }
-    const validPlatform = String(platform ?? "").trim().toLowerCase();
+    const validPlatform = normalizePlatformKey(platform);
     if (!DISTRIBUTION_PLATFORMS.includes(validPlatform)) {
       throw profileError("PROFILE_PLATFORM_INVALID", 400);
     }
 
     const nowIso = new Date().toISOString();
     return runTx(this.db, async (client) => {
-      const res = await client.query(
+      let res = await client.query(
         `SELECT * FROM director_distribution_profiles WHERE owner_id = $1 AND director_id = $2 AND platform = $3 LIMIT 1`,
         [ownerId, directorId, validPlatform]
       );
+      if (!res.rows[0] && validPlatform === "youtube_shorts") {
+        res = await client.query(
+          `SELECT * FROM director_distribution_profiles WHERE owner_id = $1 AND director_id = $2 AND platform = $3 LIMIT 1`,
+          [ownerId, directorId, "shorts"]
+        );
+      }
       const existing = res.rows[0];
       if (!existing) {
         throw profileError("PROFILE_NOT_FOUND", 404);
@@ -251,14 +264,18 @@ export class PostgresDistributionProfileRepository {
 
       const updated = await client.query(
         `UPDATE director_distribution_profiles
-            SET status = $1,
-                suspension_reason = $2,
-                receipt_id = $3,
-                charter_version = $4,
-                updated_at = $5
-          WHERE id = $6 AND owner_id = $7
+            SET platform = $1,
+                destination = $2,
+                status = $3,
+                suspension_reason = $4,
+                receipt_id = $5,
+                charter_version = $6,
+                updated_at = $7
+          WHERE id = $8 AND owner_id = $9
           RETURNING *`,
         [
+          validPlatform,
+          validPlatform,
           checked.toStatus,
           nextSuspensionReason,
           checked.receiptId ?? existing.receipt_id ?? null,
@@ -293,10 +310,11 @@ export class PostgresDistributionProfileRepository {
 
   async applyCredentialLifecycle(ownerId, directorId, platform, payload = {}) {
     const nowIso = new Date().toISOString();
+    const validPlatform = normalizePlatformKey(platform);
     return runTx(this.db, async (client) => {
       const existingRes = await client.query(
         `SELECT * FROM director_distribution_profiles WHERE owner_id = $1 AND director_id = $2 AND platform = $3 LIMIT 1`,
-        [ownerId, directorId, String(platform ?? "").trim().toLowerCase()]
+        [ownerId, directorId, validPlatform]
       );
       const existing = existingRes.rows[0] ?? null;
 

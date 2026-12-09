@@ -1,8 +1,6 @@
 BEGIN;
--- 052 — Character Identity Reference Sets & Persistent World/Story Continuity
--- (Blueprint §19.3, §19.8 M3, Gaps G6 & G7).
---
--- Additive only: sql/001..051 are untouched (AGENTS.md R1). PostgreSQL 15+ compatible.
+-- Deferred (originally 052) — Character Identity Reference Sets & Persistent World/Story Continuity
+-- (Blueprint §19.3, §19.8 M3, Gaps G6 & G7). PostgreSQL 15+ compatible.
 --
 -- Design notes:
 --   * Scoped per owner_id and director_id with FORCE ROW LEVEL SECURITY.

@@ -248,6 +248,9 @@ export async function runEpisodePipeline({
   // Opt-in allowlisted Director context (DCIIS wiring). Default null keeps the
   // deterministic and executor paths byte-identical to before.
   creativeContext = null,
+  // Opt-in studio Brain package (Gemini/deterministic specialist deliverables).
+  // When null, historical deterministic behavior runs unchanged.
+  studioPackage = null,
   log = () => {},
 }) {
   const release = await production.getRelease(ownerId, releaseId);
@@ -281,6 +284,95 @@ export async function runEpisodePipeline({
   };
 
   const artifacts = [];
+
+  if (studioPackage !== null && typeof studioPackage === "object") {
+    const studioStages = [
+      { stage: "story", kind: "metadata", doc: studioPackage.storyPlan, workerMode: "strategist" },
+      { stage: "visual", kind: "image", doc: studioPackage.visualStoryboard, workerMode: "producer" },
+      { stage: "audio", kind: "audio", doc: studioPackage.narrationScript, workerMode: "scriptwriter" },
+      { stage: "reels", kind: "metadata", doc: studioPackage.reelsPlan, workerMode: "producer" },
+      { stage: "assembly", kind: "metadata", doc: studioPackage.assemblyManifest, workerMode: "producer" },
+      { stage: "qc", kind: "qc", doc: studioPackage.qcVerdict, workerMode: "quality_checker" },
+    ].filter((entry) => entry.doc !== undefined && entry.doc !== null);
+
+    for (const entry of studioStages) {
+      await production.recordPipelineEvent({
+        releaseId,
+        ownerId,
+        stage: entry.stage,
+        status: "started",
+        detail: { workerMode: entry.workerMode, generationMode: studioPackage.generationMode },
+      });
+      try {
+        const content = JSON.stringify(entry.doc, null, 2);
+        const sha256 = createHash("sha256").update(content).digest("hex");
+        const sizeBytes = Buffer.byteLength(content, "utf8");
+        const generationMode = studioPackage.generationMode || "deterministic_local";
+        const stored = await production.recordArtifact({
+          releaseId,
+          ownerId,
+          kind: entry.kind,
+          stage: entry.stage,
+          sha256,
+          sizeBytes,
+          mimeType: "application/json",
+          content,
+          payload: { generationMode },
+        });
+        await production.recordPipelineEvent({
+          releaseId,
+          ownerId,
+          stage: entry.stage,
+          status: "succeeded",
+          detail: {
+            sha256,
+            sizeBytes,
+            generationMode,
+            workerMode: entry.workerMode,
+          },
+        });
+        if (evidenceLedger) {
+          await evidenceLedger.append({
+            subjectId: releaseId,
+            kind: "pipeline_stage_succeeded",
+            classification:
+              generationMode === "gemini_studio_generated"
+                ? "gemini_studio_generation"
+                : "deterministic_local_generation",
+            payload: { stage: entry.stage, sha256, sizeBytes, generationMode, workerMode: entry.workerMode },
+          });
+        }
+        artifacts.push(stored ?? { stage: entry.stage, sha256, sizeBytes, generationMode });
+      } catch (error) {
+        await recordStageFailure(production, evidenceLedger, {
+          ownerId,
+          releaseId,
+          stage: entry.stage,
+          errorCode: String(error?.message ?? "STUDIO_STAGE_FAILED").slice(0, 120),
+        });
+        await production.updateReleaseStatus(ownerId, releaseId, "planned");
+        throw error;
+      }
+    }
+
+    await production.updateReleaseStatus(ownerId, releaseId, "review");
+    if (evidenceLedger) {
+      await evidenceLedger.append({
+        subjectId: releaseId,
+        kind: "pipeline_completed",
+        classification:
+          studioPackage.generationMode === "gemini_studio_generated"
+            ? "gemini_studio_generation"
+            : "deterministic_local_generation",
+        payload: {
+          stages: studioStages.map((s) => s.stage),
+          artifactCount: artifacts.length,
+          generationMode: studioPackage.generationMode,
+        },
+      });
+    }
+    return { releaseId, status: "review", artifacts };
+  }
 
   // Issue #183: when a real-executor runner is injected, stages with real
   // executors (audio/visual/assembly) execute through it and record through

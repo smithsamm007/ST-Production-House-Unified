@@ -48,6 +48,14 @@ export interface ApprovalCheck {
   reasonCode?: string | null;
 }
 
+export interface ApprovalCaptionSnapshotDto {
+  title: string | null;
+  channelName: string | null;
+  season: number | null;
+  episode: number | null;
+  generationMode: string | null;
+}
+
 export interface ApprovalCard {
   approvalId: string;
   directorId: string;
@@ -56,6 +64,7 @@ export interface ApprovalCard {
   requestedAction: string;
   artifactSha256: string;
   destinations: string[];
+  captionSnapshot?: ApprovalCaptionSnapshotDto | null;
   status: string;
   policyVersion: string;
   createdAt: string | null;
@@ -80,6 +89,51 @@ export interface ApprovalCard {
     deliveredAt: string | null;
   }[];
   decisions: { actor: string; decision: string; decidedAt: string | null }[];
+}
+
+export interface ProductionArtifactDto {
+  id: string;
+  releaseId: string;
+  stage: string;
+  providerKey: string | null;
+  generationMode: string;
+  model: string | null;
+  durationSeconds: number | null;
+  sizeBytes: number | null;
+  sha256: string | null;
+  ffprobeVerified: boolean;
+  storageKey: string | null;
+  createdAt: string | null;
+}
+
+export interface ProductionArtifactDetailDto extends ProductionArtifactDto {
+  content: Record<string, unknown> | null;
+}
+
+export interface ProductionEventDto {
+  id: string;
+  releaseId: string;
+  stage: string;
+  eventType: string;
+  detail: Record<string, unknown> | null;
+  createdAt: string | null;
+}
+
+export interface ProductionDetailDto {
+  release: {
+    id: string;
+    channelId: string;
+    agentId?: string;
+    channelSlug?: string | null;
+    channelName?: string | null;
+    title: string;
+    season: number;
+    episode: number;
+    status: string;
+    createdAt: string | null;
+  };
+  events: ProductionEventDto[];
+  artifacts: ProductionArtifactDto[];
 }
 
 export interface ConnectionView {

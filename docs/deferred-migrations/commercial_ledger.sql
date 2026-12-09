@@ -1,8 +1,6 @@
 BEGIN;
--- 049 — Per-Director Commercial Operations & 9-Class Financial Ledger
--- (Blueprint §11, §19.2, Gap G2).
---
--- Additive only: sql/001..048 are untouched. PostgreSQL 15+ compatible.
+-- Deferred (originally 049) — Per-Director Commercial Operations & 9-Class Financial Ledger
+-- (Blueprint §11, §19.2, Gap G2). PostgreSQL 15+ compatible.
 --
 -- Design notes:
 --   * Scoped by owner_id and director_id so each Independent Director owns

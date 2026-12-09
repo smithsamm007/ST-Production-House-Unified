@@ -1,8 +1,6 @@
 BEGIN;
--- 051 — Production Render, Compute, Storage, Quota & Cost-per-Minute Telemetry
--- (Blueprint §19.3 Measurement Duty, §19.8 M11, Gap G10).
---
--- Additive only: sql/001..050 are untouched (AGENTS.md R1). PostgreSQL 15+ compatible.
+-- Deferred (originally 051) — Production Render, Compute, Storage, Quota & Cost-per-Minute Telemetry
+-- (Blueprint §19.3 Measurement Duty, §19.8 M11, Gap G10). PostgreSQL 15+ compatible.
 --
 -- Design notes:
 --   * Every completed production records measured wall-clock time, CPU/GPU compute

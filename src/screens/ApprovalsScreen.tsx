@@ -32,6 +32,8 @@ interface ApprovalsScreenProps {
     payload: { decision: string; artifactSha256: string; reason?: string }
   ) => Promise<void>;
   onRunDeadlineCycle: () => Promise<void>;
+  onSimulateTimeout?: (approvalId: string) => Promise<void>;
+  isDemoStorage?: boolean;
   busy: boolean;
 }
 
@@ -71,10 +73,16 @@ export const ApprovalsScreen: React.FC<ApprovalsScreenProps> = ({
   decisionGap,
   onSubmitDecision,
   onRunDeadlineCycle,
+  onSimulateTimeout,
+  isDemoStorage = false,
   busy,
 }) => {
   const connected = status.state === "live" || status.state === "stale";
-  const pending = approvals.filter((approval) => approval.status.toUpperCase().includes("PENDING"));
+  const pending = approvals.filter((approval) => {
+    const code = approval.status.toUpperCase();
+    return code === "AWAITING_OWNER" || code.includes("PENDING");
+  });
+  const awaitingFirst = approvals.find((approval) => approval.status === "AWAITING_OWNER") ?? null;
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [reasonById, setReasonById] = useState<Record<string, string>>({});
 
@@ -98,14 +106,26 @@ export const ApprovalsScreen: React.FC<ApprovalsScreenProps> = ({
           <p className="text-xs text-[#8D9AB3] leading-relaxed">{decisionGap}</p>
         </div>
         {connected && (
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => void onRunDeadlineCycle()}
-            className="px-3.5 py-2 rounded-lg bg-[#4F8CFF]/15 border border-[#4F8CFF]/50 text-xs font-semibold text-[#22D3EE] hover:bg-[#4F8CFF]/25 cursor-pointer disabled:opacity-50"
-          >
-            Run 5h Deadline Cycle
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            {isDemoStorage && awaitingFirst && onSimulateTimeout && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void onSimulateTimeout(awaitingFirst.approvalId)}
+                className="px-3.5 py-2 rounded-lg border border-[#FBBF24]/50 bg-[#FBBF24]/10 text-xs font-semibold text-[#FBBF24] hover:bg-[#FBBF24]/20 whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+              >
+                Simulate 5h Elapsed
+              </button>
+            )}
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void onRunDeadlineCycle()}
+              className="px-3.5 py-2 rounded-lg bg-[#4F8CFF]/15 border border-[#4F8CFF]/50 text-xs font-semibold text-[#22D3EE] hover:bg-[#4F8CFF]/25 whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+            >
+              Run 5h Deadline Cycle
+            </button>
+          </div>
         )}
       </div>
 
@@ -113,8 +133,8 @@ export const ApprovalsScreen: React.FC<ApprovalsScreenProps> = ({
         <DataSourceNotice status={status} title="publishing approvals" onRetry={onRefresh} />
       ) : approvals.length === 0 ? (
         <div className="bg-[#0D1420] border border-[#1E2A40] rounded-xl p-10 text-center text-sm text-[#8D9AB3]">
-          No publishing approval request exists in PostgreSQL. Requests are created by the pipeline,
-          not by this console.
+          No publishing approval request exists yet. Run an episode pipeline in Production Studio to
+          open a 5-hour Owner decision request.
         </div>
       ) : (
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
@@ -132,17 +152,32 @@ export const ApprovalsScreen: React.FC<ApprovalsScreenProps> = ({
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <h2 className="text-sm font-bold font-display text-[#E8EEF8] font-mono break-all">
+                    {approval.captionSnapshot?.title && (
+                      <h2 className="text-sm font-bold font-display text-[#E8EEF8] truncate">
+                        {approval.captionSnapshot.title}
+                        {approval.captionSnapshot.season && approval.captionSnapshot.episode
+                          ? ` · S${approval.captionSnapshot.season} E${approval.captionSnapshot.episode}`
+                          : ""}
+                      </h2>
+                    )}
+                    <div className="text-xs font-mono text-[#8D9AB3] break-all">
                       {approval.approvalId}
-                    </h2>
+                    </div>
                     <p className="text-xs text-[#22D3EE] mt-0.5">
                       Director {approval.directorId || "unknown"}
+                      {approval.captionSnapshot?.channelName
+                        ? ` · ${approval.captionSnapshot.channelName}`
+                        : approval.universeId
+                        ? ` · universe ${approval.universeId}`
+                        : ""}
                       {approval.packageId ? ` · package ${approval.packageId}` : ""}
-                      {approval.universeId ? ` · universe ${approval.universeId}` : ""}
                     </p>
                     {approval.requestedAction && (
                       <p className="text-[11px] text-[#8D9AB3] mt-0.5">
                         Requested action: {approval.requestedAction}
+                        {approval.captionSnapshot?.generationMode
+                          ? ` · ${approval.captionSnapshot.generationMode}`
+                          : ""}
                       </p>
                     )}
                   </div>

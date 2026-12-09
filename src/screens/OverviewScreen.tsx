@@ -70,9 +70,15 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
   const connected = overviewStatus.state === "live" || overviewStatus.state === "stale";
   const enabledDirectors = agents.filter((agent) => agent.enabled).length;
   const disabledDirectors = agents.filter((agent) => !agent.enabled).length;
-  const pendingApprovals = approvals.filter(
-    (approval) => approval.status === "PENDING_OWNER" || approval.status === "pending"
-  );
+  const pendingApprovals = approvals.filter((approval) => {
+    const code = approval.status.toUpperCase();
+    return (
+      code === "AWAITING_OWNER" ||
+      code === "PENDING_OWNER" ||
+      code === "PENDING_NOTIFICATION" ||
+      code === "PENDING"
+    );
+  });
   const jobsByStatus = metrics?.jobsByStatus ?? {};
   const jobEntries = Object.entries(jobsByStatus).sort(([a], [b]) => a.localeCompare(b));
 
@@ -108,6 +114,77 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
               value={hermesOverview?.blockedRefusals ?? 0}
               tone={(hermesOverview?.blockedRefusals ?? 0) > 0 ? "bad" : "ok"}
             />
+          </section>
+
+          <section
+            aria-label="Studio Production House Workflow"
+            className="grid grid-cols-1 md:grid-cols-3 gap-3"
+          >
+            <div className="bg-[#0D1420] border border-[#1E2A40] rounded-xl p-4 flex flex-col justify-between gap-3">
+              <div className="space-y-1">
+                <div className="text-[11px] font-mono text-[#22D3EE] tabular-nums">
+                  01 · DIRECTOR BRAINS & 6 SLOTS
+                </div>
+                <h2 className="text-sm font-bold font-display text-[#E8EEF8]">
+                  Configure Channel Brains
+                </h2>
+                <p className="text-xs text-[#8D9AB3] leading-relaxed tabular-nums">
+                  {channels.length} active channel(s) backed by the 50-Director Brain template and 6
+                  destination slots.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate("fleet")}
+                className="self-start px-3 py-1.5 rounded-lg border border-[#2C3D5E] hover:border-[#4F8CFF] text-xs font-medium text-[#E8EEF8] whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Open Director Brains
+              </button>
+            </div>
+
+            <div className="bg-[#0D1420] border border-[#1E2A40] rounded-xl p-4 flex flex-col justify-between gap-3">
+              <div className="space-y-1">
+                <div className="text-[11px] font-mono text-[#22D3EE] tabular-nums">
+                  02 · 7-MODE STUDIO PIPELINE
+                </div>
+                <h2 className="text-sm font-bold font-display text-[#E8EEF8]">
+                  Run & Inspect Studio Packages
+                </h2>
+                <p className="text-xs text-[#8D9AB3] leading-relaxed tabular-nums">
+                  {releases.length} episode release(s) producing story beats, script, shots, 6-slot
+                  Reels & SHA-256 digests.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate("production")}
+                className="self-start px-3 py-1.5 rounded-lg border border-[#2C3D5E] hover:border-[#4F8CFF] text-xs font-medium text-[#E8EEF8] whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Open Production Studio
+              </button>
+            </div>
+
+            <div className="bg-[#0D1420] border border-[#1E2A40] rounded-xl p-4 flex flex-col justify-between gap-3">
+              <div className="space-y-1">
+                <div className="text-[11px] font-mono text-[#FBBF24] tabular-nums">
+                  03 · 5-HOUR OWNER / HERMES GATE
+                </div>
+                <h2 className="text-sm font-bold font-display text-[#E8EEF8]">
+                  Approve Within 5h
+                </h2>
+                <p className="text-xs text-[#8D9AB3] leading-relaxed tabular-nums">
+                  {pendingApprovals.length} request(s) awaiting Owner sign-off before HERMES evaluates
+                  the 11 checks.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate("approvals")}
+                className="self-start px-3 py-1.5 rounded-lg border border-[#4F8CFF]/60 bg-[#4F8CFF]/15 hover:bg-[#4F8CFF]/25 text-xs font-semibold text-[#22D3EE] whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Open Approval Center
+              </button>
+            </div>
           </section>
 
           <OverviewLedgerCharts

@@ -138,9 +138,10 @@ export const App: React.FC = () => {
     );
   }
 
-  const pendingApprovalsCount = store.approvals.filter(
-    (approval) => approval.status.toUpperCase().includes("PENDING")
-  ).length;
+  const pendingApprovalsCount = store.approvals.filter((approval) => {
+    const status = approval.status.toUpperCase();
+    return status === "AWAITING_OWNER" || status.includes("PENDING");
+  }).length;
 
   return (
     <>
@@ -254,9 +255,15 @@ export const App: React.FC = () => {
             <ProductionScreen
               channels={store.channels}
               releases={store.releases}
+              approvals={store.approvals}
               status={store.sources.production}
               onStartProduction={store.startProductionRelease}
               onRunStage={store.advancePipelineStage}
+              onFetchDetail={store.fetchProductionDetail}
+              onFetchArtifact={store.fetchProductionArtifact}
+              onSubmitForApproval={store.submitProductionForApproval}
+              onOpenApprovals={() => store.navigateTo("approvals")}
+              onOpenFleet={() => store.navigateTo("fleet")}
               onRefresh={store.refreshProduction}
               busy={store.busy}
             />
@@ -319,6 +326,8 @@ export const App: React.FC = () => {
               decisionGap={store.backendGaps.approvalDecision}
               onSubmitDecision={store.submitApprovalDecision}
               onRunDeadlineCycle={store.runApprovalDeadline}
+              onSimulateTimeout={store.simulateApprovalTimeout}
+              isDemoStorage={store.health?.isDemoStorage === true}
               busy={store.busy}
             />
           )}

@@ -22,6 +22,8 @@ import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 
+import { ALL_50_INTERNAL_NAMES } from "../fleet/directorBrainTemplate.js";
+
 export const DIRECTOR_OUTCOMES = Object.freeze({
   DIRECTOR_RESPONDED: "DIRECTOR_RESPONDED",
   DIRECTOR_NEEDS_CLARIFICATION: "DIRECTOR_NEEDS_CLARIFICATION",
@@ -53,6 +55,46 @@ export const DEFAULT_OWNER_SCOPE = "local-owner";
 /** Model id is configuration, never a silent fallback to a different model. */
 export const DEFAULT_GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-4-hydrogen";
 
+function escapeRegex(value) {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+const INTERNAL_CODENAME_RE_G = new RegExp(
+  `\\b(?:${ALL_50_INTERNAL_NAMES.map(escapeRegex).join("|")})\\b`,
+  "gi"
+);
+
+/** Scrubs Rule 15 internal codenames and Rule 17 secrets from Director chat payloads. */
+export function sanitizeDirectorChatText(text, fallbackLabel = "Channel Director") {
+  if (text === null || text === undefined) return "";
+  const safeReplacement = String(fallbackLabel || "Channel Director").trim() || "Channel Director";
+  INTERNAL_CODENAME_RE_G.lastIndex = 0;
+  const cleanReplacement = INTERNAL_CODENAME_RE_G.test(safeReplacement)
+    ? "Channel Director"
+    : safeReplacement;
+  INTERNAL_CODENAME_RE_G.lastIndex = 0;
+  return redactSecrets(String(text)).replace(INTERNAL_CODENAME_RE_G, cleanReplacement);
+}
+
+/** Redacts secrets and scrubs Rule 15 internal codenames across a charter object or string. */
+export function sanitizeCharterContext(charter, fallbackLabel = "Channel Director") {
+  if (charter === null || charter === undefined) return null;
+  if (typeof charter === "string") {
+    return sanitizeDirectorChatText(charter, fallbackLabel);
+  }
+  if (Array.isArray(charter)) {
+    return charter.map((item) => sanitizeCharterContext(item, fallbackLabel));
+  }
+  if (typeof charter === "object") {
+    const out = {};
+    for (const [key, val] of Object.entries(charter)) {
+      out[key] = sanitizeCharterContext(val, fallbackLabel);
+    }
+    return out;
+  }
+  return charter;
+}
+
 /**
  * Builds the Director-scoped system instruction passed to Gemini.
  * Enforces:
@@ -62,21 +104,25 @@ export const DEFAULT_GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-4-hydrog
  *   - Rule 15 (Director internal name stays private to Owner/HERMES console)
  */
 export function buildDirectorSystemInstruction({ agentId, channelName, charter }) {
-  const universeContext = charter
-    ? [
-        `Channel / Universe: ${channelName || agentId}`,
-        charter.logline ? `Logline: ${charter.logline}` : null,
-        charter.premise ? `Premise: ${charter.premise}` : null,
-        charter.visualStyle ? `Visual Style: ${charter.visualStyle}` : null,
-        charter.pacing ? `Pacing: ${charter.pacing}` : null,
-        charter.targetAudience ? `Target Audience: ${charter.targetAudience}` : null,
-        Array.isArray(charter.continuityRules) && charter.continuityRules.length
-          ? `Continuity Rules: ${charter.continuityRules.join("; ")}`
-          : null,
-      ]
-        .filter(Boolean)
-        .join("\n")
-    : `Channel / Universe: ${channelName || agentId}`;
+  const safeChannelLabel = sanitizeDirectorChatText(channelName || agentId, "Channel Director");
+  const safeCharter = sanitizeCharterContext(charter, safeChannelLabel);
+  const universeContext = safeCharter
+    ? typeof safeCharter === "string"
+      ? `Channel / Universe: ${safeChannelLabel}\nCharter: ${safeCharter}`
+      : [
+          `Channel / Universe: ${safeChannelLabel}`,
+          safeCharter.logline ? `Logline: ${safeCharter.logline}` : null,
+          safeCharter.premise ? `Premise: ${safeCharter.premise}` : null,
+          safeCharter.visualStyle ? `Visual Style: ${safeCharter.visualStyle}` : null,
+          safeCharter.pacing ? `Pacing: ${safeCharter.pacing}` : null,
+          safeCharter.targetAudience ? `Target Audience: ${safeCharter.targetAudience}` : null,
+          Array.isArray(safeCharter.continuityRules) && safeCharter.continuityRules.length
+            ? `Continuity Rules: ${safeCharter.continuityRules.join("; ")}`
+            : null,
+        ]
+          .filter(Boolean)
+          .join("\n")
+    : `Channel / Universe: ${safeChannelLabel}`;
 
   return [
     `You are Independent Director "${agentId}" inside ST Production House, communicating privately with the OWNER (and HERMES when escalated).`,
@@ -205,7 +251,9 @@ export function redactSecrets(text) {
   return String(text ?? "")
     .replace(/AIza[0-9A-Za-z_-]{10,}/g, "[REDACTED_API_KEY]")
     .replace(/([?&](?:key|api_key|token)=)[^&\s]+/gi, "$1[REDACTED]")
-    .replace(/Bearer\s+[A-Za-z0-9._-]{10,}/g, "Bearer [REDACTED]");
+    .replace(/Bearer\s+[A-Za-z0-9._-]{10,}/g, "Bearer [REDACTED]")
+    .replace(/(?:vault|opaque):\/\/[^\s"'`<>]+/gi, "[REDACTED_SECRET_LOCATOR]")
+    .replace(/\b(?:ghp_[A-Za-z0-9]{10,}|sk_(?:live|test)_[A-Za-z0-9_-]{8,}|sk-[A-Za-z0-9_-]{10,}|xox[baprs]-[A-Za-z0-9-]{10,})\b/g, "[REDACTED_SECRET]");
 }
 
 /**
@@ -223,12 +271,13 @@ export function createGeminiDirectorProvider(options = {}) {
   const apiKey = options.apiKey ?? process.env.GEMINI_API_KEY ?? "";
   const model = options.model ?? DEFAULT_GEMINI_MODEL;
   const timeoutMs = options.timeoutMs ?? 20000;
+  const fetchImpl = options.fetchImpl ?? globalThis.fetch;
 
   return {
     name: "google-ai-studio-gemini",
     model,
     configured: Boolean(apiKey),
-    async generateReply({ systemInstruction, history, message, signal }) {
+    async generateReply({ agentId = null, channelName = null, charter = null, systemInstruction, history, message, signal }) {
       if (!apiKey) {
         const err = new Error("GEMINI_API_KEY is not configured on the server.");
         err.code = "API_KEY_MISSING";
@@ -236,15 +285,27 @@ export function createGeminiDirectorProvider(options = {}) {
         throw err;
       }
 
+      const fallbackLabel = channelName ? sanitizeDirectorChatText(channelName, "Channel Director") : "Channel Director";
+      const safeCharter = charter ? sanitizeCharterContext(charter, fallbackLabel) : null;
+      const effectiveSystemInstruction = systemInstruction
+        ? sanitizeDirectorChatText(String(systemInstruction), fallbackLabel)
+        : safeCharter || agentId || channelName
+          ? buildDirectorSystemInstruction({
+              agentId: agentId || "director",
+              channelName: fallbackLabel,
+              charter: safeCharter,
+            })
+          : "";
+
       const boundedHistory = (history ?? []).slice(-MAX_PROVIDER_HISTORY);
       const contents = [
         ...boundedHistory.map((m) => ({
           role: m.sender === "owner" ? "user" : "model",
-          parts: [{ text: m.body }],
+          parts: [{ text: sanitizeDirectorChatText(redactSecrets(m?.body ?? ""), fallbackLabel) }],
         })),
         {
           role: "user",
-          parts: [{ text: message }],
+          parts: [{ text: sanitizeDirectorChatText(redactSecrets(message ?? ""), fallbackLabel) }],
         },
       ];
 
@@ -258,7 +319,7 @@ export function createGeminiDirectorProvider(options = {}) {
 
       try {
         timer = setTimeout(() => controller.abort(), timeoutMs);
-        const response = await fetch(
+        const response = await fetchImpl(
           `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
           {
             method: "POST",
@@ -271,8 +332,8 @@ export function createGeminiDirectorProvider(options = {}) {
             },
             body: JSON.stringify({
               contents,
-              ...(systemInstruction
-                ? { systemInstruction: { parts: [{ text: String(systemInstruction) }] } }
+              ...(effectiveSystemInstruction
+                ? { systemInstruction: { parts: [{ text: effectiveSystemInstruction }] } }
                 : {}),
             }),
             signal: controller.signal,
@@ -632,10 +693,20 @@ export class DirectorCommunicationService {
       }
     }
 
+    const safeChannelLabel = channelName
+      ? sanitizeDirectorChatText(channelName, "Channel Director")
+      : "Channel Director";
+    const safeCharter = sanitizeCharterContext(charter, safeChannelLabel);
+    const sanitizedHistory = modelHistory.map((m) => ({
+      ...m,
+      body: sanitizeDirectorChatText(redactSecrets(m?.body ?? ""), safeChannelLabel),
+    }));
+    const sanitizedMessage = sanitizeDirectorChatText(redactSecrets(trimmed), safeChannelLabel);
+
     const systemInstruction = buildDirectorSystemInstruction({
       agentId,
-      channelName,
-      charter,
+      channelName: safeChannelLabel === "Channel Director" && !channelName ? null : safeChannelLabel,
+      charter: safeCharter,
     });
 
     const startedAt = Date.now();
@@ -644,9 +715,11 @@ export class DirectorCommunicationService {
     try {
       const providerPromise = this.provider.generateReply({
         agentId,
+        channelName: safeChannelLabel === "Channel Director" && !channelName ? null : safeChannelLabel,
+        charter: safeCharter,
         systemInstruction,
-        history: modelHistory,
-        message: trimmed,
+        history: sanitizedHistory,
+        message: sanitizedMessage,
         signal: controller.signal,
       });
 
@@ -685,7 +758,7 @@ export class DirectorCommunicationService {
         clientMessageId,
         correlationId,
         latencyMs,
-        body: cleanText,
+        body: sanitizeDirectorChatText(cleanText, safeChannelLabel),
         timestamp: new Date().toISOString(),
       };
 

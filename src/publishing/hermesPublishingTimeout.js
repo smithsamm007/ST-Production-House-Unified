@@ -220,9 +220,9 @@ export class HermesPublishingTimeoutEngine {
     let reasoning = "";
 
     if (!policyPermits) {
-      decision = "REJECT";
+      decision = "ESCALATE_PAUSE";
       reasoning =
-        "Owner did not respond within the 5-hour window, and no active, unexpired HERMES delegated publishing policy permits execution. Silence is never approval.";
+        "Owner did not respond within the 5-hour window, and no active, unexpired HERMES delegated publishing policy permits execution. Escalated and paused awaiting explicit Owner decision; silence is never approval.";
     } else if (failedChecks.length > 0) {
       decision = "REJECT";
       reasoning = `HERMES independent evaluation rejected publishing: mandatory requirement(s) failed or lacked evidence [${failedChecks.join(", ")}].`;
@@ -269,6 +269,8 @@ export class HermesPublishingTimeoutEngine {
     record.status =
       decision === "APPROVE"
         ? "HERMES_DELEGATED_APPROVED"
+        : decision === "ESCALATE_PAUSE"
+        ? "ESCALATED_PAUSED"
         : "HERMES_DELEGATED_REJECTED";
 
     const notification = {

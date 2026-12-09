@@ -32,6 +32,8 @@ import type {
   MemoryEntryDto,
   MetricsDto,
   PlatformCapabilityDto,
+  ProductionArtifactDetailDto,
+  ProductionDetailDto,
   ProductionTelemetryRowDto,
   ReadyDto,
   SessionView,
@@ -1002,10 +1004,69 @@ export function useProductionStore() {
     async (releaseId: string) => {
       await withAction(async () => {
         await api.runProduction(releaseId);
-        await refreshProduction();
+        await Promise.all([
+          refreshProduction(),
+          refreshApprovals(),
+          refreshEvidence(),
+          refreshHermes(),
+          refreshLedgerAnalytics(),
+          refreshOverview(),
+        ]);
       });
     },
-    [api, refreshProduction, withAction]
+    [
+      api,
+      refreshApprovals,
+      refreshEvidence,
+      refreshHermes,
+      refreshLedgerAnalytics,
+      refreshOverview,
+      refreshProduction,
+      withAction,
+    ]
+  );
+
+  const fetchProductionDetail = useCallback(
+    async (releaseId: string): Promise<ProductionDetailDto | null> => {
+      try {
+        const payload = (await api.getProductionDetail(releaseId)) as ProductionDetailDto | null;
+        return payload ?? null;
+      } catch (error) {
+        setActionError(describeFailure(error));
+        return null;
+      }
+    },
+    [api]
+  );
+
+  const fetchProductionArtifact = useCallback(
+    async (releaseId: string, artifactId: string): Promise<ProductionArtifactDetailDto | null> => {
+      try {
+        const payload = (await api.getProductionArtifact(releaseId, artifactId)) as {
+          artifact?: ProductionArtifactDetailDto | null;
+        } | null;
+        return payload?.artifact ?? null;
+      } catch (error) {
+        setActionError(describeFailure(error));
+        return null;
+      }
+    },
+    [api]
+  );
+
+  const submitProductionForApproval = useCallback(
+    async (releaseId: string) => {
+      await withAction(async () => {
+        await api.submitProductionForApproval(releaseId);
+        await Promise.all([
+          refreshApprovals(),
+          refreshAcceptance(),
+          refreshLedgerAnalytics(),
+          refreshEvidence(),
+        ]);
+      });
+    },
+    [api, refreshAcceptance, refreshApprovals, refreshEvidence, refreshLedgerAnalytics, withAction]
   );
 
   const sendDirectorMessage = useCallback(
@@ -1134,6 +1195,16 @@ export function useProductionStore() {
       await Promise.all([refreshApprovals(), refreshLedgerAnalytics()]);
     });
   }, [api, refreshApprovals, refreshLedgerAnalytics, withAction]);
+
+  const simulateApprovalTimeout = useCallback(
+    async (approvalId: string) => {
+      await withAction(async () => {
+        await api.simulateApprovalTimeout(approvalId);
+        await Promise.all([refreshApprovals(), refreshLedgerAnalytics()]);
+      });
+    },
+    [api, refreshApprovals, refreshLedgerAnalytics, withAction]
+  );
 
   const createCommercialProgram = useCallback(
     async (payload: Record<string, unknown>) => {
@@ -1331,6 +1402,9 @@ export function useProductionStore() {
     sendDirectorMessage,
     startProductionRelease,
     advancePipelineStage,
+    fetchProductionDetail,
+    fetchProductionArtifact,
+    submitProductionForApproval,
     inspectArtifact,
     refreshConnections,
     refreshDistribution,
@@ -1361,6 +1435,7 @@ export function useProductionStore() {
     upsertComplianceAudit,
     submitApprovalDecision,
     runApprovalDeadline,
+    simulateApprovalTimeout,
     createCommercialProgram,
     transitionCommercialProgram,
     recordCommercialEntry,

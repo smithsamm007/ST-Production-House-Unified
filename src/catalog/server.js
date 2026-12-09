@@ -52,6 +52,7 @@ import { createVisualStyleProfile, declareVisualProviderCapabilities } from "../
 import { ProductionRepository, isKnownPlatform, isValidChannelSlug } from "../catalog/productionRepository.js";
 import { DirectorWorkspaceRepository } from "../catalog/directorWorkspaceRepository.js";
 import { evaluatePublishGate, runEpisodePipeline } from "../pipeline/episodePipeline.js";
+import { generateStudioEpisodePackage } from "../pipeline/studioProductionEngine.js";
 import { localMotionEnabled } from "../pipeline/motionStage.js";
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
@@ -61,12 +62,18 @@ import { generateSanitizedWorkerContext } from "./creativeCharter.js";
 import { ForgeControlPlane } from "../forge/forgeControlPlane.js";
 import { createForgeControlRouter } from "../forge/forgeControlRouter.js";
 import { PostgresForgeRepository } from "../forge/postgresForgeRepository.js";
-import { PostgresPublishingApprovalRepository } from "../publishing/publishingApprovalRepository.js";
+import {
+  NOTIFICATION_KIND,
+  PostgresPublishingApprovalRepository,
+  ownerNotificationDedupeKey,
+} from "../publishing/publishingApprovalRepository.js";
+import { DemoPublishingApprovalRepository } from "../publishing/demoPublishingApprovalRepository.js";
 import {
   PublishingApprovalDeadlineWorker,
+  buildOwnerApprovalRequestNotification,
   createOwnerInboxNotifier,
 } from "../publishing/publishingApprovalDeadlineWorker.js";
-import { createPublishingApprovalRouter } from "../api/publishingApprovalRouter.js";
+import { approvalDto, createPublishingApprovalRouter } from "../api/publishingApprovalRouter.js";
 import { PostgresNotificationRepository } from "../notifications/notificationRepository.js";
 import { createChannelRegistry } from "../notifications/notificationChannels.js";
 import { NotificationDeliveryWorker } from "../notifications/notificationDeliveryWorker.js";
@@ -1586,11 +1593,12 @@ app.post("/api/productions/:id/run", authenticateOwner, requireCsrf, async (req,
     if (!jobRow) return res.status(404).json({ error: "NOT_FOUND" });
 
     // Trigger-legal claim: queued → leased → running (lease bounds the run).
+    const channel = await repo.getChannel(req.ownerId, release.channelId);
     const leaseOwner = `api-run-${req.ownerId.slice(0, 8)}`;
     const leaseExpiresAt = new Date(Date.now() + 120_000);
-    const claimed = await jobsRepo.claimLease(
-      (await repo.getChannel(req.ownerId, release.channelId))?.agentId,
-      "episode_production",
+    const claimed = await jobsRepo.claimLeaseById(
+      jobRow.id,
+      req.ownerId,
       leaseOwner,
       leaseExpiresAt
     );
@@ -1600,14 +1608,75 @@ app.post("/api/productions/:id/run", authenticateOwner, requireCsrf, async (req,
     await jobsRepo.updateStatus(jobRow.id, "running");
 
     try {
+      let directorSchedule = null;
+      try {
+        if (channel?.agentId) {
+          directorSchedule = await readDirectorSchedule(req.ownerId, channel.agentId);
+        }
+      } catch {
+        directorSchedule = null;
+      }
+
+      let brain = null;
+      try {
+        if (postgres && channel?.agentId) {
+          const brainRes = await new PostgresDirectorBrainRepository(postgres).getDirectorBrain(
+            req.ownerId,
+            channel.agentId
+          );
+          brain = brainRes?.brain ?? null;
+        }
+      } catch {
+        brain = null;
+      }
+
+      const studioPackage = await generateStudioEpisodePackage({
+        release,
+        channel,
+        brain,
+        targetDurationSeconds:
+          directorSchedule?.episodeDurationSeconds ?? release.episodeDurationSeconds ?? undefined,
+      });
+
       const result = await runEpisodePipeline({
         ownerId: req.ownerId,
         releaseId: req.params.id,
         production: repo,
         jobs: jobsRepo,
         evidenceLedger: evidenceRepo,
+        directorSchedule,
+        studioPackage,
       });
-      return res.json({ production: result.releaseId ? await repo.getRelease(req.ownerId, req.params.id) : null, artifacts: result.artifacts.length });
+
+      await jobsRepo.updateStatus(jobRow.id, "succeeded").catch(() => {});
+
+      const [updatedRelease, artifacts] = await Promise.all([
+        repo.getRelease(req.ownerId, req.params.id),
+        repo.listArtifactsForRelease(req.ownerId, req.params.id),
+      ]);
+
+      let approval = null;
+      try {
+        approval = await submitReleaseToApprovalQueue({
+          ownerId: req.ownerId,
+          release: updatedRelease ?? release,
+          channel,
+          brain,
+          artifacts,
+          studioPackage,
+        });
+      } catch {
+        approval = null;
+      }
+
+      return res.json({
+        production: updatedRelease,
+        artifacts: result.artifacts.length,
+        generationMode: studioPackage.generationMode,
+        model: studioPackage.model,
+        providerFallbackReason: studioPackage.providerFallbackReason,
+        approval,
+      });
     } catch (pipelineError) {
       // Pipeline recorded the failure; job → failed (legal from running).
       await jobsRepo.updateStatus(jobRow.id, "failed").catch(() => {});
@@ -1632,6 +1701,88 @@ app.get("/api/productions/:id", authenticateOwner, async (req, res) => {
     return res.json({ release, events, artifacts });
   } catch (err) {
     logInternalError("PRODUCTION_LOOKUP_FAILED", err);
+    return res.status(500).json({ error: "INTERNAL_SERVER_ERROR" });
+  }
+});
+
+app.get("/api/productions/:id/artifacts/:artifactId", authenticateOwner, async (req, res) => {
+  try {
+    const repo = getProductionRepository();
+    const artifact = await repo.getArtifactWithContent(req.ownerId, req.params.id, req.params.artifactId);
+    if (!artifact) return res.status(404).json({ error: "NOT_FOUND" });
+    return res.json({ artifact });
+  } catch (err) {
+    logInternalError("PRODUCTION_ARTIFACT_LOOKUP_FAILED", err);
+    return res.status(500).json({ error: "INTERNAL_SERVER_ERROR" });
+  }
+});
+
+app.post("/api/productions/:id/submit-approval", authenticateOwner, requireCsrf, async (req, res) => {
+  try {
+    const repo = getProductionRepository();
+    const release = await repo.getRelease(req.ownerId, req.params.id);
+    if (!release) return res.status(404).json({ error: "NOT_FOUND" });
+    if (release.status === "planned" || release.status === "published") {
+      return res.status(409).json({
+        code: "PRODUCTION_NOT_SUBMITTABLE",
+        message: "Run the production pipeline before submitting for Owner approval.",
+      });
+    }
+    const [artifacts, channel] = await Promise.all([
+      repo.listArtifactsForRelease(req.ownerId, req.params.id),
+      repo.getChannel(req.ownerId, release.channelId),
+    ]);
+    if (!Array.isArray(artifacts) || artifacts.length === 0) {
+      return res.status(409).json({
+        code: "PRODUCTION_ARTIFACTS_MISSING",
+        message: "At least one completed pipeline artifact is required.",
+      });
+    }
+    let brain = null;
+    try {
+      if (postgres && channel?.agentId) {
+        const brainRes = await new PostgresDirectorBrainRepository(postgres).getDirectorBrain(
+          req.ownerId,
+          channel.agentId
+        );
+        brain = brainRes?.brain ?? null;
+      }
+    } catch {
+      brain = null;
+    }
+    const runtime = getPublishingApprovals();
+    if (!runtime) {
+      return res.status(503).json({
+        code: "PUBLISHING_APPROVALS_UNAVAILABLE",
+        message: "Publishing approvals require configured persistence.",
+      });
+    }
+    const approval = await submitReleaseToApprovalQueue({
+      ownerId: req.ownerId,
+      release,
+      channel,
+      brain,
+      artifacts,
+      studioPackage: null,
+    });
+    if (!approval) {
+      return res.status(409).json({
+        code: "PRODUCTION_ARTIFACT_HASH_MISSING",
+        message: "A valid SHA-256 artifact digest is required to open an approval gate.",
+      });
+    }
+    await recordAuditEvent(req.ownerId, "production_submitted_for_approval", {
+      releaseId: release.id,
+      approvalId: approval.approvalId,
+      artifactSha256: approval.artifactSha256,
+    });
+    return res.status(201).json({ approval });
+  } catch (err) {
+    const status = Number(err?.status) || 500;
+    if (status < 500 && err?.code) {
+      return res.status(status).json({ code: err.code, message: err.message });
+    }
+    logInternalError("PRODUCTION_SUBMIT_APPROVAL_FAILED", err);
     return res.status(500).json({ error: "INTERNAL_SERVER_ERROR" });
   }
 });
@@ -2536,15 +2687,25 @@ app.use(
 // unverified — HERMES then rejects rather than treating absence as a pass.
 async function loadPublishingEvidence({ request }) {
   const checks = {};
-  if (!postgres?.pool) return checks;
-  const { rows } = await postgres.pool.query(
-    `SELECT sha256, ffprobe_verified
-       FROM artifacts
-      WHERE sha256 = $1
-      ORDER BY created_at DESC
-      LIMIT 1`,
-    [request.artifactSha256]
-  );
+  if (!postgres) return checks;
+  let rows = [];
+  if (postgres.pool) {
+    const result = await postgres.pool.query(
+      `SELECT sha256, ffprobe_verified
+         FROM artifacts
+        WHERE sha256 = $1
+        ORDER BY created_at DESC
+        LIMIT 1`,
+      [request.artifactSha256]
+    );
+    rows = result.rows ?? [];
+  } else if (postgres.isDemoStorage === true) {
+    const result = await postgres.query(
+      "SELECT sha256, ffprobe_verified FROM artifacts WHERE sha256 = $1 LIMIT 1",
+      [request.artifactSha256]
+    );
+    rows = result.rows ?? [];
+  }
   const artifact = rows[0];
   if (artifact && artifact.sha256 === request.artifactSha256) {
     checks.artifactIntegrity = {
@@ -2564,8 +2725,14 @@ async function loadPublishingEvidence({ request }) {
 let publishingApprovals = null;
 function getPublishingApprovals() {
   if (publishingApprovals) return publishingApprovals;
-  if (!postgres?.pool) return null;
-  const repository = new PostgresPublishingApprovalRepository(postgres.pool);
+  if (!postgres) return null;
+  if (process.env.NODE_ENV === "production" && !postgres.pool) return null;
+  if (!postgres.pool && postgres.isDemoStorage !== true) return null;
+
+  const isDemo = !postgres.pool && postgres.isDemoStorage === true;
+  const repository = isDemo
+    ? new DemoPublishingApprovalRepository(postgres)
+    : new PostgresPublishingApprovalRepository(postgres.pool);
   const worker = new PublishingApprovalDeadlineWorker({
     repository,
     checksProvider: loadPublishingEvidence,
@@ -2578,9 +2745,84 @@ function getPublishingApprovals() {
     verifyCsrf: (req) => req.forgeCsrfVerified === true,
     getOwnerId: (req) => req.forgeSession?.id ?? null,
     appendEvidence: (event) => evidenceRepo.append(event),
+    allowDemoTimeoutSimulation: isDemo && process.env.NODE_ENV !== "production",
   });
   publishingApprovals = { repository, worker, router };
   return publishingApprovals;
+}
+
+async function submitReleaseToApprovalQueue({
+  ownerId,
+  release,
+  channel,
+  brain = null,
+  artifacts = [],
+  studioPackage = null,
+}) {
+  const runtime = getPublishingApprovals();
+  if (!runtime || !ownerId || !release) return null;
+  const { repository, worker } = runtime;
+
+  const primaryArtifact =
+    artifacts.find((a) => a.stage === "assembly" && /^[a-f0-9]{64}$/.test(String(a.sha256 || ""))) ??
+    artifacts.find((a) => a.stage === "packaging" && /^[a-f0-9]{64}$/.test(String(a.sha256 || ""))) ??
+    [...artifacts].reverse().find((a) => /^[a-f0-9]{64}$/.test(String(a.sha256 || "")));
+  if (!primaryArtifact?.sha256) return null;
+
+  const policy = await repository.getPolicy("pol-default-publishing");
+  const hasLivePolicy =
+    Boolean(policy) &&
+    policy.active === true &&
+    policy.permitsLivePublishing === true &&
+    (!policy.expiresAt || Date.parse(policy.expiresAt) > Date.now());
+
+  const slotDestinations = Array.isArray(brain?.platformSlots)
+    ? brain.platformSlots
+        .map((slot) => String(slot?.destination || "").toLowerCase())
+        .filter((d) => PUBLISHING_DESTINATIONS.includes(d))
+    : [];
+  const destinations =
+    slotDestinations.length > 0 ? [...new Set(slotDestinations)].slice(0, 6) : [...PUBLISHING_DESTINATIONS];
+
+  const generationMode =
+    studioPackage?.generationMode ??
+    (typeof artifacts[0]?.generationMode === "string" ? artifacts[0].generationMode : null);
+
+  const created = await repository.createRequest({
+    idempotencyKey: `release-${release.id}-${primaryArtifact.sha256.slice(0, 12)}`,
+    ownerId,
+    directorId: channel?.agentId || release.agentId || "agent-01",
+    universeId: release.channelId || null,
+    packageId: release.id,
+    artifactSha256: primaryArtifact.sha256,
+    destinations,
+    captionSnapshot: {
+      title: release.title ?? null,
+      channelName: channel?.displayName ?? null,
+      season: release.season ?? null,
+      episode: release.episode ?? null,
+      generationMode,
+    },
+    policyVersion: policy ? String(policy.policyVersion) : "0",
+    delegatedPolicyId: hasLivePolicy ? policy.policyId : null,
+  });
+
+  if (!created.deduplicated || created.request.status === "PENDING_NOTIFICATION") {
+    const queued = await repository.queueNotification({
+      approvalId: created.request.id,
+      kind: NOTIFICATION_KIND.OWNER_APPROVAL_REQUEST,
+      dedupeKey: ownerNotificationDedupeKey(created.request.id),
+      body: buildOwnerApprovalRequestNotification(created.request),
+    });
+    await worker.deliver(queued.notification);
+  }
+
+  const latest = (await repository.getRequest(created.request.id)) ?? created.request;
+  const [notifications, decisions] = await Promise.all([
+    repository.listNotifications(latest.id),
+    repository.listDecisions(latest.id),
+  ]);
+  return approvalDto(latest, notifications, decisions);
 }
 
 app.use(

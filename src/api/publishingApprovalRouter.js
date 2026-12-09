@@ -62,6 +62,24 @@ export function approvalDto(request, notifications = [], decisions = []) {
     requestedAction: request.requestedAction,
     artifactSha256: request.artifactSha256,
     destinations: request.destinations,
+    captionSnapshot:
+      request.captionSnapshot && typeof request.captionSnapshot === "object"
+        ? {
+            title: typeof request.captionSnapshot.title === "string" ? request.captionSnapshot.title : null,
+            channelName:
+              typeof request.captionSnapshot.channelName === "string" ? request.captionSnapshot.channelName : null,
+            season: Number.isFinite(Number(request.captionSnapshot.season))
+              ? Number(request.captionSnapshot.season)
+              : null,
+            episode: Number.isFinite(Number(request.captionSnapshot.episode))
+              ? Number(request.captionSnapshot.episode)
+              : null,
+            generationMode:
+              typeof request.captionSnapshot.generationMode === "string"
+                ? request.captionSnapshot.generationMode
+                : null,
+          }
+        : null,
     policyVersion: request.policyVersion,
     delegatedPolicyId: request.delegatedPolicyId,
     status: request.status,
@@ -108,6 +126,7 @@ export function createPublishingApprovalRouter({
   verifyCsrf = () => false,
   getOwnerId = (req) => req?.forgeSession?.id ?? null,
   appendEvidence = null,
+  allowDemoTimeoutSimulation = false,
   logger = console,
 }) {
   if (!repository) throw new Error("APPROVAL_REPOSITORY_REQUIRED");
@@ -345,6 +364,28 @@ export function createPublishingApprovalRouter({
     })
   );
 
+  if (allowDemoTimeoutSimulation === true && typeof repository.simulateDeadlineElapsed === "function") {
+    router.post(
+      "/requests/:id/simulate-timeout",
+      guard(async (req, res, ownerId) => {
+        const request = await loadScoped(req, res);
+        if (!request) return;
+        const updated = await repository.simulateDeadlineElapsed({
+          approvalId: request.id,
+          ownerId,
+        });
+        return res.status(200).json({
+          simulatedTimeout: true,
+          request: approvalDto(
+            updated,
+            await repository.listNotifications(updated.id),
+            await repository.listDecisions(updated.id)
+          ),
+        });
+      })
+    );
+  }
+
   // ----------------------------------------------------------------- policies
   router.post(
     "/policies",
@@ -357,7 +398,9 @@ export function createPublishingApprovalRouter({
         maxRisk: typeof body.maxRisk === "string" ? body.maxRisk : "medium",
         expiresAt: body.expiresAt ?? null,
         policyVersion: Number.isInteger(body.policyVersion) ? body.policyVersion : 1,
-        permitsLivePublishing: body.permitsLivePublishing !== false,
+        permitsLivePublishing: body.permitsLivePublishing === true,
+        explicitOwnerAction: true,
+        reactivate: body.reactivate === true,
       });
       return res.status(201).json({ policy });
     })

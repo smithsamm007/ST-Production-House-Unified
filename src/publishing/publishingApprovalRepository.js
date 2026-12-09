@@ -28,6 +28,7 @@ export const PUBLISHING_AUTHORIZATION_TTL_SECONDS = 60 * 60;
 export const APPROVAL_STATUS = Object.freeze({
   PENDING_NOTIFICATION: "PENDING_NOTIFICATION",
   AWAITING_OWNER: "AWAITING_OWNER",
+  ESCALATED_PAUSED: "ESCALATED_PAUSED",
   OWNER_APPROVED: "OWNER_APPROVED",
   OWNER_REJECTED: "OWNER_REJECTED",
   CHANGES_REQUESTED: "CHANGES_REQUESTED",
@@ -198,7 +199,9 @@ export class PostgresPublishingApprovalRepository {
     maxRisk = "medium",
     expiresAt = null,
     policyVersion = 1,
-    permitsLivePublishing = true,
+    permitsLivePublishing = false,
+    explicitOwnerAction = false,
+    reactivate = false,
   }) {
     assertIdentifier(policyId, "POLICY_ID_INVALID");
     if (category !== "publishing") {
@@ -215,23 +218,47 @@ export class PostgresPublishingApprovalRepository {
         400
       );
     }
-    const { rows } = await this.pool.query(
-      `INSERT INTO forge_delegation_policies
-         (policy_id, category, allowed_actions, max_risk, active, expires_at, policy_version, permits_live_publishing)
-       VALUES ($1, $2, $3, $4, true, $5::timestamptz, $6, $7)
-       ON CONFLICT (policy_id) DO UPDATE
-         SET category = EXCLUDED.category,
-             allowed_actions = EXCLUDED.allowed_actions,
-             max_risk = EXCLUDED.max_risk,
-             expires_at = EXCLUDED.expires_at,
-             policy_version = forge_delegation_policies.policy_version + 1,
-             permits_live_publishing = EXCLUDED.permits_live_publishing,
-             active = true,
-             revoked_at = NULL
-       RETURNING *`,
-      [policyId, category, allowedActions, maxRisk, expiresAt, policyVersion, permitsLivePublishing]
-    );
-    return mapPolicy(rows[0]);
+    const wantsLivePublishing = permitsLivePublishing === true;
+    if (wantsLivePublishing && explicitOwnerAction !== true) {
+      throw new ApprovalError(
+        "OWNER_EXPLICIT_ACTION_REQUIRED",
+        "Only an explicit Owner action may create or enable a live-publishing policy.",
+        403
+      );
+    }
+    return this._tx(async (client) => {
+      const existingRes = await client.query(
+        "SELECT * FROM forge_delegation_policies WHERE policy_id = $1 FOR UPDATE",
+        [policyId]
+      );
+      const existing = existingRes.rows[0] ? mapPolicy(existingRes.rows[0]) : null;
+      if (existing && (existing.active !== true || existing.revokedAt !== null)) {
+        if (reactivate !== true || explicitOwnerAction !== true) {
+          throw new ApprovalError(
+            "POLICY_REACTIVATION_FORBIDDEN",
+            "A revoked or inactive policy cannot be reactivated automatically; an explicit Owner reactivation action is required.",
+            403
+          );
+        }
+      }
+      const { rows } = await client.query(
+        `INSERT INTO forge_delegation_policies
+           (policy_id, category, allowed_actions, max_risk, active, expires_at, policy_version, permits_live_publishing)
+         VALUES ($1, $2, $3, $4, true, $5::timestamptz, $6, $7)
+         ON CONFLICT (policy_id) DO UPDATE
+           SET category = EXCLUDED.category,
+               allowed_actions = EXCLUDED.allowed_actions,
+               max_risk = EXCLUDED.max_risk,
+               expires_at = EXCLUDED.expires_at,
+               policy_version = forge_delegation_policies.policy_version + 1,
+               permits_live_publishing = EXCLUDED.permits_live_publishing,
+               active = true,
+               revoked_at = NULL
+         RETURNING *`,
+        [policyId, category, allowedActions, maxRisk, expiresAt, policyVersion, wantsLivePublishing]
+      );
+      return mapPolicy(rows[0]);
+    });
   }
 
   async revokePolicy(policyId) {
@@ -564,7 +591,10 @@ export class PostgresPublishingApprovalRepository {
           409
         );
       }
-      if (row.status !== APPROVAL_STATUS.AWAITING_OWNER) {
+      if (
+        row.status !== APPROVAL_STATUS.AWAITING_OWNER &&
+        row.status !== APPROVAL_STATUS.ESCALATED_PAUSED
+      ) {
         throw new ApprovalError(
           "OWNER_WINDOW_NOT_OPEN",
           "The five-hour window has not started; Owner notification delivery is not confirmed.",
@@ -694,8 +724,12 @@ export class PostgresPublishingApprovalRepository {
     evidenceRefs = [],
     workerId = null,
   }) {
-    if (!["APPROVE", "REJECT"].includes(decision)) {
-      throw new ApprovalError("HERMES_DECISION_INVALID", "HERMES must return APPROVE or REJECT.", 400);
+    if (!["APPROVE", "REJECT", "ESCALATE_PAUSE"].includes(decision)) {
+      throw new ApprovalError(
+        "HERMES_DECISION_INVALID",
+        "HERMES must return APPROVE, REJECT, or ESCALATE_PAUSE.",
+        400
+      );
     }
     return this._tx(async (client) => {
       const lease = await client.query(
@@ -768,15 +802,19 @@ export class PostgresPublishingApprovalRepository {
         });
         policyVersion = policy ? policy.policyVersion : null;
         if (!authority.permits) {
-          finalDecision = "REJECT";
+          finalDecision = "ESCALATE_PAUSE";
           finalReasons.push("POLICY_NOT_ACTIVE_AT_DECISION", ...authority.reasons);
           finalSummary =
-            "HERMES intended to approve, but the delegated publishing policy was not active at decision time. Publishing stays unauthorized.";
+            "Owner did not respond within five hours and no active delegated publishing policy permits execution. Request is ESCALATED_PAUSED awaiting explicit Owner decision; publishing stays unauthorized.";
         }
       }
 
       const authorized = finalDecision === "APPROVE";
-      const status = authorized ? APPROVAL_STATUS.HERMES_APPROVED : APPROVAL_STATUS.HERMES_REJECTED;
+      const status = authorized
+        ? APPROVAL_STATUS.HERMES_APPROVED
+        : finalDecision === "ESCALATE_PAUSE"
+          ? APPROVAL_STATUS.ESCALATED_PAUSED
+          : APPROVAL_STATUS.HERMES_REJECTED;
 
       const updated = await client.query(
         `UPDATE forge_publishing_approvals

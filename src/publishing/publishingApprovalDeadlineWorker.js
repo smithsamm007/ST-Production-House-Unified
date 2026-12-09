@@ -68,7 +68,9 @@ export function buildHermesDecisionNotification(request) {
     message:
       request.hermesDecision === "APPROVE"
         ? "Owner did not respond within five hours. HERMES approved this single request under the active delegated publishing policy."
-        : "Owner did not respond within five hours. HERMES rejected this request; publishing is not authorized.",
+        : request.hermesDecision === "ESCALATE_PAUSE"
+          ? "Owner did not respond within five hours and no active delegated publishing policy permits execution. Request is ESCALATED_PAUSED awaiting explicit Owner decision; publishing is not authorized."
+          : "Owner did not respond within five hours. HERMES rejected this request; publishing is not authorized.",
   };
 }
 
@@ -120,6 +122,7 @@ export class PublishingApprovalDeadlineWorker {
       claimed: 0,
       approved: 0,
       rejected: 0,
+      escalatedPaused: 0,
       skipped: 0,
       failed: 0,
       results: [],
@@ -219,7 +222,12 @@ export class PublishingApprovalDeadlineWorker {
     }
 
     return {
-      outcome: finalized.decision === "APPROVE" ? "approved" : "rejected",
+      outcome:
+        finalized.decision === "APPROVE"
+          ? "approved"
+          : finalized.decision === "ESCALATE_PAUSE"
+            ? "escalatedPaused"
+            : "rejected",
       approvalId: decision.id,
       status: decision.status,
       decision: finalized.decision,

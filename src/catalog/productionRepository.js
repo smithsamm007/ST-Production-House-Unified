@@ -350,6 +350,10 @@ export class ProductionRepository {
         : "deterministic_local";
     const ffprobeVerified = artifact.ffprobeVerified === true;
     const storageUri = `local://${generationMode}/${artifact.releaseId}/${artifact.stage}`;
+    const rawContent =
+      typeof artifact.content === "string" && artifact.content.length > 0 && artifact.content.length <= 65536
+        ? artifact.content
+        : null;
     await this.db.query(
       `INSERT INTO artifacts (id, job_id, kind, storage_uri, sha256, ffprobe_verified, metadata, release_id)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8);`,
@@ -365,6 +369,7 @@ export class ProductionRepository {
           generationMode,
           sizeBytes: artifact.sizeBytes ?? null,
           mimeType: artifact.mimeType ?? null,
+          ...(rawContent !== null ? { content: rawContent } : {}),
           ...(payload && typeof payload === "object"
             ? {
                 executorVerified: payload.executorVerified === true,
@@ -406,6 +411,28 @@ export class ProductionRepository {
     );
     if (owned.rows.length === 0) return null;
     return artifactDto(row);
+  }
+
+  async getArtifactWithContent(ownerId, releaseId, artifactId) {
+    const owned = await this.db.query(
+      "SELECT 1 FROM production_releases WHERE id = $1 AND owner_id = $2;",
+      [releaseId, ownerId]
+    );
+    if (owned.rows.length === 0) return null;
+    const artifactResult = await this.db.query(
+      `SELECT id, release_id, job_id, kind, storage_uri, sha256, ffprobe_verified, metadata, created_at
+         FROM artifacts WHERE id = $1 AND release_id = $2;`,
+      [artifactId, releaseId]
+    );
+    const row = artifactResult.rows[0];
+    if (!row) return null;
+    const metadata = typeof row.metadata === "string" ? safeParse(row.metadata) : row.metadata ?? {};
+    const parsedContent =
+      typeof metadata.content === "string" ? safeParse(metadata.content) : metadata.content ?? null;
+    return {
+      ...artifactDto(row),
+      content: parsedContent,
+    };
   }
 
   async listArtifactsForRelease(ownerId, releaseId) {

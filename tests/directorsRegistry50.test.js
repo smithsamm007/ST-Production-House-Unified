@@ -28,7 +28,7 @@ test("DemoStorageAdapter handles parameterless ON CONFLICT DO NOTHING and enforc
   const expectedMigrationCount = readdirSync(path.resolve("sql"))
     .filter((name) => /^\d{3}_[a-z0-9_]+\.sql$/.test(name))
     .length;
-  assert.ok(res.appliedCount >= 50);
+  assert.ok(res.appliedCount >= 49);
   assert.equal(res.appliedCount, expectedMigrationCount);
 
   const agents = (await db.query("SELECT id, name, namespace FROM agents ORDER BY id")).rows;

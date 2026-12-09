@@ -135,11 +135,20 @@ export function evaluateDelegatedPublishingDecision({
     reasonCodes.push("POLICY_NOT_ACTIVE", ...policyReasons);
   }
 
-  const decision = reasonCodes.length === 0 ? "APPROVE" : "REJECT";
+  const windowOpen = reasonCodes.includes("OWNER_WINDOW_STILL_OPEN") || reasonCodes.includes("OWNER_ALREADY_RESPONDED");
+  let decision;
+  if (!permits && !windowOpen) {
+    decision = "ESCALATE_PAUSE";
+  } else {
+    decision = reasonCodes.length === 0 ? "APPROVE" : "REJECT";
+  }
+
   const summary =
     decision === "APPROVE"
       ? "Owner did not respond within five hours. HERMES APPROVED this single publishing request: the artifact and destinations match the request, all mandatory checks carry verifiable evidence, and the active delegated policy authorizes it."
-      : `HERMES REJECTED this publishing request: ${reasonCodes.join(", ")}. Silence is not consent and missing evidence is never treated as passed.`;
+      : decision === "ESCALATE_PAUSE"
+        ? `Owner did not respond within five hours and no active delegated publishing policy permits execution (${reasonCodes.join(", ")}). Request is ESCALATED_PAUSED awaiting explicit Owner decision; silence is never consent.`
+        : `HERMES REJECTED this publishing request: ${reasonCodes.join(", ")}. Silence is not consent and missing evidence is never treated as passed.`;
 
   const evidenceHash = sha256Hex({
     approvalId: request.id ?? null,

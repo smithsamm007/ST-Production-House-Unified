@@ -1,7 +1,8 @@
 BEGIN;
--- 048 — HERMES → ECC durable engineering work queue (Blueprint §19.5, G11).
+-- Deferred (originally 048) — HERMES → ECC durable engineering work queue (Blueprint §19.5, G11).
 --
--- Additive only: sql/001..047 are untouched. PostgreSQL 15+ compatible.
+-- Unnumbered per export preparation so active sql/ contains the minimum sequence
+-- needed for the first JARVIS episode and six destinations. PostgreSQL 15+ compatible.
 --
 -- Design notes:
 --   * Separates the durable HERMES → ECC engineering request queue from the

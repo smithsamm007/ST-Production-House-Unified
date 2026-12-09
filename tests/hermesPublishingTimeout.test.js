@@ -53,7 +53,7 @@ test("Within 5-hour window: HERMES must wait for Owner and cannot decide early",
   assert.equal(res.decision, null);
 });
 
-test("After 5 hours with NO active delegated policy: silence is NEVER approval (REJECT)", async () => {
+test("After 5 hours with NO active delegated policy: ends as ESCALATED_PAUSED (non-terminal), silence is NEVER approval", async () => {
   const engine = new HermesPublishingTimeoutEngine();
   const t0 = new Date("2026-11-18T10:00:00.000Z");
   await engine.registerPublishingRequest({
@@ -72,13 +72,21 @@ test("After 5 hours with NO active delegated policy: silence is NEVER approval (
     now: afterDeadline,
   });
 
-  assert.equal(res.decision, "REJECT");
+  assert.equal(res.decision, "ESCALATE_PAUSE");
+  assert.equal(res.status, "ESCALATED_PAUSED");
   assert.match(res.hermesDecision.reasoning, /Silence is never approval/i);
   assert.equal(res.hermesDecision.delegationScope, "SINGLE_REQUEST_ONLY");
   assert.equal(res.hermesDecision.grantsUnrestrictedPublishing, false);
   assert.equal(res.hermesDecision.grantsSpendingAuthority, false);
   assert.equal(res.hermesDecision.grantsAccountConnection, false);
   assert.equal(res.hermesDecision.overridesOwnerReserved, false);
+
+  const lateOwner = await engine.recordOwnerDecision({
+    requestId: "req-2",
+    decision: "APPROVE",
+    decidedAt: new Date(t0.getTime() + OWNER_APPROVAL_WINDOW_MS + 5000).toISOString(),
+  });
+  assert.equal(lateOwner.status, "OWNER_APPROVED");
 });
 
 test("After 5 hours with active policy + failing check: HERMES REJECTS and notifies Owner", async () => {

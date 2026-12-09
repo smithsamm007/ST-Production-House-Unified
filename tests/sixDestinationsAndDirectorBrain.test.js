@@ -346,14 +346,27 @@ test("6. HTTP Brain & Capacity API endpoints serve all 50 Directors honestly wit
   assert.throws(() => new PostgresDirectorBrainRepository(null), /DIRECTOR_BRAIN_DB_REQUIRED/);
 });
 
-test("7. sql/055 exists, enforces PG15 RLS, and seeds 6 unconfigured destinations idempotently", async () => {
-  const sqlRaw = await readFile(
-    new URL("../sql/055_six_destination_slots_and_director_brain.sql", import.meta.url),
+test("7. consolidated sql/048 & sql/049 enforce PG15 RLS, seed 6 canonical destinations without 'shorts', and include matching rollbacks", async () => {
+  const sql048 = await readFile(
+    new URL("../sql/048_six_destinations_and_director_brain.sql", import.meta.url),
     "utf8"
   );
-  assert.match(sqlRaw, /CREATE TABLE IF NOT EXISTS director_brain_profiles/);
-  assert.match(sqlRaw, /CREATE POLICY director_brain_profiles_self_policy/);
+  assert.match(sql048, /CREATE TABLE IF NOT EXISTS director_brain_profiles/);
+  assert.match(sql048, /CREATE POLICY director_brain_profiles_self_policy/);
+  assert.match(sql048, /ESCALATED_PAUSED/);
   for (const dest of PUBLISHING_DESTINATIONS) {
-    assert.ok(sqlRaw.includes(`'${dest}'`), `sql/055 must include ${dest}`);
+    assert.ok(sql048.includes(`'${dest}'`), `sql/048 must include ${dest}`);
   }
+
+  const sql049 = await readFile(
+    new URL("../sql/049_distribution_profiles_and_shared_quotas.sql", import.meta.url),
+    "utf8"
+  );
+  assert.match(sql049, /CREATE TABLE IF NOT EXISTS director_distribution_profiles/);
+  assert.doesNotMatch(
+    sql049,
+    /CHECK\s*\([^)]*destination[^)]*'shorts'/,
+    "sql/049 destination CHECK constraint must not contain legacy 'shorts'"
+  );
+  assert.match(sql049, /SET destination = 'youtube_shorts'/);
 });
