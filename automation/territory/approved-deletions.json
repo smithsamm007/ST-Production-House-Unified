@@ -1,5 +1,18 @@
 {
   "schemaVersion": 1,
   "purpose": "Documented, owner-reviewed approvals that permanently authorize deleting a protected Node control-plane path. Each entry requires a non-empty path, reason, approvedBy, and approvedOn; placeholder or partial entries are ignored by the guard. This list is the explicit escape hatch required for legitimate, reviewed backend migrations — use a PR that updates this file in the same change.",
-  "entries": []
+  "entries": [
+    {
+      "path": "sql/050_seed_50_directors.sql",
+      "reason": "Consolidated agent-22..agent-44 50-Director seed into sql/048_six_destinations_and_director_brain.sql during pre-cloud export preparation (docs/TERRITORY_GUARD.md).",
+      "approvedBy": "shubhamtayal0@gmail.com",
+      "approvedOn": "2026-12-09"
+    },
+    {
+      "path": "sql/rollback/050_seed_50_directors_rollback.sql",
+      "reason": "Consolidated Director 22-44 rollback logic into sql/rollback/048_six_destinations_and_director_brain_rollback.sql during pre-cloud export preparation (docs/TERRITORY_GUARD.md).",
+      "approvedBy": "shubhamtayal0@gmail.com",
+      "approvedOn": "2026-12-09"
+    }
+  ]
 }
