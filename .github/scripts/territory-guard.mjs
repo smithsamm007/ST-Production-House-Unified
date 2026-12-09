@@ -82,6 +82,12 @@ function fail(code, message) {
   process.exit(code);
 }
 
+export function parseApprovedDeletions(parsed) {
+  if (Array.isArray(parsed)) return parsed;
+  if (parsed && Array.isArray(parsed.entries)) return parsed.entries;
+  return [];
+}
+
 function cli(args) {
   if (args.length !== 3 || args[0] !== "--base") {
     fail(2, "usage: territory-guard.mjs --base <base-ref> <head-ref>");
@@ -92,7 +98,7 @@ function cli(args) {
 
   let approvals;
   try {
-    approvals = JSON.parse(readApproved());
+    approvals = parseApprovedDeletions(JSON.parse(readApproved()));
   } catch (error) {
     fail(2, `territory-guard: cannot parse automation/territory/approved-deletions.json: ${error.message}`);
   }

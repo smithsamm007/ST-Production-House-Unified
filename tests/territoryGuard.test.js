@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { evaluateTerritory } from "../.github/scripts/territory-guard.mjs";
+import { evaluateTerritory, parseApprovedDeletions } from "../.github/scripts/territory-guard.mjs";
 
 function approval(path, extra = {}) {
   return {
@@ -117,4 +117,15 @@ test("empty and malformed approval arrays are tolerated safely", () => {
   assert.equal(evaluateTerritory({ deleted: ["src/a.js"], approvals: undefined }).ok, false);
   assert.equal(evaluateTerritory({ deleted: ["src/a.js"], approvals: null }).ok, false);
   assert.equal(evaluateTerritory({ deleted: ["src/a.js"], approvals: [42, "x"] }).ok, false);
+});
+
+test("parseApprovedDeletions unwraps { schemaVersion, entries } format used by approved-deletions.json", () => {
+  const entry = approval("sql/050_seed_50_directors.sql");
+  const parsed = parseApprovedDeletions({ schemaVersion: 1, entries: [entry] });
+  const result = evaluateTerritory({
+    deleted: ["sql/050_seed_50_directors.sql"],
+    approvals: parsed,
+  });
+  assert.equal(result.ok, true);
+  assert.deepEqual(parseApprovedDeletions({ schemaVersion: 1 }), []);
 });

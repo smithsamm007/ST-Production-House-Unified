@@ -33,7 +33,15 @@ jobs:
           fetch-depth: 0
 
       - name: Detect unapproved deletion of protected backend paths
-        run: node .github/scripts/territory-guard.mjs --base "origin/${{ github.base_ref || 'main' }}" "${{ inputs.expected_head || github.sha }}"
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ]; then
+            BASE_REF="${{ github.event.before }}"
+          else
+            BASE_REF="origin/${{ github.base_ref || 'main' }}"
+          fi
+          HEAD_REF="${{ inputs.expected_head || github.sha }}"
+          node .github/scripts/territory-guard.mjs --base "$BASE_REF" "$HEAD_REF"
 
   lint-and-validate:
     name: Lint & Security Audit

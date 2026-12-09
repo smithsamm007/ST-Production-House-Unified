@@ -1,7 +1,7 @@
 # Export Preparation Changes (`CHANGES.md`)
 
 > **Important Workspace & Readiness Note:**
-> - `app/**` (the Android/Kotlin module tracked on the repository branch) is **absent from this workspace**; all edits, verification, and checksums apply solely to `/app/applet`.
+> - `app/**` does **not** exist on `main` (it was deleted in commit `d1ab23c` when migrating the web console to React and Vite); all edits, verification, and checksums apply to `/app/applet`. A missing `.git` directory in an exported workspace is expected; compare this export against `main` (`f91a94b` or successor repair PR).
 > - This document records workspace-level fixes and export preparation only. **Nothing in this workspace claims live social publishing, connected external accounts, or production readiness.**
 
 ---
@@ -48,13 +48,19 @@
 - `docs/deferred-migrations/commercial_ledger.sql`
 - `docs/deferred-migrations/commercial_ledger_rollback.sql`
 - `docs/deferred-migrations/production_cost_telemetry.sql`
+- `docs/deferred-migrations/production_cost_telemetry_rollback.sql`
 - `docs/deferred-migrations/character_world_continuity.sql`
+- `docs/deferred-migrations/character_world_continuity_rollback.sql`
 - `docs/deferred-migrations/telemetry_bandwidth_and_cloud_watchdog.sql`
+- `docs/deferred-migrations/telemetry_bandwidth_and_cloud_watchdog_rollback.sql`
 - `tests/exportHardeningAndFixes.test.js`
 - `CHANGES.md`
 - `MANIFEST.sha256`
 
 ### Modified Files
+- `.github/workflows/ci.yml` (`push` events compare `${{ github.event.before }}..${{ github.sha }}` instead of `origin/main..github.sha`)
+- `.github/scripts/territory-guard.mjs` (`parseApprovedDeletions` unwraps `{ schemaVersion, entries }` wrapper format)
+- `ROADMAP.md` (re-baselined offline completion note to `sql/001`–`sql/049` and `1822/1822` tests; live gates remain open)
 - `src/publishing/publishingApprovalRepository.js`
 - `src/publishing/demoPublishingApprovalRepository.js`
 - `src/publishing/hermesDelegatedPublishingDecision.js`
@@ -66,6 +72,7 @@
 - `src/publishing/distributionProfileService.js`
 - `src/publishing/postgresDistributionProfileRepository.js`
 - `src/communication/directorCommunicationService.js`
+- `tests/territoryGuard.test.js`
 - `tests/studioProductionWorkflow.test.js`
 - `tests/publishingApprovalPolicy.test.js`
 - `tests/hermesPublishingTimeout.test.js`
@@ -75,18 +82,18 @@
 
 ### Consolidated / Moved / Intentionally Left Out of Active `sql/`
 - Removed from active `sql/` and consolidated into `sql/048` & `sql/049`:
-  - `sql/050_seed_50_directors.sql` (+ `sql/rollback/050_seed_50_directors_rollback.sql`) — Director seed (`agent-22..agent-44`) folded into `sql/048`.
+  - `sql/050_seed_50_directors.sql` (+ `sql/rollback/050_seed_50_directors_rollback.sql`) — Director seed (`agent-22..agent-44`) folded into `sql/048`. *(Note: on `main` commit `f91a94b`, restoring `050` or recording approved entries in `automation/territory/approved-deletions.json` must be reconciled via PR in Git.)*
   - `sql/054_distribution_profiles_capabilities_and_shared_quotas.sql` — folded cleanly into `sql/049` with `'shorts'` eliminated from initial CHECK constraints.
   - `sql/055_six_destination_slots_and_director_brain.sql` — destination widening, Director brain table, approval status expansion (`ESCALATED_PAUSED`/`ESCALATE_PAUSE`), and 50x6 unconfigured slots folded into `sql/048`.
-- Deferred from active `sql/` and relocated unnumbered into `docs/deferred-migrations/` (not needed for the first JARVIS episode or 6-destination rollout; existing JS analytics/stores degrade cleanly via missing-table guards or in-memory adapters):
+- Deferred from active `sql/` and relocated unnumbered into `docs/deferred-migrations/` with matching rollback scripts for all five (not needed for the first JARVIS episode or 6-destination rollout; Owner assigns `sql/` numbers upon promotion):
   - `sql/048_ecc_engineering_queue.sql` (+ `sql/rollback/048_ecc_engineering_queue_rollback.sql`) -> `docs/deferred-migrations/ecc_engineering_queue.sql` (+ `ecc_engineering_queue_rollback.sql`)
   - `sql/049_commercial_ledger.sql` (+ `sql/rollback/049_commercial_ledger_rollback.sql`) -> `docs/deferred-migrations/commercial_ledger.sql` (+ `commercial_ledger_rollback.sql`)
-  - `sql/051_production_cost_telemetry.sql` -> `docs/deferred-migrations/production_cost_telemetry.sql`
-  - `sql/052_character_world_continuity.sql` -> `docs/deferred-migrations/character_world_continuity.sql`
-  - `sql/053_telemetry_bandwidth_and_cloud_watchdog.sql` -> `docs/deferred-migrations/telemetry_bandwidth_and_cloud_watchdog.sql`
+  - `sql/051_production_cost_telemetry.sql` -> `docs/deferred-migrations/production_cost_telemetry.sql` (+ `production_cost_telemetry_rollback.sql`)
+  - `sql/052_character_world_continuity.sql` -> `docs/deferred-migrations/character_world_continuity.sql` (+ `character_world_continuity_rollback.sql`)
+  - `sql/053_telemetry_bandwidth_and_cloud_watchdog.sql` -> `docs/deferred-migrations/telemetry_bandwidth_and_cloud_watchdog.sql` (+ `telemetry_bandwidth_and_cloud_watchdog_rollback.sql`)
 - Left untouched:
   - `sql/001` through `sql/047` (strictly immutable per contract rule R1).
-  - `app/**` (absent from this workspace; cannot be inspected, edited, or checksummed here).
+  - `app/**` does not exist on `main` (deleted in commit `d1ab23c`).
 
 ---
 

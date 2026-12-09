@@ -443,16 +443,25 @@ test("Item 5: sql/ has 001..049 sequential migrations with rollbacks and deferre
   const deferredFiles = (await fs.readdir("docs/deferred-migrations")).sort();
   for (const name of [
     "character_world_continuity.sql",
+    "character_world_continuity_rollback.sql",
     "commercial_ledger.sql",
+    "commercial_ledger_rollback.sql",
     "ecc_engineering_queue.sql",
+    "ecc_engineering_queue_rollback.sql",
     "production_cost_telemetry.sql",
+    "production_cost_telemetry_rollback.sql",
     "telemetry_bandwidth_and_cloud_watchdog.sql",
+    "telemetry_bandwidth_and_cloud_watchdog_rollback.sql",
   ]) {
-    assert.ok(deferredFiles.includes(name), `Missing deferred migration ${name}`);
+    assert.ok(deferredFiles.includes(name), `Missing deferred migration or rollback ${name}`);
   }
   assert.equal(
     deferredFiles.some((f) => /^\d+_/.test(f)),
     false,
     "Deferred migration files must not have numbered prefixes"
   );
+
+  const ciWorkflow = await fs.readFile(".github/workflows/ci.yml", "utf8");
+  assert.match(ciWorkflow, /github\.event_name.*push/);
+  assert.match(ciWorkflow, /github\.event\.before/);
 });
