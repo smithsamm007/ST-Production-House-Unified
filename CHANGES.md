@@ -60,7 +60,8 @@
 ### Modified Files
 - `.github/workflows/ci.yml` (`push` events compare `${{ github.event.before }}..${{ github.sha }}` instead of `origin/main..github.sha`)
 - `.github/scripts/territory-guard.mjs` (`parseApprovedDeletions` unwraps `{ schemaVersion, entries }` wrapper format)
-- `ROADMAP.md` (re-baselined offline completion note to `sql/001`–`sql/049` and `1822/1822` tests; live gates remain open)
+- `automation/territory/approved-deletions.json` (documented deletion approval entries for `sql/050_seed_50_directors.sql` and `sql/rollback/050_seed_50_directors_rollback.sql` per `docs/TERRITORY_GUARD.md`)
+- `ROADMAP.md` (re-baselined offline completion note; live gates remain open)
 - `src/publishing/publishingApprovalRepository.js`
 - `src/publishing/demoPublishingApprovalRepository.js`
 - `src/publishing/hermesDelegatedPublishingDecision.js`
@@ -107,3 +108,17 @@ Several pre-existing tests conflicted directly with the requested behavior chang
 4. `tests/hermesPublishingApproval.integration.js`: Updated `registerPolicy` setup to pass `{ permitsLivePublishing: true, explicitOwnerAction: true }` and updated Tests G & L (missing/revoked policy after 5h) from `HERMES_REJECTED` to `ESCALATED_PAUSED` (`escalatedPaused: 1`). *(Skipped in this sandbox because `POSTGRES_TEST_URL` / `DATABASE_URL` is unset.)*
 5. `tests/sixDestinationsAndDirectorBrain.test.js`: Previously read `sql/055_six_destination_slots_and_director_brain.sql`. Updated to verify consolidated `sql/048_six_destinations_and_director_brain.sql` and `sql/049_distribution_profiles_and_shared_quotas.sql`.
 6. `tests/directorsRegistry50.test.js`: Previously asserted `res.appliedCount >= 50`. Consolidated `sql/001`–`sql/049` contains `49` migrations, so the lower bound was updated to `>= 49` while preserving exact equality with the active `sql/` count.
+
+---
+
+## 4. Option A Cloud Deployment Readiness Hardening (Post-Merge Sync)
+
+1. **`docker-compose.yml` & `.env.example`:**
+   - Bound `control-plane` host port safely via `${STPH_BIND_HOST:-127.0.0.1}:${PORT:-3000}:3000` (and MinIO ports `9000`/`9001` to `127.0.0.1`) so TLS reverse proxies (Caddy, Cloudflare Tunnel, or Tailscale) front port `3000` instead of exposing raw HTTP on `0.0.0.0`.
+   - Passed `BOOTSTRAP_OWNER_EMAIL`, `BOOTSTRAP_OWNER_PASSWORD`, `STPH_SECRET_MANAGER_VAULT_TOKEN`, `STPH_REQUIRE_SECRET_MANAGER`, `STPH_ALLOW_INTERNAL_HTTP`, `STPH_OBJECT_STORAGE_PREFIX`, and `STPH_OBJECT_STORAGE_FORCE_PATH_STYLE` cleanly into runtime containers.
+   - Added optional persistent HashiCorp Vault service (`vault` using multi-arch `hashicorp/vault:1.18`, `profiles: ["vault"]`, `127.0.0.1:8200`, `stph_vault_data` volume, memory cap, and log rotation).
+2. **Internal Compose Vault DNS Opt-In (`src/credentials/vaultSecretManagerAdapter.js`, `src/credentials/oauthSecretManagerAdapter.js`):**
+   - Aligned Vault address validation with `envContract.js` R3 rules: single-label internal Compose DNS hosts (e.g. `vault:8200`) are accepted over HTTP strictly when `STPH_ALLOW_INTERNAL_HTTP=1`, while external/dotted HTTP hosts and un-opted configurations continue to fail closed.
+3. **Runbook & State Alignment (`docs/deployment/CLOUD_RUNTIME_G12.md`, `docs/EXECUTION_STATE.md`):**
+   - Fixed `cloud_watchdog_heartbeats` SQL queries (`instance_id`, `control_plane_ready`, `database_healthy`, `object_storage_status`, `reclaimed_job_leases`, `recovered_director_tasks`, `stalled_jobs_detected`, `dead_letter_jobs_detected`, `checked_at`) and updated migration references to active `sql/001`–`sql/049` + deferred telemetry/watchdog promotions.
+   - Added regression coverage in `tests/cloudRuntimeG12.test.js`.

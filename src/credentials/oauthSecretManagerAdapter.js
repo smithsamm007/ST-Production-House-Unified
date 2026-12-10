@@ -100,10 +100,10 @@ function loadVaultAdapterConfig(env = process.env) {
 }
 
 /** Honest pre-check used by status surfaces: is an adapter declared at all? */
-export function isSecretManagerConfigured(config = loadSecretManagerConfig()) {
+export function isSecretManagerConfigured(config = loadSecretManagerConfig(), env = process.env) {
   if (config.kind === "builtin-env") return true;
   if (config.kind === "vault-http") {
-    return isVaultAdapterConfigured(loadVaultAdapterConfig());
+    return isVaultAdapterConfigured(loadVaultAdapterConfig(env), env);
   }
   if (config.kind === "custom") return Boolean(config.customModule);
   return false;
@@ -227,7 +227,7 @@ export function createBuiltinEnvSecretManager({ seedVars = [], env = process.env
  */
 export async function loadConfiguredSecretManager(env = process.env) {
   const config = loadSecretManagerConfig(env);
-  if (!isSecretManagerConfigured(config)) return null;
+  if (!isSecretManagerConfigured(config, env)) return null;
 
   if (config.kind === "builtin-env") {
     return guardSecretManagerAdapter(createBuiltinEnvSecretManager({ seedVars: config.seedVars, env }));
@@ -242,6 +242,7 @@ export async function loadConfiguredSecretManager(env = process.env) {
       mount: vaultConfig.mount,
       token: vaultConfig.token,
       tokenFile: vaultConfig.tokenFile,
+      allowInternalHttp: env.STPH_ALLOW_INTERNAL_HTTP === "1",
     }));
   }
 

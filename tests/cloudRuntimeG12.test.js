@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 
 import {
   S3ObjectStorageAdapter,
@@ -12,6 +14,15 @@ import {
 import { assertValidRuntimeEnv, validateRuntimeEnv } from "../src/runtime/envContract.js";
 import { runWatchdogCycle } from "../src/runtime/watchdogEntrypoint.js";
 import { runSchedulerCycle } from "../src/runtime/schedulerEntrypoint.js";
+import {
+  isVaultAdapterConfigured,
+  loadVaultAdapterConfig,
+} from "../src/credentials/vaultSecretManagerAdapter.js";
+import {
+  isSecretManagerConfigured,
+  loadSecretManagerConfig,
+  loadConfiguredSecretManager,
+} from "../src/credentials/oauthSecretManagerAdapter.js";
 
 test("G12 Object Storage: enforces HTTPS-only endpoints, fail-closed unconfigured behavior, and Rule 15 keys", () => {
   assert.throws(
@@ -302,4 +313,73 @@ test("G12 Watchdog & Scheduler Cycles: automatic job/director lease recovery, he
     () => runSchedulerCycle({ db: null }),
     (err) => err.code === "SCHEDULER_DATABASE_REQUIRED"
   );
+});
+
+test("G12 Option A Deployment Readiness: internal Vault DNS gate, Compose wiring, and CLOUD_RUNTIME_G12 schema accuracy", async () => {
+  const internalVaultEnv = {
+    STPH_SECRET_MANAGER_ADAPTER: "vault-http",
+    STPH_SECRET_MANAGER_VAULT_ADDRESS: "http://vault:8200",
+    STPH_SECRET_MANAGER_VAULT_TOKEN: "test-token-value",
+  };
+  assert.equal(
+    isVaultAdapterConfigured(loadVaultAdapterConfig(internalVaultEnv), internalVaultEnv),
+    false,
+    "single-label internal HTTP Vault address must fail closed without STPH_ALLOW_INTERNAL_HTTP=1"
+  );
+  assert.equal(
+    isSecretManagerConfigured(loadSecretManagerConfig(internalVaultEnv), internalVaultEnv),
+    false
+  );
+
+  const optedInInternalEnv = { ...internalVaultEnv, STPH_ALLOW_INTERNAL_HTTP: "1" };
+  assert.equal(
+    isVaultAdapterConfigured(loadVaultAdapterConfig(optedInInternalEnv), optedInInternalEnv),
+    true
+  );
+  assert.equal(
+    isSecretManagerConfigured(loadSecretManagerConfig(optedInInternalEnv), optedInInternalEnv),
+    true
+  );
+  const manager = await loadConfiguredSecretManager(optedInInternalEnv);
+  assert.equal(manager.nonDurable, false);
+  assert.match(manager.label, /vault-http/);
+
+  const dottedInternalEnv = {
+    STPH_SECRET_MANAGER_ADAPTER: "vault-http",
+    STPH_SECRET_MANAGER_VAULT_ADDRESS: "http://vault.internal:8200",
+    STPH_SECRET_MANAGER_VAULT_TOKEN: "test-token-value",
+    STPH_ALLOW_INTERNAL_HTTP: "1",
+  };
+  assert.equal(
+    isVaultAdapterConfigured(loadVaultAdapterConfig(dottedInternalEnv), dottedInternalEnv),
+    false,
+    "dotted non-loopback HTTP hosts remain rejected even when STPH_ALLOW_INTERNAL_HTTP=1"
+  );
+
+  const compose = readFileSync(path.join(process.cwd(), "docker-compose.yml"), "utf8");
+  assert.match(compose, /\$\{STPH_BIND_HOST:-127\.0\.0\.1\}:\$\{PORT:-3000\}:3000/);
+  assert.match(compose, /BOOTSTRAP_OWNER_EMAIL:/);
+  assert.match(compose, /BOOTSTRAP_OWNER_PASSWORD:/);
+  assert.match(compose, /STPH_OBJECT_STORAGE_FORCE_PATH_STYLE:/);
+  assert.match(compose, /profiles:\s*\["vault"\]/);
+  assert.match(compose, /image:\s*hashicorp\/vault:1\.18/);
+
+  const g12Doc = readFileSync(path.join(process.cwd(), "docs/deployment/CLOUD_RUNTIME_G12.md"), "utf8");
+  for (const staleIdentifier of [
+    "watchdog_instance_id",
+    "object_storage_ready",
+    "stalled_jobs_count",
+    "dlq_jobs_count",
+    "recorded_at",
+    "\"appliedCount\":53",
+    "sql/001..053",
+  ]) {
+    assert.equal(
+      g12Doc.includes(staleIdentifier),
+      false,
+      `CLOUD_RUNTIME_G12.md must not reference stale identifier ${staleIdentifier}`
+    );
+  }
+  assert.ok(g12Doc.includes("sql/001..049"));
+  assert.ok(g12Doc.includes("instance_id, control_plane_ready, database_healthy, object_storage_status"));
 });

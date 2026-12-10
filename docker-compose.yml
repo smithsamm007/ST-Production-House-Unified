@@ -5,8 +5,10 @@
 # (never hardcode real secrets in this file — Rule 17).
 #
 # Usage:
-#   Core stack (managed external S3 such as Cloudflare R2 or Backblaze B2):
+#   Core stack (managed external S3 such as Backblaze B2 or Cloudflare R2):
 #     docker compose up -d
+#   With persistent HashiCorp Vault container (recommended before OAuth enrollment):
+#     docker compose --profile vault up -d
 #   With optional local self-hosted MinIO S3 profile for staging/VPS:
 #     docker compose --profile local-s3 up -d
 
@@ -63,7 +65,7 @@ services:
       migrate:
         condition: service_completed_successfully
     ports:
-      - "${PORT:-3000}:3000"
+      - "${STPH_BIND_HOST:-127.0.0.1}:${PORT:-3000}:3000"
     environment:
       NODE_ENV: production
       HOST: 0.0.0.0
@@ -76,17 +78,24 @@ services:
       STPH_DIRECTOR_WORKERS: "0"
       STPH_ENABLE_SCHEDULE_TRIGGER: "0"
       TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}
+      BOOTSTRAP_OWNER_EMAIL: ${BOOTSTRAP_OWNER_EMAIL:-}
+      BOOTSTRAP_OWNER_PASSWORD: ${BOOTSTRAP_OWNER_PASSWORD:-}
       SESSION_SECRET_REF: ${SESSION_SECRET_REF:-}
       MFA_ENCRYPTION_KEY: ${MFA_ENCRYPTION_KEY:-}
       STPH_SECRET_MANAGER_ADAPTER: ${STPH_SECRET_MANAGER_ADAPTER:-}
       STPH_SECRET_MANAGER_VAULT_ADDRESS: ${STPH_SECRET_MANAGER_VAULT_ADDRESS:-}
       STPH_SECRET_MANAGER_VAULT_MOUNT: ${STPH_SECRET_MANAGER_VAULT_MOUNT:-secret}
+      STPH_SECRET_MANAGER_VAULT_TOKEN: ${STPH_SECRET_MANAGER_VAULT_TOKEN:-}
       STPH_SECRET_MANAGER_VAULT_TOKEN_FILE: ${STPH_SECRET_MANAGER_VAULT_TOKEN_FILE:-}
+      STPH_REQUIRE_SECRET_MANAGER: ${STPH_REQUIRE_SECRET_MANAGER:-}
+      STPH_ALLOW_INTERNAL_HTTP: ${STPH_ALLOW_INTERNAL_HTTP:-}
       STPH_OBJECT_STORAGE_ENDPOINT: ${STPH_OBJECT_STORAGE_ENDPOINT:-}
       STPH_OBJECT_STORAGE_BUCKET: ${STPH_OBJECT_STORAGE_BUCKET:-}
       STPH_OBJECT_STORAGE_REGION: ${STPH_OBJECT_STORAGE_REGION:-auto}
       STPH_OBJECT_STORAGE_ACCESS_KEY_ID: ${STPH_OBJECT_STORAGE_ACCESS_KEY_ID:-}
       STPH_OBJECT_STORAGE_SECRET_ACCESS_KEY: ${STPH_OBJECT_STORAGE_SECRET_ACCESS_KEY:-}
+      STPH_OBJECT_STORAGE_PREFIX: ${STPH_OBJECT_STORAGE_PREFIX:-stph}
+      STPH_OBJECT_STORAGE_FORCE_PATH_STYLE: ${STPH_OBJECT_STORAGE_FORCE_PATH_STYLE:-1}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       ALLOW_LIVE_PUBLISHING: ${ALLOW_LIVE_PUBLISHING:-false}
       DEFAULT_PUBLISHING_MODE: ${DEFAULT_PUBLISHING_MODE:-private}
@@ -148,12 +157,22 @@ services:
       STPH_WORKER_CONCURRENCY: ${STPH_WORKER_CONCURRENCY:-1}
       STPH_WORKER_LEASE_SECONDS: ${STPH_WORKER_LEASE_SECONDS:-120}
       STPH_WORKER_POLL_MS: ${STPH_WORKER_POLL_MS:-5000}
+      STPH_SECRET_MANAGER_ADAPTER: ${STPH_SECRET_MANAGER_ADAPTER:-}
+      STPH_SECRET_MANAGER_VAULT_ADDRESS: ${STPH_SECRET_MANAGER_VAULT_ADDRESS:-}
+      STPH_SECRET_MANAGER_VAULT_MOUNT: ${STPH_SECRET_MANAGER_VAULT_MOUNT:-secret}
+      STPH_SECRET_MANAGER_VAULT_TOKEN: ${STPH_SECRET_MANAGER_VAULT_TOKEN:-}
+      STPH_SECRET_MANAGER_VAULT_TOKEN_FILE: ${STPH_SECRET_MANAGER_VAULT_TOKEN_FILE:-}
+      STPH_REQUIRE_SECRET_MANAGER: ${STPH_REQUIRE_SECRET_MANAGER:-}
+      STPH_ALLOW_INTERNAL_HTTP: ${STPH_ALLOW_INTERNAL_HTTP:-}
       STPH_OBJECT_STORAGE_ENDPOINT: ${STPH_OBJECT_STORAGE_ENDPOINT:-}
       STPH_OBJECT_STORAGE_BUCKET: ${STPH_OBJECT_STORAGE_BUCKET:-}
       STPH_OBJECT_STORAGE_REGION: ${STPH_OBJECT_STORAGE_REGION:-auto}
       STPH_OBJECT_STORAGE_ACCESS_KEY_ID: ${STPH_OBJECT_STORAGE_ACCESS_KEY_ID:-}
       STPH_OBJECT_STORAGE_SECRET_ACCESS_KEY: ${STPH_OBJECT_STORAGE_SECRET_ACCESS_KEY:-}
+      STPH_OBJECT_STORAGE_PREFIX: ${STPH_OBJECT_STORAGE_PREFIX:-stph}
+      STPH_OBJECT_STORAGE_FORCE_PATH_STYLE: ${STPH_OBJECT_STORAGE_FORCE_PATH_STYLE:-1}
       STPH_REQUIRE_OBJECT_STORAGE: ${STPH_REQUIRE_OBJECT_STORAGE:-0}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
 
   watchdog:
     build:
@@ -183,6 +202,29 @@ services:
       STPH_OBJECT_STORAGE_REGION: ${STPH_OBJECT_STORAGE_REGION:-auto}
       STPH_OBJECT_STORAGE_ACCESS_KEY_ID: ${STPH_OBJECT_STORAGE_ACCESS_KEY_ID:-}
       STPH_OBJECT_STORAGE_SECRET_ACCESS_KEY: ${STPH_OBJECT_STORAGE_SECRET_ACCESS_KEY:-}
+      STPH_OBJECT_STORAGE_PREFIX: ${STPH_OBJECT_STORAGE_PREFIX:-stph}
+      STPH_OBJECT_STORAGE_FORCE_PATH_STYLE: ${STPH_OBJECT_STORAGE_FORCE_PATH_STYLE:-1}
+
+  vault:
+    image: hashicorp/vault:1.18
+    profiles: ["vault"]
+    restart: unless-stopped
+    logging: *default-logging
+    mem_limit: ${VAULT_MEM_LIMIT:-256m}
+    cap_add:
+      - IPC_LOCK
+    command: ["server"]
+    environment:
+      VAULT_LOCAL_CONFIG: '{"storage":{"file":{"path":"/vault/file"}},"listener":[{"tcp":{"address":"0.0.0.0:8200","tls_disable":true}}],"default_lease_ttl":"168h","max_lease_ttl":"720h","disable_mlock":true,"ui":false}'
+    ports:
+      - "127.0.0.1:${VAULT_PORT:-8200}:8200"
+    volumes:
+      - stph_vault_data:/vault/file
+    healthcheck:
+      test: ["CMD-SHELL", "vault status >/dev/null 2>&1 || [ $$? -eq 2 ]"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
 
   minio:
     image: minio/minio:RELEASE.2025-02-28T09-55-16Z
@@ -193,12 +235,13 @@ services:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Set MINIO_ROOT_USER when local-s3 profile is active}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Set MINIO_ROOT_PASSWORD when local-s3 profile is active}
     ports:
-      - "9000:9000"
-      - "9001:9001"
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
     volumes:
       - stph_minio_data:/data
 
 volumes:
   stph_pgdata:
   stph_media_scratch:
+  stph_vault_data:
   stph_minio_data:

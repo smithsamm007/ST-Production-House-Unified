@@ -113,18 +113,20 @@ export function loadVaultAdapterConfig(env = process.env) {
  * Honest pre-check: is the vault-http adapter fully configured? Partial
  * configuration (address without a token source, etc.) is NOT configuration.
  */
-export function isVaultAdapterConfigured(config = loadVaultAdapterConfig()) {
+export function isVaultAdapterConfigured(config = loadVaultAdapterConfig(), env = process.env) {
   if (!config.address || !config.mount) return false;
   if (!config.token && !config.tokenFile) return false;
   try {
-    validateVaultAddress(config.address);
+    validateVaultAddress(config.address, {
+      allowInternalHttp: env?.STPH_ALLOW_INTERNAL_HTTP === "1",
+    });
     return true;
   } catch {
     return false;
   }
 }
 
-function validateVaultAddress(address) {
+function validateVaultAddress(address, { allowInternalHttp = false } = {}) {
   if (typeof address !== "string" || address.length === 0 || address.length > 512) {
     throw fail("SECRET_MANAGER_ADAPTER_INVALID", "vault address invalid");
   }
@@ -134,10 +136,13 @@ function validateVaultAddress(address) {
   } catch {
     throw fail("SECRET_MANAGER_ADAPTER_INVALID", "vault address not a URL");
   }
-  const loopback = ["localhost", "127.0.0.1", "[::1]"].includes(parsed.hostname);
-  if (parsed.protocol !== "https:" && !loopback) {
-    // Production custody must be HTTPS; loopback http is for local dev only
-    // (mirrors the repository's existing lint exclusions).
+  const host = parsed.hostname.toLowerCase();
+  const loopback = ["localhost", "127.0.0.1", "[::1]"].includes(host);
+  const isSingleLabelInternalHost = !host.includes(".") && /^[a-z0-9-]+$/.test(host);
+  const internalHttpAllowed = Boolean(allowInternalHttp) && isSingleLabelInternalHost;
+  if (parsed.protocol !== "https:" && !loopback && !internalHttpAllowed) {
+    // Production custody must be HTTPS; loopback or explicit single-label internal
+    // bridge DNS (when STPH_ALLOW_INTERNAL_HTTP=1) are the only HTTP exceptions.
     throw fail("SECRET_MANAGER_ADAPTER_INVALID", "vault address must be https");
   }
   if (parsed.username || parsed.password) {
@@ -218,8 +223,9 @@ export function createVaultSecretManager({
   tokenFile,
   transport,
   timeoutMs = DEFAULT_TIMEOUT_MS,
+  allowInternalHttp = process.env.STPH_ALLOW_INTERNAL_HTTP === "1",
 } = {}) {
-  const base = validateVaultAddress(address);
+  const base = validateVaultAddress(address, { allowInternalHttp });
   if (!mount || typeof mount !== "string" || !/^[a-z0-9-]{1,50}$/.test(mount)) {
     throw fail("SECRET_MANAGER_ADAPTER_INVALID", "vault mount invalid");
   }

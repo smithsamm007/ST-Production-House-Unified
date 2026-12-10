@@ -2,7 +2,7 @@
 
 > **Executive Authority:** `Owner (Shubham Tayal) → ECC (Chief Engineering Executive) → FORGE / Coding Agents` (Operational coordination: `HERMES`)  
 > **Honesty Contract (`AGENTS.md` Rules 1–3):** No offline artifact or dry run may be reported as live cloud proof.  
-> **Current Highest Earned Lifecycle State:** `IMPLEMENTED` + `OFFLINE VERIFIED` + `OWNER READY` (`OWNER PROVISIONED` through `OWNER ACCEPTED` remain **NOT YET MET** until the Owner approves an architecture and provisions cloud infrastructure).
+> **Current Highest Earned Lifecycle State:** `IMPLEMENTED` + `OFFLINE VERIFIED` + `OWNER READY` (Owner selected **Option A: OCI Always Free Ampere A1 + Backblaze B2 Private Bucket**; `OWNER PROVISIONED` through `OWNER ACCEPTED` remain **NOT YET MET** until the Owner provisions the OCI VM and B2 bucket).
 
 ---
 
@@ -12,10 +12,10 @@ ST Production House strictly separates nine progressive lifecycle states. No gat
 
 | State Label | Meaning | Current Status |
 |---|---|---|
-| `IMPLEMENTED` | Code, migrations (`sql/001..053`), separated entrypoints, Docker/Compose topology, S3 adapter, and G12 verifier CLI exist in the repo. | **ACHIEVED** |
+| `IMPLEMENTED` | Code, active migrations (`sql/001..049`) + deferred telemetry/watchdog SQL (`docs/deferred-migrations/`), separated entrypoints, Docker/Compose topology (including `--profile vault`), S3 adapter, and G12 verifier CLI exist in the repo. | **ACHIEVED** |
 | `OFFLINE VERIFIED` | Offline lint, TypeScript check, certifier, unit tests, `env:check`, and placeholder media smoke pass in the workspace. | **ACHIEVED** |
-| `OWNER READY` | Cloud architectures compared against official docs, recommended topology selected, Owner vs ECC checklist & 14-step copy-paste runbook prepared. | **ACHIEVED** |
-| `OWNER PROVISIONED` | Owner has created the cloud host / database / private S3 bucket and placed credentials securely on the host or Vault (never in Git/chat). | **PENDING OWNER** |
+| `OWNER READY` | Cloud architectures compared against official docs, **Option A** selected, Owner vs ECC checklist & 14-step copy-paste runbook prepared. | **ACHIEVED** |
+| `OWNER PROVISIONED` | Owner has created the OCI Ampere A1 host + private Backblaze B2 bucket and placed credentials securely on the host or Vault (never in Git/chat). | **PENDING OWNER** |
 | `DEPLOYED` | Containers built and running on persistent cloud infrastructure; `/api/health` and `/api/ready` pass remotely over HTTPS. | **NOT YET MET** |
 | `INTEGRATED` | Live PostgreSQL 15+ (`npm run migrate` 001–053 + `npm run test:integration`), backup/restore drill, and `npm run verify:storage` S3 SHA-256 round-trip pass on cloud. | **NOT YET MET** |
 | `RECOVERY VERIFIED` | Live worker `SIGKILL` + restart drill passes without lost jobs, corrupted checkpoints, or duplicate logical Reels; recorded in `cloud_watchdog_heartbeats`. | **NOT YET MET** |
@@ -31,22 +31,22 @@ ST Production House strictly separates nine progressive lifecycle states. No gat
   - Control Plane (`server.js` / `Dockerfile` target `control-plane`): Owner Console (`dist/`) + REST API (`/api/*`, `/api/health`, `/api/ready`), with `STPH_ENABLE_WORKERS=0`, `STPH_DIRECTOR_WORKERS=0`, `STPH_ENABLE_SCHEDULE_TRIGGER=0`.
   - Independent Scheduler (`src/runtime/schedulerEntrypoint.js`, `npm run start:scheduler`): Director schedules, 5-hour HERMES approval deadline gate, notification outbox, daily reports.
   - Independent Media Worker (`src/runtime/workerEntrypoint.js`, `npm run start:worker`, `Dockerfile` target `media-worker`): installs `ffmpeg` (`ffprobe` included) + `espeak-ng`, runs `ProductionWorkerLoop` + `DirectorWorkerRuntime`, writes checkpoints (M7) and uploads artifacts via S3 adapter (M6).
-  - Independent Watchdog & Reconciler (`src/runtime/watchdogEntrypoint.js`, `npm run start:watchdog`): reclaims expired `jobs` & `director_tasks` leases on PostgreSQL clock time, probes `/api/ready` and S3 `headBucket()`, records durable heartbeats in `cloud_watchdog_heartbeats` (`sql/053`).
+  - Independent Watchdog & Reconciler (`src/runtime/watchdogEntrypoint.js`, `npm run start:watchdog`): reclaims expired `jobs` & `director_tasks` leases on PostgreSQL clock time, probes `/api/ready` and S3 `headBucket()`, and inserts durable heartbeats into `cloud_watchdog_heartbeats` once the two deferred telemetry/watchdog migrations (`docs/deferred-migrations/production_cost_telemetry.sql` + `telemetry_bandwidth_and_cloud_watchdog.sql`) are promoted; before promotion, cycles continue emitting structured stdout heartbeats and reporting `WATCHDOG_HEARTBEAT_PERSIST_FAILED` honestly.
 - **Environment Fail-Closed Contract (`src/runtime/envContract.js`, `npm run env:check`):**
   - Refuses `STPH_DEMO_STORAGE=1` under `NODE_ENV=production`.
   - Requires PostgreSQL configuration for `migrate`, `scheduler`, `worker`, `watchdog`, and strict `control-plane`.
-  - Enforces HTTPS on S3 and remote control-plane URLs (R3), allowing explicit loopback or single-label internal Compose service DNS only when `STPH_ALLOW_INTERNAL_HTTP=1`.
+  - Enforces HTTPS on S3, Vault, and remote control-plane URLs (R3), allowing explicit loopback or single-label internal Compose service DNS only when `STPH_ALLOW_INTERNAL_HTTP=1`.
 - **Zero-Dependency S3 Storage Adapter (`src/storage/objectStorage.js` + `scripts/verify_object_storage_roundtrip.mjs`):**
   - AWS SigV4 signing using `node:crypto` & `fetch` (Backblaze B2, Cloudflare R2, MinIO).
   - Computes and verifies SHA-256 on upload and download (`putObject`, `getObjectAndVerify`), counts transfer bandwidth bytes, exposes `headBucket()` and `deleteObject()`, and supports restart persistence probes (`npm run verify:storage`).
-- **Bandwidth Telemetry & Watchdog Schema (`sql/053_telemetry_bandwidth_and_cloud_watchdog.sql`):**
-  - Adds `bandwidth_bytes` to `production_cost_telemetry` and creates `cloud_watchdog_heartbeats`.
+- **Bandwidth Telemetry & Watchdog Schema (`docs/deferred-migrations/production_cost_telemetry.sql` + `telemetry_bandwidth_and_cloud_watchdog.sql`):**
+  - Deferred unnumbered schemas ready to promote sequentially after `sql/049` (for `production_cost_telemetry.bandwidth_bytes` and `cloud_watchdog_heartbeats`) during Stage 3 / G12 DB persistence activation.
 - **Container & Compose Hardening (`Dockerfile`, `.dockerignore`, `docker-compose.yml`):**
-  - 4 purpose-built targets, bounded `json-file` logging (`max-size: 10m`, `max-file: 5`), configurable `mem_limit` ceilings, internal healthchecks, `migrate` dependency ordering, optional `local-s3` MinIO profile.
+  - 4 purpose-built targets, bounded `json-file` logging (`max-size: 10m`, `max-file: 5`), configurable `mem_limit` ceilings, `127.0.0.1` default host port binding (`STPH_BIND_HOST`), internal healthchecks, `migrate` dependency ordering, optional `vault` profile (`hashicorp/vault:1.18`), and optional `local-s3` MinIO profile.
 
 ### Honest Live Gaps Blocking Completion
 - Sandbox lacks `.git`, `gh`, `docker`, `docker compose`, PostgreSQL 15+ server, `espeak-ng`, live S3 bucket, HashiCorp Vault, and external HTTPS ingress.
-- `npm run test:integration` fails (`48 tests: 5 pass, 34 fail, 9 skipped`) because no PG15+ instance is provisioned.
+- `npm run test:integration` fails (`49 tests: 6 pass, 34 fail, 9 skipped`) because no PG15+ instance is provisioned.
 - Live cloud CPU/RAM burn-in, network bandwidth telemetry (`production_cost_telemetry`), M6 real S3 round-trip, M7 live worker kill/restart recovery, and 24-hour unattended uptime (`C12`) have **never executed** yet.
 
 ---
@@ -94,7 +94,7 @@ Every free-first cloud option below was evaluated against ST's concrete runtime 
    6. *Upgrade / Overage Behavior:* Without a card, B2 enforces free-tier caps cleanly rather than charging unexpectedly; configurable daily caps & alerts in B2 UI.
    7. *Data Persistence:* Multi-region/erasure-coded object durability (`>99.999999999%` class).
    8. *Cold Start / Sleep Behavior:* None (always-available HTTPS API).
-   9. *Bandwidth / Egress Accounting:* `src/storage/objectStorage.js` tracks `bytesUploaded` / `bytesDownloaded` into `production_cost_telemetry.bandwidth_bytes` (`sql/053`). Keep downloadable artifacts conservative (<30 GB/mo egress when 10 GB is stored).
+   9. *Bandwidth / Egress Accounting:* `src/storage/objectStorage.js` tracks `bytesUploaded` / `bytesDownloaded` for `production_cost_telemetry.bandwidth_bytes` (`docs/deferred-migrations/telemetry_bandwidth_and_cloud_watchdog.sql`). Keep downloadable artifacts conservative (<30 GB/mo egress when 10 GB is stored).
    10. *Operational Complexity:* Very low (create 1 private bucket + 1 restricted App Key in web console).
    11. *Migration / Exit Path:* Standard S3 key layout (`stph/owners/<ownerId>/directors/<directorId>/...`), portable to Cloudflare R2 or MinIO by swapping env vars.
 
@@ -110,7 +110,7 @@ Every free-first cloud option below was evaluated against ST's concrete runtime 
    2. *Official Free Quota:* **500 MB** database size, **5 GB** uncached + 5 GB cached egress/month.
    3. *Card/Billing Requirement:* **Zero credit card required**. Automatic soft spending cap prevents accidental billing.
    4. *Pause Risk:* Free project pauses after **7 consecutive days of inactivity** — an active scheduler/control-plane keeps it awake, so monitor pause behavior in Supabase Dashboard.
-   5. *Storage Ceiling Risk:* 500 MB fills quickly if large JSON payloads, raw logs, or frequent `cloud_watchdog_heartbeats` accumulate indefinitely; requires periodic retention pruning (`DELETE FROM cloud_watchdog_heartbeats WHERE recorded_at < now() - interval '30 days'`).
+   5. *Storage Ceiling Risk:* 500 MB fills quickly if large JSON payloads, raw logs, or frequent `cloud_watchdog_heartbeats` accumulate indefinitely; requires periodic retention pruning (`DELETE FROM cloud_watchdog_heartbeats WHERE checked_at < now() - interval '30 days';`).
    6. *Connection Pooling Note:* Use Direct/Session pooler endpoint (port 5432 or Session Pooler) so PostgreSQL `SET LOCAL` / advisory-lock lease queries and `runMigrations()` behave deterministically (`PGSSLMODE=require`).
 
 5. **Why Neon Free, Render Free, Koyeb Free & Cloud Run Alone Are Rejected for Persistent Cloud Runtime**
@@ -167,7 +167,7 @@ If Owner **declines credit-card verification** on OCI **or** OCI reports regiona
 ## 5. Database, Backup, Storage & Process Design
 
 ### 5.1 Database & Backup Design (PG 15+)
-- **Migrations:** `npm run migrate` executes contiguous checksummed migrations `sql/001` through `sql/053`. Rule R1 forbids editing existing migrations.
+- **Migrations:** `npm run migrate` executes active contiguous checksummed migrations `sql/001` through `sql/049` (49 files on current `main`). Rule R1 forbids editing existing migrations. When promoting `production_cost_telemetry` and `cloud_watchdog_heartbeats` from `docs/deferred-migrations/` in Stage 3, copy `production_cost_telemetry.sql` + `telemetry_bandwidth_and_cloud_watchdog.sql` sequentially (`050`, `051`) with their matching rollbacks.
 - **Pooling & SSL:** Default `PGMAXPOOL=10`, `PGSTATEMENTTIMEOUT=30000`, `PGIDLETIMEOUT=30000`. Use `PGSSLMODE=disable` *only* over Docker's private loopback `postgres` service network on single-VM Compose; use `PGSSLMODE=require` (`PGSSL_REJECT_UNAUTHORIZED=true`) whenever PostgreSQL crosses any host/cloud network boundary.
 - **Automated Backups & Clean-Schema Restore Drill:**
   - Nightly cron on the host runs `docker compose exec -T postgres pg_dump -U stph -d stph --format=custom` piped to encrypted local/B2 object backup (`owners/system/backups/pg-YYYYMMDD.dump`) keeping the last 14 daily + 4 weekly backups.
@@ -175,18 +175,18 @@ If Owner **declines credit-card verification** on OCI **or** OCI reports regiona
 
 ### 5.2 Object Storage & Lifecycle Design (Plane 4)
 - **Private-Only Policy:** Buckets MUST block all public access. Objects are accessed only via IAM/App Key SigV4 credentials in `src/storage/objectStorage.js`.
-- **Key Layout:** `buildDirectorObjectKey` namespaces every artifact under `${STPH_OBJECT_STORAGE_PREFIX}/owners/${ownerId}/directors/${directorId}/${releaseId}/${artifactKind}/${version}/${filename}`.
-- **Tamper & Persistence Proof (M6):** Every upload computes SHA-256 (`putObject`), stores the digest, and `getObjectAndVerify` recomputes SHA-256 on download, throwing `OBJECT_STORAGE_SHA256_MISMATCH` on corruption.
+- **Key Layout:** `buildDirectorObjectKey` namespaces every artifact under `${STPH_OBJECT_STORAGE_PREFIX}/owners/${ownerId}/directors/${directorId}/releases/${releaseId}/${artifactKind}/${version}/${filename}`.
+- **Tamper & Persistence Proof (M6):** Every upload computes SHA-256 (`putObject`), stores the digest, and `getObjectAndVerify` recomputes SHA-256 on download, throwing `OBJECT_STORAGE_HASH_MISMATCH` on corruption.
 - **Free-Tier Quota Discipline:** Monitor `production_cost_telemetry.bandwidth_bytes` and bucket size. Archive/prune temporary intermediate chunk renders after final verified packaging; never store >8 GB total in a 10 GB free bucket without Owner expansion approval.
 
 ### 5.3 Independent Process Deployment Design (`docker-compose.yml`)
-- **Process Separation:** `control-plane` disables embedded workers (`STPH_ENABLE_WORKERS=0`, `STPH_DIRECTOR_WORKERS=0`, `STPH_ENABLE_SCHEDULE_TRIGGER=0`) so heavy FFmpeg renders in `worker` cannot block API health or Owner auth.
-- **Startup Dependency Chain:** `postgres` (`pg_isready` healthy) → `migrate` (`service_completed_successfully`) → `control-plane` (`/api/ready` HTTP 200 healthy) → `scheduler` & `watchdog` (and `worker` after `migrate`).
+- **Process Separation:** `control-plane` disables embedded workers (`STPH_ENABLE_WORKERS=0`, `STPH_DIRECTOR_WORKERS=0`, `STPH_ENABLE_SCHEDULE_TRIGGER=0`) so heavy FFmpeg renders in `worker` cannot block API health or Owner auth. Host port exposure defaults to `127.0.0.1:3000` (`STPH_BIND_HOST`) so unencrypted HTTP is never exposed publicly even if host firewalls allow traffic.
+- **Startup Dependency Chain:** `postgres` (`pg_isready` healthy) → `migrate` (`service_completed_successfully`) → `control-plane` (`/api/ready` HTTP 200 healthy) → `scheduler` & `watchdog` (and `worker` after `migrate`). Optional `--profile vault` starts persistent HashiCorp Vault (`hashicorp/vault:1.18`, bound on `127.0.0.1:8200` and reachable internally at `vault:8200` when `STPH_ALLOW_INTERNAL_HTTP=1`).
 - **Resource & Log Bounds (`docker-compose.yml`):**
   - Every service enforces `json-file` log rotation (`max-size: 10m`, `max-file: 5`) to prevent disk exhaustion on small cloud volumes.
-  - Default container memory limits: `postgres: 1024m`, `control-plane: 512m`, `scheduler: 384m`, `worker: 4096m`, `watchdog: 256m`.
+  - Default container memory limits: `postgres: 1024m`, `control-plane: 512m`, `scheduler: 384m`, `worker: 4096m`, `watchdog: 256m`, optional `vault: 256m`.
   - Restart policy: `restart: unless-stopped` on long-lived planes (`restart: "no"` on one-shot `migrate`).
-- **Graceful Shutdown & Lease Recovery:** All loop processes handle `SIGTERM`/`SIGINT`, drain active ticks/stages cleanly, and close PostgreSQL pools. If a worker is killed ungracefully (`SIGKILL`), `watchdog` reclaims expired DB leases (`jobs` + `director_tasks`) and logs recovery metrics in `cloud_watchdog_heartbeats`.
+- **Graceful Shutdown & Lease Recovery:** All loop processes handle `SIGTERM`/`SIGINT`, drain active ticks/stages cleanly, and close PostgreSQL pools. If a worker is killed ungracefully (`SIGKILL`), `watchdog` reclaims expired DB leases (`jobs` + `director_tasks`) and logs recovery metrics in stdout (`CLOUD_WATCHDOG_CYCLE`) and `cloud_watchdog_heartbeats` (once promoted).
 
 ---
 
@@ -195,7 +195,7 @@ If Owner **declines credit-card verification** on OCI **or** OCI reports regiona
 > **Security Rule:** NEVER paste passwords, private keys, API keys, B2 application keys, or recovery tokens into chat, Git commits, or `.env.example`. Configure them directly on the cloud host / Vault terminal.
 
 ### Part A — Owner Action Required (Manual Account & Decisions)
-- [ ] **O1. Choose Hosting Path:** Approve **Option A (OCI Always Free Ampere A1 + Backblaze B2 Private Bucket)** OR specify **Option B** (zero-card DB/storage + your own host, or approve a ~$5/mo VPS).
+- [x] **O1. Choose Hosting Path:** **Option A selected** (**OCI Always Free Ampere A1 + Backblaze B2 Private Bucket**).
 - [ ] **O2. Create Backblaze B2 Private Bucket (Zero Card):**
   1. Sign up at Backblaze B2 (`backblaze.com`), enable 2FA on your account.
   2. Create a **Private** bucket (e.g., `stph-production-media-<unique>`), keep default encryption enabled, leave Object Lock off for probe/cleanup lifecycle compatibility.
@@ -203,12 +203,12 @@ If Owner **declines credit-card verification** on OCI **or** OCI reports regiona
 - [ ] **O3. Provision Compute VM (Option A — OCI Always Free):**
   1. Sign up at Oracle Cloud Free Tier (home region near your timezone, e.g., `ap-mumbai-1` / `us-ashburn-1` / `eu-frankfurt-1`; valid credit/debit card required for $0 verification only — **do not upgrade to Paid**).
   2. Create an Ubuntu 24.04 Minimal `VM.Standard.A1.Flex` instance (**2 OCPU, 12 GB RAM, 100 GB Boot Volume** — labeled *Always Free-eligible*). Download the SSH `.key` file to your PC.
-  3. In OCI VCN **Default Security List → Ingress Rules**, allow TCP `22` (ideally from your IP only), `80`, and `443` (`0.0.0.0/0` only for 80/443 HTTPS web access).
-- [ ] **O4. (Optional) Domain & TLS Decision:** Either point a domain `A` record to the VM's public IP (for automatic Caddy HTTPS) OR use Cloudflare Tunnel / Tailscale private access for Owner Console so port 80/443 need not be public at all.
+  3. In OCI VCN **Default Security List → Ingress Rules**, allow TCP `22` (ideally from your IP only), `80`, and `443` (`0.0.0.0/0` only for 80/443 HTTPS web access — or keep `80`/`443` closed too if using Cloudflare Tunnel / Tailscale).
+- [ ] **O4. Domain & TLS Decision:** Either point a domain `A` record to the VM's public IP (for automatic Caddy HTTPS) OR use Cloudflare Tunnel / Tailscale private access for Owner Console so port 80/443 need not be public at all.
 - [ ] **O5. Create Your First Owner Login Secret Locally on VPS:** When running Step 5 below on the VPS, enter your Owner email and a strong 16+ char password directly in the SSH `.env` file (**never share in chat**), plus `GEMINI_API_KEY` if authorizing non-placeholder AI media/Director communication tests.
 
 ### Part B — ECC Engineering Implementation (Autonomous Once Host Access / Approval Granted)
-- [x] **E1.** Separated entrypoints (`control-plane`, `scheduler`, `worker`, `watchdog`), `envContract.js`, `sql/053`, `Dockerfile`, hardened `docker-compose.yml`.
+- [x] **E1.** Separated entrypoints (`control-plane`, `scheduler`, `worker`, `watchdog`), `envContract.js`, deferred watchdog/telemetry SQL, `Dockerfile`, hardened `docker-compose.yml` (including `--profile vault` and `127.0.0.1` binding).
 - [x] **E2.** Zero-dependency S3 adapter (`src/storage/objectStorage.js`) + non-destructive G12-C round-trip verifier (`scripts/verify_object_storage_roundtrip.mjs` / `npm run verify:storage`).
 - [ ] **E3.** Execute Steps 6–14 on the provisioned host (with Owner executing/authorizing SSH access), capture G12-A..G12-E evidence hashes/logs, run 24-hour stability soak, and update `docs/EXECUTION_STATE.md`.
 
@@ -219,7 +219,7 @@ If Owner **declines credit-card verification** on OCI **or** OCI reports regiona
 | Variable Name | Used By Plane(s) | Custody Method | Purpose / Safe Example (No Real Secrets) |
 |---|---|---|---|
 | `NODE_ENV` | All | `.env` | Must be `production` (forces demo-storage refusal). |
-| `HOST` / `PORT` | `control-plane` | `.env` | `0.0.0.0` / `3000`. |
+| `HOST` / `PORT` / `STPH_BIND_HOST` | `control-plane` | `.env` | `0.0.0.0` (container) / `3000` / `127.0.0.1` (host bind default for reverse proxy). |
 | `TRUST_PROXY_HOPS` | `control-plane` | `.env` | `1` behind Caddy/Cloudflare reverse proxy. |
 | `STPH_STRICT_POSTGRES` | `control-plane` | Compose | `1` (fail closed without PG15+). |
 | `PGUSER` / `PGDATABASE` / `PGPASSWORD` | `postgres`, `migrate`, app | Host `.env` (`0600`) | PostgreSQL credentials (`PGPASSWORD` generated via `openssl rand -hex 24`). |
@@ -227,7 +227,8 @@ If Owner **declines credit-card verification** on OCI **or** OCI reports regiona
 | `PGSSLMODE` | All DB clients | `.env` | `disable` inside private Compose bridge; `require` for external/managed PG (e.g. Supabase). |
 | `BOOTSTRAP_OWNER_EMAIL` / `BOOTSTRAP_OWNER_PASSWORD` | First boot only | Host `.env` (remove after Owner signs in & rotates) | Initial Owner account seed for Owner Console login + TOTP setup. |
 | `SESSION_SECRET_REF` / `MFA_ENCRYPTION_KEY` | `control-plane` | Host `.env` / Vault | 32-byte hex keys (`openssl rand -hex 32`) or `vault://secret/...` locators. |
-| `STPH_SECRET_MANAGER_ADAPTER` | `control-plane`, `worker` | `.env` | Leave unset until Vault is enabled, or `vault-http` when Vault container runs. |
+| `STPH_SECRET_MANAGER_ADAPTER` | `control-plane`, `worker` | `.env` | Leave unset until Vault is initialized (`--profile vault`), then `vault-http`. |
+| `STPH_SECRET_MANAGER_VAULT_ADDRESS` / `_TOKEN` / `_ALLOW_INTERNAL_HTTP` | `control-plane`, `worker` | `.env` (`0600`) | `http://vault:8200` + `STPH_ALLOW_INTERNAL_HTTP=1` (Compose bridge) or HTTPS external Vault + Vault App/Root token. |
 | `STPH_OBJECT_STORAGE_ENDPOINT` | `control-plane`, `worker`, `watchdog` | `.env` | `https://s3.us-west-004.backblazeb2.com` (HTTPS mandatory, R3). |
 | `STPH_OBJECT_STORAGE_BUCKET` | `control-plane`, `worker`, `watchdog` | `.env` | Your private bucket name. |
 | `STPH_OBJECT_STORAGE_REGION` | `control-plane`, `worker`, `watchdog` | `.env` | B2 region (e.g. `us-west-004`) or `auto` for R2. |
@@ -308,13 +309,23 @@ npm run env:check -- watchdog
 ```
 *Expected output:* Every role returns `"ok": true, "databaseConfigured": true, "objectStorageConfigured": true` (note: if running via `postgres` service inside Compose and `DATABASE_URL` is left empty in `.env`, `docker-compose.yml` injects `postgres://...` automatically; wait until Step 6/9 to inspect DB inside Compose).
 
-### Step 6 — Start PostgreSQL 15+, Run Migrations (`sql/001..053`), and Boot Control Plane (`[CLOUD VPS SSH]`)
+### Step 6 — Start PostgreSQL 15+, Run Migrations (`sql/001..049`), and Boot Control Plane (`[CLOUD VPS SSH]`)
 ```bash
 cd /opt/stph
 docker compose up -d --build postgres migrate control-plane
 docker compose logs migrate
 ```
-*Expected output:* `migrate` exits `0` with `{"code":"MIGRATIONS_COMPLETE","appliedCount":53}`; `control-plane` shows `(healthy)` in `docker compose ps`.
+*Expected output:* `migrate` exits `0` with `{"code":"MIGRATIONS_COMPLETE","appliedCount":49}` (or higher after promoting deferred telemetry/watchdog migrations in Stage 3); `control-plane` shows `(healthy)` in `docker compose ps`.
+
+*(Optional — Secret Custody Vault Profile before OAuth enrollment)*:
+```bash
+docker compose --profile vault up -d vault
+docker compose exec -T -e VAULT_ADDR=http://127.0.0.1:8200 vault vault operator init -key-shares=1 -key-threshold=1
+# Store the printed unseal key and root token offline in your password manager (NEVER in Git/chat),
+# unseal Vault (`vault operator unseal`), enable KV v2 (`vault secrets enable -path=secret kv-v2`),
+# then set STPH_SECRET_MANAGER_ADAPTER=vault-http, STPH_SECRET_MANAGER_VAULT_ADDRESS=http://vault:8200,
+# STPH_ALLOW_INTERNAL_HTTP=1, and STPH_SECRET_MANAGER_VAULT_TOKEN=... in .env and restart control-plane & worker.
+```
 
 ### Step 7 — Start Independent Scheduler (`[CLOUD VPS SSH]`)
 ```bash
@@ -332,21 +343,25 @@ docker compose ps
 ```
 *Expected output:* `postgres (healthy)`, `control-plane (healthy)`, `scheduler (Up)`, `worker (Up)`, `watchdog (Up)`, `migrate (Exited 0)`.
 
-### Step 9 — Confirm Database Schema & Watchdog Heartbeat Rows (`[CLOUD VPS SSH]`)
+### Step 9 — Confirm Database Schema & Watchdog Cycles (`[CLOUD VPS SSH]`)
 ```bash
 cd /opt/stph
 docker compose exec -T control-plane npm run migrate:status
-docker compose exec -T postgres psql -U stph -d stph -c \
-  "SELECT watchdog_instance_id, control_plane_ready, object_storage_ready, reclaimed_job_leases, stalled_jobs_count, recorded_at FROM cloud_watchdog_heartbeats ORDER BY id DESC LIMIT 5;"
+docker compose logs --tail=20 watchdog
 ```
-*Expected output:* 53 applied migrations (`0` pending), and recent `cloud_watchdog_heartbeats` rows with `control_plane_ready = t` and `object_storage_ready = t`.
+And once Stage 3 promotes `production_cost_telemetry.sql` + `telemetry_bandwidth_and_cloud_watchdog.sql` from `docs/deferred-migrations/` into active `sql/`, verify persisted rows in `cloud_watchdog_heartbeats`:
+```bash
+docker compose exec -T postgres psql -U stph -d stph -c \
+  "SELECT instance_id, control_plane_ready, database_healthy, object_storage_status, reclaimed_job_leases, stalled_jobs_detected, checked_at FROM cloud_watchdog_heartbeats ORDER BY checked_at DESC LIMIT 5;"
+```
+*Expected output:* 49 active applied migrations (`0` pending; 51+ once telemetry/watchdog SQL are promoted), watchdog stdout `CLOUD_WATCHDOG_CYCLE` logs showing `databaseHealthy: true`, `controlPlaneReady: true`, `objectStorageStatus: "healthy"`, and (post-promotion) recent `cloud_watchdog_heartbeats` rows.
 
 ### Step 10 — Verify Health & Readiness Endpoints (`[CLOUD VPS SSH]` + HTTPS reverse proxy)
 ```bash
 curl -fsS http://127.0.0.1:3000/api/ready
 curl -fsS http://127.0.0.1:3000/api/health
 ```
-Optional automatic HTTPS reverse proxy (Caddy) when pointing a domain DNS `A` record to the VM:
+Option 1 — Automatic HTTPS reverse proxy (Caddy) when pointing a domain DNS `A` record to the VM (`STPH_BIND_HOST=127.0.0.1` keeps port `3000` local-only):
 ```bash
 sudo apt-get install -y caddy
 # Edit /etc/caddy/Caddyfile with:
@@ -355,7 +370,8 @@ sudo apt-get install -y caddy
 # }
 sudo systemctl reload caddy
 ```
-*Expected output:* `{"status":"ready","postgres":true,...}` and `objectStorage.configured: true` (HTTP `200`). Never expose raw HTTP port `3000` publicly without HTTPS TLS termination or private tunnel!
+Option 2 — No public domain (keep ports 80/443 closed via Cloudflare Tunnel or Tailscale Serve pointing to `http://127.0.0.1:3000`).
+*Expected output:* `{"status":"ready","postgres":true,...}` and `objectStorage.configured: true` (HTTP `200`). Never expose raw HTTP port `3000` publicly!
 
 ### Step 11 — Run Full Live PostgreSQL Integration Suite Against Cloud DB (`[CLOUD VPS SSH]`)
 ```bash
@@ -365,7 +381,7 @@ docker compose run --rm --no-deps \
   -e POSTGRES_TEST_URL="postgres://stph:${PGPASSWORD}@postgres:5432/stph" \
   control-plane npm run test:integration
 ```
-*Expected output:* All 30 integration files (`48 tests`) pass with **`0` failures** against live PostgreSQL 15+. Also verify backup/restore drill against live PG15+:
+*Expected output:* All 30 integration files (`49 tests` on baseline) pass with **`0` failures** against live PostgreSQL 15+. Also verify backup/restore drill against live PG15+:
 ```bash
 docker compose run --rm --no-deps \
   -e POSTGRES_TEST_URL="postgres://stph:${PGPASSWORD}@postgres:5432/stph" \
@@ -396,10 +412,13 @@ docker compose kill -s SIGKILL worker
 sleep 35
 docker compose up -d worker
 docker compose logs --tail=40 watchdog worker
-docker compose exec -T postgres psql -U stph -d stph -c \
-  "SELECT watchdog_instance_id, reclaimed_job_leases, reclaimed_director_leases, stalled_jobs_count, dlq_jobs_count, recorded_at FROM cloud_watchdog_heartbeats ORDER BY id DESC LIMIT 5;"
 ```
-*Expected output:* `worker` resumes cleanly, expired lease reclaimed (`reclaimed_job_leases >= 1` when an active leased test job existed), zero duplicate jobs or corrupted checkpoints.
+And (once `cloud_watchdog_heartbeats` is promoted in Stage 3):
+```bash
+docker compose exec -T postgres psql -U stph -d stph -c \
+  "SELECT instance_id, reclaimed_job_leases, recovered_director_tasks, stalled_jobs_detected, dead_letter_jobs_detected, checked_at FROM cloud_watchdog_heartbeats ORDER BY checked_at DESC LIMIT 5;"
+```
+*Expected output:* `worker` resumes cleanly, expired lease reclaimed (`reclaimedJobLeases >= 1` / `reclaimed_job_leases >= 1` when an active leased test job existed), zero duplicate jobs or corrupted checkpoints.
 
 ### Step 14 — Rollback, Emergency Pause & Disaster Recovery (`[CLOUD VPS SSH]`)
 - **Emergency Worker/Scheduler Pause (keeps Owner Console API online):**
@@ -429,29 +448,29 @@ docker compose exec -T postgres psql -U stph -d stph -c \
 
 | Gate | Objective | Pass Criteria | Current Status |
 |---|---|---|---|
-| **G12-A (Provision & DB Integration)** | Provision cloud host + PG 15+, run migrations `001..053` + `test:integration` + `drill:backup-restore`. | `0` failed integration tests; backup/restore drill passes with `0` pending migrations and `0` residue. | `NOT YET MET (OWNER-GATE-01)` |
+| **G12-A (Provision & DB Integration)** | Provision cloud host + PG 15+, run active migrations (`001..049`) + `test:integration` + `drill:backup-restore`. | `0` failed integration tests; backup/restore drill passes with `0` pending migrations and `0` residue. | `NOT YET MET (OWNER-GATE-01)` |
 | **G12-B (Multi-Plane Boot & Health)** | Boot `control-plane`, `scheduler`, `worker`, `watchdog` independently; remove plaintext bootstrap password after MFA login. | `GET /api/ready` HTTP `200`, `objectStorage.configured: true`, all 4 planes running under memory/log limits. | `NOT YET MET (OWNER-GATE-01)` |
 | **G12-C (S3 Round-Trip & Persistence / M6)** | Upload probe to private bucket, compute SHA-256, restart worker, re-fetch and verify exact SHA-256 digest. | `OBJECT_STORAGE_ROUNDTRIP_PASS` + `OBJECT_STORAGE_PERSISTENCE_VERIFIED` (`verified: true`). | `NOT YET MET (OWNER-GATE-01)` |
 | **G12-D (Worker Kill & Lease Recovery / M7)** | Send `SIGKILL` mid-lease to `worker`, verify `watchdog` lease reclamation and clean resume on restart without duplicate artifacts. | Expired lease reclaimed cleanly in PostgreSQL; checkpoint resumed; `0` duplicate logical outputs. | `NOT YET MET (OWNER-GATE-01)` |
-| **G12-E (24h Unattended Soak / C12 & M11)** | Power off Owner's PC/Chromebook for 24h while scheduler ticks, watchdog heartbeats, and telemetry metrics continue recording. | Continuous `cloud_watchdog_heartbeats` entries across 24h+, zero OOM kills, zero manual restarts, real resource/bandwidth metrics recorded. | `NOT YET MET (OWNER-GATE-01)` |
+| **G12-E (24h Unattended Soak / C12 & M11)** | Power off Owner's PC/Chromebook for 24h while scheduler ticks, watchdog heartbeats (promoted `cloud_watchdog_heartbeats`), and telemetry metrics continue recording. | Continuous `cloud_watchdog_heartbeats` entries across 24h+, zero OOM kills, zero manual restarts, real resource/bandwidth metrics recorded. | `NOT YET MET (OWNER-GATE-01)` |
 
 ---
 
 ## 10. Resource & Cost Telemetry, Security Checklist & Open Decisions
 
 ### Resource & Cost Telemetry Contract (`M11`)
-- All cloud metrics (`render_wall_clock_ms`, `vcpu_minutes`, `gpu_minutes`, `storage_bytes_written`, `bandwidth_bytes`, `cost_per_completed_minute_minor`) stay **`null` / `"unknown"`** until live containers record actual execution telemetry via `/api/telemetry` (`sql/051`, `sql/053`). Zero fabricated benchmark numbers are permitted (Rules 1–2).
+- All cloud metrics (`render_wall_clock_ms`, `vcpu_minutes`, `gpu_minutes`, `storage_bytes_written`, `bandwidth_bytes`, `cost_per_completed_minute_minor`) stay **`null` / `"unknown"`** until live containers record actual execution telemetry via `/api/telemetry` (after promoting deferred `production_cost_telemetry.sql` + `telemetry_bandwidth_and_cloud_watchdog.sql`). Zero fabricated benchmark numbers are permitted (Rules 1–2).
 
 ### Security Review Checklist (Pre-Deploy Mandatory)
 - [ ] `NODE_ENV=production` everywhere; `STPH_DEMO_STORAGE` unset/never `1`.
 - [ ] `.env` permissions `0600` on VPS only, excluded by `.gitignore` & `.dockerignore`.
 - [ ] Private S3 bucket with public access blocked (`PUT/GET` via SigV4 HTTPS only — R3).
-- [ ] Public access routed strictly over HTTPS (`443` Caddy TLS or Cloudflare Tunnel); raw PG `5432` & internal ports closed in firewall.
+- [ ] Public access routed strictly over HTTPS (`443` Caddy TLS or Cloudflare Tunnel/Tailscale); `STPH_BIND_HOST=127.0.0.1` keeps port `3000` & Vault `8200` off public interfaces, and raw PG `5432` stays unexposed.
 - [ ] Remove `BOOTSTRAP_OWNER_PASSWORD` from `.env` immediately after first Owner sign-in, password check, and TOTP MFA enrollment.
 - [ ] `ALLOW_LIVE_PUBLISHING=false` and `DEFAULT_PUBLISHING_MODE=private` maintained until explicit Owner authorization under `OWNER-GATE-02`.
 
-### Remaining Unresolved Owner Decisions
-1. **`OWNER-GATE-01` Hosting Choice:** Confirm **Option A (OCI Always Free Ampere A1 + Backblaze B2 Private Bucket)** vs **Option B** (zero-card DB/B2 + Owner-hosted Linux worker or approved ~$5/mo VPS).
-2. **Ingress Preference:** Custom domain HTTPS (Caddy) vs private Tailscale/Cloudflare Tunnel access for Owner Console.
-3. **Secret Custody Upgrade Path:** Keep `.env` (`0600`) for initial G12 soak or enable HashiCorp Vault (`vault-http`) before `OWNER-GATE-02` OAuth enrollment.
-4. **Deferred Downstream Gates (`G13` / `OWNER-GATE-02`):** `GEMINI_API_KEY` + non-placeholder AI media/voice providers, licensed music/SFX policy (`G8`), multi-language dubbing (`G9`), and social OAuth apps (`OWNER-GATE-02`).
+### Remaining Open Option A & Downstream Decisions
+1. **`OWNER-GATE-01` Hosting Choice:** **Option A confirmed** (**OCI Always Free Ampere A1 + Backblaze B2 Private Bucket**); falls back to Option B only if OCI card verification or A1 capacity blocks provisioning.
+2. **Ingress Preference (`O4`):** Custom domain HTTPS (Caddy) vs private Tailscale/Cloudflare Tunnel access for Owner Console.
+3. **Secret Custody Upgrade Path:** Host `.env` (`0600`) for initial G12 boot, enabling HashiCorp Vault (`--profile vault`, `vault-http`) before `OWNER-GATE-02` OAuth enrollment.
+4. **Deferred Downstream Gates (`G13` / `OWNER-GATE-02`):** Promote deferred SQL (`docs/deferred-migrations/`), supply `GEMINI_API_KEY` + non-placeholder AI media/voice providers, establish licensed music/SFX policy (`G8`), multi-language dubbing (`G9`), and social OAuth apps (`OWNER-GATE-02`).
