@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 
 import {
   S3ObjectStorageAdapter,
@@ -12,6 +13,10 @@ import {
 import { assertValidRuntimeEnv, validateRuntimeEnv } from "../src/runtime/envContract.js";
 import { runWatchdogCycle } from "../src/runtime/watchdogEntrypoint.js";
 import { runSchedulerCycle } from "../src/runtime/schedulerEntrypoint.js";
+import {
+  createVaultSecretManager,
+  isVaultAdapterConfigured,
+} from "../src/credentials/vaultSecretManagerAdapter.js";
 
 test("G12 Object Storage: enforces HTTPS-only endpoints, fail-closed unconfigured behavior, and Rule 15 keys", () => {
   assert.throws(
@@ -302,4 +307,50 @@ test("G12 Watchdog & Scheduler Cycles: automatic job/director lease recovery, he
     () => runSchedulerCycle({ db: null }),
     (err) => err.code === "SCHEDULER_DATABASE_REQUIRED"
   );
+});
+
+test("G12 Vault adapter: plain HTTP is accepted only for an opted-in single-label service host", () => {
+  const internal = { address: "http://vault:8200", mount: "secret", token: "test-token" };
+
+  // Without the operator opt-in, internal plain HTTP stays refused.
+  assert.equal(isVaultAdapterConfigured(internal, {}), false);
+  assert.equal(isVaultAdapterConfigured(internal, { STPH_ALLOW_INTERNAL_HTTP: "0" }), false);
+
+  // Opted-in single-label Compose DNS name is allowed.
+  assert.equal(isVaultAdapterConfigured(internal, { STPH_ALLOW_INTERNAL_HTTP: "1" }), true);
+
+  // A dotted (routable) name still requires HTTPS, even when opted in.
+  const external = { address: "http://vault.example.com:8200", mount: "secret", token: "test-token" };
+  assert.equal(isVaultAdapterConfigured(external, { STPH_ALLOW_INTERNAL_HTTP: "1" }), false);
+
+  // Loopback HTTP keeps working for local development.
+  assert.equal(
+    isVaultAdapterConfigured({ address: "http://127.0.0.1:8200", mount: "secret", token: "t" }, {}),
+    true
+  );
+
+  // The constructor fails closed without the opt-in and builds with it.
+  assert.throws(
+    () => createVaultSecretManager(internal),
+    (err) => err.code === "SECRET_MANAGER_ADAPTER_INVALID"
+  );
+  const manager = createVaultSecretManager({ ...internal, env: { STPH_ALLOW_INTERNAL_HTTP: "1" } });
+  assert.equal(manager.nonDurable, false);
+
+  // Credentials embedded in the address are never accepted.
+  assert.equal(
+    isVaultAdapterConfigured(
+      { address: "https://user:pass@vault.example.com", mount: "secret", token: "t" },
+      {}
+    ),
+    false
+  );
+});
+
+test("G12 Compose topology: published ports stay on loopback and a Vault profile exists", () => {
+  const compose = readFileSync(new URL("../docker-compose.yml", import.meta.url), "utf8");
+  assert.match(compose, /\$\{STPH_BIND_HOST:-127\.0\.0\.1\}:\$\{PORT:-3000\}:3000/);
+  assert.match(compose, /\$\{STPH_BIND_HOST:-127\.0\.0\.1\}:9000:9000/);
+  assert.match(compose, /profiles: \["vault"\]/);
+  assert.equal(/"\d+:\d+"/.test(compose), false);
 });

@@ -9,6 +9,19 @@
 #     docker compose up -d
 #   With optional local self-hosted MinIO S3 profile for staging/VPS:
 #     docker compose --profile local-s3 up -d
+#   With an in-network HashiCorp Vault for durable secret custody:
+#     docker compose --profile vault up -d
+#
+# Host exposure: every published port binds to ${STPH_BIND_HOST:-127.0.0.1} by
+# default, so a bare `docker compose up -d` never exposes the API or the object
+# store to the internet. Set STPH_BIND_HOST=0.0.0.0 only when a TLS proxy runs
+# on the same host (Caddy). Keep the loopback default with Cloudflare Tunnel or
+# Tailscale.
+#
+# Note: `cloud_watchdog_heartbeats` is created by the DEFERRED migration
+# docs/deferred-migrations/telemetry_bandwidth_and_cloud_watchdog.sql, not by
+# `npm run migrate` (active chain sql/001..049). See
+# docs/deployment/CLOUD_RUNTIME_G12.md Step 9.
 
 x-default-logging: &default-logging
   driver: "json-file"
@@ -63,7 +76,7 @@ services:
       migrate:
         condition: service_completed_successfully
     ports:
-      - "${PORT:-3000}:3000"
+      - "${STPH_BIND_HOST:-127.0.0.1}:${PORT:-3000}:3000"
     environment:
       NODE_ENV: production
       HOST: 0.0.0.0
@@ -82,11 +95,17 @@ services:
       STPH_SECRET_MANAGER_VAULT_ADDRESS: ${STPH_SECRET_MANAGER_VAULT_ADDRESS:-}
       STPH_SECRET_MANAGER_VAULT_MOUNT: ${STPH_SECRET_MANAGER_VAULT_MOUNT:-secret}
       STPH_SECRET_MANAGER_VAULT_TOKEN_FILE: ${STPH_SECRET_MANAGER_VAULT_TOKEN_FILE:-}
+      STPH_REQUIRE_SECRET_MANAGER: ${STPH_REQUIRE_SECRET_MANAGER:-0}
+      # Required only when Vault answers over plain HTTP on the Compose network.
+      STPH_ALLOW_INTERNAL_HTTP: ${STPH_ALLOW_INTERNAL_HTTP:-0}
+      BOOTSTRAP_OWNER_EMAIL: ${BOOTSTRAP_OWNER_EMAIL:-}
+      BOOTSTRAP_OWNER_PASSWORD: ${BOOTSTRAP_OWNER_PASSWORD:-}
       STPH_OBJECT_STORAGE_ENDPOINT: ${STPH_OBJECT_STORAGE_ENDPOINT:-}
       STPH_OBJECT_STORAGE_BUCKET: ${STPH_OBJECT_STORAGE_BUCKET:-}
       STPH_OBJECT_STORAGE_REGION: ${STPH_OBJECT_STORAGE_REGION:-auto}
       STPH_OBJECT_STORAGE_ACCESS_KEY_ID: ${STPH_OBJECT_STORAGE_ACCESS_KEY_ID:-}
       STPH_OBJECT_STORAGE_SECRET_ACCESS_KEY: ${STPH_OBJECT_STORAGE_SECRET_ACCESS_KEY:-}
+      STPH_OBJECT_STORAGE_FORCE_PATH_STYLE: ${STPH_OBJECT_STORAGE_FORCE_PATH_STYLE:-1}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       ALLOW_LIVE_PUBLISHING: ${ALLOW_LIVE_PUBLISHING:-false}
       DEFAULT_PUBLISHING_MODE: ${DEFAULT_PUBLISHING_MODE:-private}
@@ -144,6 +163,11 @@ services:
       STPH_DIRECTOR_WORKERS: "1"
       STPH_ENABLE_REAL_MEDIA: ${STPH_ENABLE_REAL_MEDIA:-1}
       STPH_ENABLE_LOCAL_MOTION: ${STPH_ENABLE_LOCAL_MOTION:-0}
+      STPH_SECRET_MANAGER_ADAPTER: ${STPH_SECRET_MANAGER_ADAPTER:-}
+      STPH_SECRET_MANAGER_VAULT_ADDRESS: ${STPH_SECRET_MANAGER_VAULT_ADDRESS:-}
+      STPH_SECRET_MANAGER_VAULT_MOUNT: ${STPH_SECRET_MANAGER_VAULT_MOUNT:-secret}
+      STPH_SECRET_MANAGER_VAULT_TOKEN_FILE: ${STPH_SECRET_MANAGER_VAULT_TOKEN_FILE:-}
+      STPH_ALLOW_INTERNAL_HTTP: ${STPH_ALLOW_INTERNAL_HTTP:-0}
       STPH_MEDIA_ROOT: /var/lib/stph/media
       STPH_WORKER_CONCURRENCY: ${STPH_WORKER_CONCURRENCY:-1}
       STPH_WORKER_LEASE_SECONDS: ${STPH_WORKER_LEASE_SECONDS:-120}
@@ -153,6 +177,7 @@ services:
       STPH_OBJECT_STORAGE_REGION: ${STPH_OBJECT_STORAGE_REGION:-auto}
       STPH_OBJECT_STORAGE_ACCESS_KEY_ID: ${STPH_OBJECT_STORAGE_ACCESS_KEY_ID:-}
       STPH_OBJECT_STORAGE_SECRET_ACCESS_KEY: ${STPH_OBJECT_STORAGE_SECRET_ACCESS_KEY:-}
+      STPH_OBJECT_STORAGE_FORCE_PATH_STYLE: ${STPH_OBJECT_STORAGE_FORCE_PATH_STYLE:-1}
       STPH_REQUIRE_OBJECT_STORAGE: ${STPH_REQUIRE_OBJECT_STORAGE:-0}
 
   watchdog:
@@ -183,6 +208,26 @@ services:
       STPH_OBJECT_STORAGE_REGION: ${STPH_OBJECT_STORAGE_REGION:-auto}
       STPH_OBJECT_STORAGE_ACCESS_KEY_ID: ${STPH_OBJECT_STORAGE_ACCESS_KEY_ID:-}
       STPH_OBJECT_STORAGE_SECRET_ACCESS_KEY: ${STPH_OBJECT_STORAGE_SECRET_ACCESS_KEY:-}
+      STPH_OBJECT_STORAGE_FORCE_PATH_STYLE: ${STPH_OBJECT_STORAGE_FORCE_PATH_STYLE:-1}
+
+  vault:
+    image: hashicorp/vault:1.17
+    profiles: ["vault"]
+    restart: unless-stopped
+    logging: *default-logging
+    mem_limit: ${VAULT_MEM_LIMIT:-256m}
+    command: ["server"]
+    cap_add:
+      - IPC_LOCK
+    environment:
+      VAULT_ADDR: http://127.0.0.1:8200
+      # Single-node file storage for the Option A host. No port is published:
+      # control-plane and worker reach it on the Compose network as `vault`.
+      # Unseal with `docker compose exec vault vault operator init`.
+      VAULT_LOCAL_CONFIG: |
+        {"ui": true, "disable_mlock": true, "storage": {"file": {"path": "/vault/file"}}, "listener": {"tcp": {"address": "0.0.0.0:8200", "tls_disable": true}}}
+    volumes:
+      - stph_vault_data:/vault/file
 
   minio:
     image: minio/minio:RELEASE.2025-02-28T09-55-16Z
@@ -193,8 +238,8 @@ services:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Set MINIO_ROOT_USER when local-s3 profile is active}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Set MINIO_ROOT_PASSWORD when local-s3 profile is active}
     ports:
-      - "9000:9000"
-      - "9001:9001"
+      - "${STPH_BIND_HOST:-127.0.0.1}:9000:9000"
+      - "${STPH_BIND_HOST:-127.0.0.1}:9001:9001"
     volumes:
       - stph_minio_data:/data
 
@@ -202,3 +247,4 @@ volumes:
   stph_pgdata:
   stph_media_scratch:
   stph_minio_data:
+  stph_vault_data:
