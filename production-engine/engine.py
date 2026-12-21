@@ -6,6 +6,7 @@ import json, os, re, sqlite3, subprocess, sys, hashlib, datetime
 ROOT=os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0,ROOT)
 import style_config as STYLE  # Indian Shinkai Horror (JARVIS visuals, owner 2026-12-21)
+import hermes as HERMES  # Researcher + Manager + Publishing Platform Manager (owner 2026-12-21)
 DB=os.environ.get("STPH_ENGINE_DB",os.path.join(ROOT,"jobs","queue.db"))
 # internal, public brand, niche/language, art, palette, camera, characters, voices, bgm/sfx
 BLUEPRINT=[
@@ -122,8 +123,12 @@ def registry():
           "activation_rank":activation_rank(name,i),
           "activation_note":"active (JARVIS proof/earning gate before Director 2)" if i==1 else
             f"reserved; activation #{activation_rank(name,i)} in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"})
+        dirs[-1]["hermes"]=HERMES.hermes_assignment(dirs[-1])
     return {"directors":dirs,"capacity":50,"active":1,"distinct_visual_styles":len({d['visual_style']['art_style'] for d in dirs}),
-            "activation_plan":ACTIVATION_PLAN}
+            "activation_plan":ACTIVATION_PLAN,
+            "hermes":{"roles":list(HERMES.HERMES_ROLES),"owner_gates":HERMES.OWNER_GATES,
+             "platforms":list(HERMES.PLATFORMS),"platform_destinations":len(HERMES.platform_matrix(dirs)),
+             "oauth_connected":0,"policy":"HERMES researcher+manager per Director, publishing platform manager all platforms; drafts only, owner approval before publish/public reply/brand deal"}}
 
 def db():
     os.makedirs(os.path.dirname(DB),exist_ok=True)

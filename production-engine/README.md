@@ -26,3 +26,13 @@ Test (no generation quota): `python main.py --test --style indian-shinkai-horror
 
 ## Director activation plan (Owner, 2026-12-21)
 Other Directors activate **one by one with a 1–3 week gap**, only after JARVIS proof (full episode at quality bar) and earning proof; Owner approves each activation. Order: AI NEWS → COSMOS → NEWTON → TECH MASTER → LAKME → SHERLOCK → CHRONOS → AADI → BUTTERFLY → remaining reserved slots in slot order. Each activation: brand/style lock, Owner-created YouTube/Instagram/Facebook accounts, OAuth approval, JARVIS-replica pipeline config, HERMES schedule stagger vs active Directors, commerce/affiliate enabled, proof episode + Owner approval before publish. No accounts/production for reserved Directors until their turn. Encoded in `engine.ACTIVATION_PLAN` + `activation_rank` per Director in `config/directors.json`. Note: ~/workspace/your_files/Director-Activation-Plan-2026-12-21.md
+
+## HERMES roles (Owner directive 2026-12-21)
+HERMES is **Researcher + Manager for every Director** and **Publishing Platform Manager for all platforms** (YouTube/Shorts, Instagram, Facebook, Snapchat, Bilibili; 50 Directors x 6 = 300 destinations in `hermes.platform_matrix()`).
+- Researcher: niche research, trends, story idea bank, competitor/audience insights, fact-check queue (`hermes.research_brief(slot, topic)`)
+- Manager: fleet, schedule stagger, queue/retry/DLQ, worker heartbeat/recovery, quota ledger, activation checklist, daily report
+- Publishing: upload scheduling private->owner approval->publish, titles/descriptions/tags, captions/subtitles (Hindi/Hinglish templates per niche), thumbnails, pinned comments, comment moderation + reply drafts, community posts, analytics (metrics None until OAuth — never fabricated), brand/affiliate disclosure, revenue ledger
+- Per-Director assignment encoded in `config/directors.json` (`hermes` field); config mirror `config/hermes.json`
+- Owner gates: publish, public comment reply, brand deal, Director activation, OAuth, spending. Drafts only — no OAuth/publishing/signups/spending by HERMES.
+- **4-hour rule (Owner, 2026-12-21):** approval requests wait 4 hours; no Owner response -> HERMES decides within pre-approved scope only (schedule, captions, comment moderation/replies, research, queue/retry, thumbnail/title choice, Shorts timing), logged with reason, Owner notified, reversible where possible. Hard limits never auto-decide (spending, signups, OAuth, first main-episode publish, brand deal acceptance, Director activation, deleting content/accounts, legal/IP disputes) — those wait Owner regardless.
+Run: `python3 hermes.py roles|platforms|research <slot> <topic>|package <episode> <title>|moderate <comment>|approvals|process-approvals`

@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
 """HERMES — ST Production House operations executive (local prototype).
 
-Peer of ECC (engineering / production-engine). HERMES owns operations:
-Director fleet management, scheduling, queues, monitoring, recovery,
-quota ledger, daily reports, and escalation to Chief of Staff / Owner
-only at approval gates.
+Peer of ECC (engineering / production-engine). Owner directive 2026-12-21:
+HERMES is (1) Researcher and (2) Manager for every Director, and
+(3) Publishing Platform Manager for all publishing platforms
+(YouTube/Shorts, Instagram, Facebook, Snapchat, Bilibili): upload
+scheduling, titles/descriptions/tags, captions/subtitles, thumbnails,
+pinned comments, comment moderation + reply drafts, community posts,
+analytics, brand/affiliate disclosure, revenue ledger reporting.
+
+Owner approval gates: publish, public comment replies, brand deals.
+Local only: no OAuth, no actual publishing, no signups, no spending.
 
 Local only: no network, no cloud, no publishing, no spending.
 State lives in the shared SQLite DB (jobs/queue.db) alongside engine.py
@@ -56,6 +62,20 @@ def db():
       resource TEXT,amount REAL,note TEXT);
     CREATE TABLE IF NOT EXISTS hermes_dlq(id INTEGER PRIMARY KEY,episode_id TEXT,
       reason TEXT,retries INT,ts TEXT);
+    CREATE TABLE IF NOT EXISTS hermes_research(id INTEGER PRIMARY KEY,
+      director_slot INT,kind TEXT,topic TEXT,state TEXT,priority INT,
+      findings TEXT,created TEXT,updated TEXT);
+    CREATE TABLE IF NOT EXISTS hermes_publications(id INTEGER PRIMARY KEY,
+      episode_id TEXT,director_slot INT,platform TEXT,state TEXT,
+      package TEXT,created TEXT,updated TEXT,
+      UNIQUE(episode_id,platform));
+    CREATE TABLE IF NOT EXISTS hermes_approvals(id INTEGER PRIMARY KEY,
+      kind TEXT,subject TEXT,detail TEXT,requested_at TEXT,deadline TEXT,
+      state TEXT,decision TEXT,decided_by TEXT,reason TEXT,
+      reversible INT,owner_notified INT DEFAULT 0);
+    CREATE TABLE IF NOT EXISTS hermes_comment_drafts(id INTEGER PRIMARY KEY,
+      director_slot INT,platform TEXT,comment TEXT,category TEXT,
+      action TEXT,draft_reply TEXT,state TEXT,created TEXT);
     """)
     c.commit(); return c
 
@@ -219,6 +239,418 @@ def quota_status():
     c.close(); return out
 
 
+
+# ------------------------------------------------- HERMES roles (Owner
+# directive 2026-12-21): Researcher + Manager per Director, and
+# Publishing Platform Manager for every publishing platform.
+HERMES_ROLES = {
+    "researcher": {
+        "title": "Researcher (per Director)",
+        "duties": ["niche research", "trend scanning", "story idea bank",
+                   "competitor/audience insights", "fact-check queue",
+                   "episode research brief before script stage"]},
+    "manager": {
+        "title": "Manager (per Director + fleet)",
+        "duties": ["Director fleet management", "schedule stagger",
+                   "production queue/retry/DLQ", "worker heartbeat/recovery",
+                   "provider quota ledger", "Director activation checklist",
+                   "daily report + gate escalations"]},
+    "publishing_platform_manager": {
+        "title": "Publishing Platform Manager (all platforms)",
+        "duties": ["upload scheduling private->owner approval->publish",
+                   "titles/descriptions/tags", "captions/subtitles",
+                   "thumbnail packaging", "pinned comments",
+                   "comment moderation + reply drafts", "community posts",
+                   "analytics snapshots", "brand/affiliate disclosure",
+                   "revenue ledger reporting"]},
+}
+OWNER_GATES = ["publish", "public_comment_reply", "brand_deal",
+               "director_activation", "oauth", "spending"]
+
+# Publishing platforms managed by HERMES for every Director (50 x 6).
+PLATFORMS = {
+    "youtube": {"label": "YouTube", "formats": ["main episode"],
+                "caption_style": "title + description + chapters + tags",
+                "max_hashtags": 15, "community_posts": True},
+    "youtube_shorts": {"label": "YouTube Shorts", "formats": ["vertical Short"],
+                       "caption_style": "hook title + #Shorts",
+                       "max_hashtags": 5, "community_posts": False},
+    "instagram": {"label": "Instagram", "formats": ["Reel", "carousel", "story"],
+                  "caption_style": "hook line + Hinglish caption + hashtags",
+                  "max_hashtags": 20, "community_posts": False},
+    "facebook": {"label": "Facebook Page", "formats": ["video", "Reel", "post"],
+                 "caption_style": "Hinglish caption + watch CTA",
+                 "max_hashtags": 10, "community_posts": True},
+    "snapchat": {"label": "Snapchat", "formats": ["Spotlight vertical"],
+                 "caption_style": "short hook caption",
+                 "max_hashtags": 5, "community_posts": False},
+    "bilibili": {"label": "Bilibili", "formats": ["main episode"],
+                 "caption_style": "title + description, subtitles required",
+                 "max_hashtags": 10, "community_posts": False},
+}
+# Known account state (verified 2026-12-20/21); OAuth nowhere connected.
+JARVIS_ACCOUNT_STATE = {"youtube": "account_exists_oauth_pending",
+                        "youtube_shorts": "account_exists_oauth_pending",
+                        "instagram": "account_exists_oauth_pending",
+                        "facebook": "account_exists_oauth_pending",
+                        "snapchat": "not_created", "bilibili": "not_created"}
+
+MODERATION_RULES = {
+    "spam": {"signals": ["http://", "https://", "t.me/", "whatsapp me",
+                         "earn money", "free followers", "crypto"],
+             "action": "hold_for_owner_removal"},
+    "abuse": {"signals": ["abuse", "hate", "kill yourself", "suicide"],
+              "action": "hold_for_owner_removal"},
+    "copyright_claim": {"signals": ["copyright", "stolen", "copy kiya",
+                                   "my video", "dmca"],
+                        "action": "escalate_owner_legal_ip"},
+    "personal_data": {"signals": ["phone number", "otp", "password",
+                                 "address batao"],
+                      "action": "hold_for_owner_removal"},
+    "question": {"signals": ["?", "kab", "when", "next episode", "part 2"],
+                 "action": "draft_reply_awaiting_owner_approval"},
+}
+
+# Hindi/Hinglish caption templates by niche keyword (original copy).
+CAPTION_TEMPLATES = [
+    ("horror", "Ghanti baje, to jawab mat dena... {title} | {brand} ka naya episode aa gaya. Raat ko akele mat dekhna. #Horror #HindiHorror #MidnightHorror"),
+    ("news", "Aaj ki sabse badi khabar: {title} | {brand} par simple Hindi mein samjhaya. #AINews #TechNews #Hindi"),
+    ("space", "Brahmand ka rahasya: {title} | {brand} ke saath taaron ki duniya. #Space #Cosmos #ScienceHindi"),
+    ("mythology", "Katha suno, mann ko shanti milegi: {title} | {brand}. #Mythology #Katha #Bharat"),
+    ("romance", "Dil ki baat, dil tak: {title} | {brand} ki nayi kahani. #LoveStory #Romance #Hindi"),
+    ("crime", "Har suraag ek kahani kehta hai: {title} | {brand}. #Crime #Mystery #Thriller"),
+    ("history", "Itihaas ke panne se: {title} | {brand}. #History #Itihaas #Bharat"),
+    ("tech", "Tech seekho asaan Hindi mein: {title} | {brand}. #Tech #Education #Hindi"),
+    ("current affairs", "Bharat ki baat, seedhi baat: {title} | {brand}. #CurrentAffairs #India #Hindi"),
+]
+DEFAULT_CAPTION = "{title} | {brand} ka naya episode. Dekho, share karo, comment mein batao kaisa laga. #Hindi #Animation"
+
+
+def _director(slot, directors=None):
+    directors = directors or load_fleet()
+    for d in directors:
+        if d["slot"] == slot:
+            return d
+    raise KeyError(f"director slot {slot} not in fleet")
+
+
+def caption_for(director, title, platform="instagram", brand_campaign=None):
+    """Hindi/Hinglish caption per niche + platform; disclosure if brand."""
+    niche = (director.get("niche_language") or "").lower()
+    tpl = DEFAULT_CAPTION
+    for key, text in CAPTION_TEMPLATES:
+        if key in niche:
+            tpl = text; break
+    caption = tpl.format(title=title, brand=director["public_brand"])
+    if platform == "youtube_shorts":
+        caption = f"{title} #Shorts " + caption.split("|")[-1].strip()
+    if brand_campaign:
+        caption += (f" | Sponsored: {brand_campaign} #ad #sponsored "
+                    "(paid promotion disclosure)")
+    return caption
+
+
+def platform_matrix(directors=None):
+    """50 Directors x 6 platforms = 300 managed destinations."""
+    directors = directors or load_fleet()
+    rows = []
+    for d in directors:
+        for platform, meta in PLATFORMS.items():
+            if d["slot"] == 1:
+                state = JARVIS_ACCOUNT_STATE[platform]
+            else:
+                state = "not_created_reserved"
+            rows.append({"director_slot": d["slot"],
+                         "internal_name": d["internal_name"],
+                         "public_brand": d["public_brand"],
+                         "platform": platform, "label": meta["label"],
+                         "formats": meta["formats"],
+                         "account_state": state, "oauth_connected": False,
+                         "managed_by": "HERMES",
+                         "owner_approval_before_publish": True})
+    return rows
+
+
+def hermes_assignment(director):
+    """Per-Director HERMES assignment: researcher + manager + publishing."""
+    return {
+        "managed_by": "HERMES",
+        "roles": {k: {"title": v["title"], "duties": list(v["duties"])}
+                  for k, v in HERMES_ROLES.items()},
+        "research_focus": director.get("niche_language"),
+        "platforms": [r["platform"] for r in platform_matrix([director])],
+        "platform_account_state": {
+            r["platform"]: r["account_state"]
+            for r in platform_matrix([director])},
+        "owner_gates": list(OWNER_GATES),
+        "oauth_connected": False,
+        "note": "drafts/packages only until owner OAuth + approval; "
+                "HERMES never publishes or replies publicly on its own",
+    }
+
+
+# ------------------------------------------------------------ researcher
+RESEARCH_KINDS = ["niche_trends", "story_ideas", "competitor_insights",
+                  "audience_insights", "fact_check"]
+
+
+def add_research_task(slot, kind, topic, priority=2):
+    if kind not in RESEARCH_KINDS:
+        raise ValueError(f"research kind must be one of {RESEARCH_KINDS}")
+    _director(slot)
+    c = db(); now = _now().isoformat()
+    cur = c.execute("INSERT INTO hermes_research(director_slot,kind,topic,"
+                    "state,priority,created,updated) VALUES(?,?,?,?,?,?,?)",
+                    (slot, kind, topic, "queued", priority, now, now))
+    _event(c, "research_queued", f"slot-{slot:02d}", f"{kind}: {topic}")
+    c.commit(); rid = cur.lastrowid; c.close()
+    return {"id": rid, "director_slot": slot, "kind": kind, "topic": topic,
+            "state": "queued", "priority": priority}
+
+
+def research_queue(slot=None):
+    c = db()
+    q = "SELECT * FROM hermes_research"
+    args = ()
+    if slot:
+        q += " WHERE director_slot=?"; args = (slot,)
+    rows = [dict(r) for r in c.execute(q + " ORDER BY priority,id", args)]
+    c.close(); return rows
+
+
+def research_brief(slot, topic):
+    """Queue the standard research pack for an episode topic."""
+    tasks = [add_research_task(slot, kind, topic,
+                               priority=1 if kind == "fact_check" else 2)
+             for kind in RESEARCH_KINDS]
+    d = _director(slot)
+    return {"director_slot": slot, "internal_name": d["internal_name"],
+            "niche": d.get("niche_language"), "topic": topic,
+            "tasks": tasks, "state": "queued",
+            "note": "findings recorded by HERMES researcher before script; "
+                    "no fabricated trends/numbers"}
+
+
+# ------------------------------------------- publishing platform manager
+def build_publish_package(slot, episode_id, title, description="",
+                          brand_campaign=None):
+    """Per-platform publish package. DRAFT only: private -> owner
+    approval -> publish. Never publishes (no OAuth)."""
+    d = _director(slot)
+    if d.get("status") != "active":
+        raise ValueError(f"Director slot {slot} reserved; publishing "
+                         "packages only after activation + owner approval")
+    package = {}
+    for platform, meta in PLATFORMS.items():
+        package[platform] = {
+            "label": meta["label"], "formats": meta["formats"],
+            "title": title,
+            "description": description or caption_for(d, title, platform,
+                                                      brand_campaign),
+            "caption": caption_for(d, title, platform, brand_campaign),
+            "tags": [d["public_brand"], d.get("niche_language", ""), "Hindi",
+                     "animated"],
+            "subtitles": "Hinglish subtitles required before publish",
+            "thumbnail": "per-Director thumbnail formula; owner QC",
+            "pinned_comment": caption_for(d, title, platform, brand_campaign),
+            "community_post": (f"{title} — {d['public_brand']} par jald aa "
+                               "raha hai. Taiyaar ho?" if meta["community_posts"]
+                               else None),
+            "disclosure": ("#ad #sponsored spoken + on-screen + description"
+                           if brand_campaign else "none (no brand campaign)"),
+            "account_state": JARVIS_ACCOUNT_STATE.get(platform, "not_created"),
+            "oauth_connected": False,
+            "state": "draft_awaiting_owner_approval",
+            "flow": "private upload -> owner approval -> publish -> receipt",
+        }
+    c = db(); now = _now().isoformat()
+    for platform, pkg in package.items():
+        c.execute("INSERT INTO hermes_publications(episode_id,director_slot,"
+                  "platform,state,package,created,updated) VALUES(?,?,?,?,?,?,?)"
+                  " ON CONFLICT(episode_id,platform) DO UPDATE SET "
+                  "state=excluded.state,package=excluded.package,"
+                  "updated=excluded.updated",
+                  (episode_id, slot, platform, pkg["state"],
+                   json.dumps(pkg), now, now))
+    _event(c, "publish_package_draft", episode_id,
+           f"slot {slot} platforms={len(package)} brand={brand_campaign}")
+    c.commit(); c.close()
+    return {"episode_id": episode_id, "director_slot": slot,
+            "public_brand": d["public_brand"], "platforms": package,
+            "state": "draft_awaiting_owner_approval",
+            "owner_gates": ["publish"] + (["brand_deal"] if brand_campaign else [])}
+
+
+def moderate_comment(text):
+    """Classify a comment; HERMES never deletes/replies publicly itself."""
+    low = (text or "").lower()
+    for category, rule in MODERATION_RULES.items():
+        if any(sig in low for sig in rule["signals"]):
+            return {"category": category, "action": rule["action"],
+                    "owner_gate": category != "question" or True}
+    return {"category": "normal", "action": "allow_monitor",
+            "owner_gate": False}
+
+
+def draft_comment_reply(slot, platform, comment):
+    """Draft reply (public reply = owner gate). Spam/abuse get no reply."""
+    if platform not in PLATFORMS:
+        raise ValueError(f"unknown platform {platform}")
+    d = _director(slot)
+    verdict = moderate_comment(comment)
+    draft = None
+    if verdict["category"] in ("question", "normal"):
+        draft = (f"Dhanyavaad! {d['public_brand']} ka agla episode jald aa "
+                 "raha hai. Bell icon dabana mat bhoolna.")
+    state = ("draft_awaiting_owner_approval" if draft
+             else "held_for_owner_moderation")
+    c = db()
+    cur = c.execute("INSERT INTO hermes_comment_drafts(director_slot,platform,"
+                    "comment,category,action,draft_reply,state,created)"
+                    " VALUES(?,?,?,?,?,?,?,?)",
+                    (slot, platform, comment, verdict["category"],
+                     verdict["action"], draft, state, _now().isoformat()))
+    c.commit(); rid = cur.lastrowid; c.close()
+    return {"id": rid, "director_slot": slot, "platform": platform,
+            **verdict, "draft_reply": draft, "state": state,
+            "owner_gate": "public_comment_reply" if draft else "moderation"}
+
+
+def analytics_snapshot(slot):
+    """Analytics structure per platform; metrics stay None until OAuth
+    (no fabricated numbers)."""
+    d = _director(slot)
+    return {"director_slot": slot, "public_brand": d["public_brand"],
+            "platforms": {p: {"account_state": r["account_state"],
+                              "oauth_connected": False,
+                              "views": None, "watch_time": None,
+                              "subscribers_followers": None,
+                              "revenue_inr": None,
+                              "source": "oauth_pending"}
+                          for p, r in ((r["platform"], r)
+                                       for r in platform_matrix([d]))}}
+
+
+def hermes_config():
+    """Serializable HERMES config (config/hermes.json mirror)."""
+    return {"roles": HERMES_ROLES, "owner_gates": OWNER_GATES,
+            "platforms": PLATFORMS, "moderation_rules": MODERATION_RULES,
+            "research_kinds": RESEARCH_KINDS,
+            "caption_templates": [list(t) for t in CAPTION_TEMPLATES],
+            "default_caption": DEFAULT_CAPTION,
+            "jarvis_account_state": JARVIS_ACCOUNT_STATE,
+            "auto_decision_policy": AUTO_DECISION_POLICY,
+            "policy": "zero-cost; drafts only; owner approval before "
+                      "publish/public reply/brand deal; no OAuth/spending "
+                      "without owner"}
+
+
+# --------------------------------------- 4-hour escalation policy (Owner
+# rule 2026-12-21): if Owner unable to respond in 4 hours, HERMES decides
+# WITHIN pre-approved scope only. Hard limits never auto-decide.
+APPROVAL_WAIT_HOURS = 4
+AUTO_DECIDABLE = ["schedule", "captions", "comment_moderation",
+                  "comment_reply", "research", "queue_retry",
+                  "thumbnail_choice", "title_choice", "shorts_timing"]
+NEVER_AUTO_DECIDE = ["spending", "signups", "oauth",
+                     "publish_main_episode_first_time",
+                     "brand_deal_acceptance", "director_activation",
+                     "delete_content", "delete_account", "legal_ip_dispute"]
+AUTO_DECISION_POLICY = {
+    "wait_hours": APPROVAL_WAIT_HOURS,
+    "auto_decidable_after_wait": AUTO_DECIDABLE,
+    "never_auto_decide": NEVER_AUTO_DECIDE,
+    "rules": ["every auto-decision logged with reason",
+              "owner notified of every auto-decision",
+              "reversible where possible; owner can override after",
+              "hard-limit items wait for owner regardless of time"]}
+
+
+def request_approval(kind, subject, detail="", now=None):
+    """Approval request with 4h deadline. Hard-limit kinds are marked
+    awaiting_owner_hard_gate and never auto-decide."""
+    now = now or _now()
+    deadline = now + datetime.timedelta(hours=APPROVAL_WAIT_HOURS)
+    hard = kind in NEVER_AUTO_DECIDE
+    state = "awaiting_owner_hard_gate" if hard else "awaiting_owner"
+    c = db()
+    cur = c.execute("INSERT INTO hermes_approvals(kind,subject,detail,"
+                    "requested_at,deadline,state,reversible)"
+                    " VALUES(?,?,?,?,?,?,?)",
+                    (kind, subject, detail, now.isoformat(),
+                     deadline.isoformat(), state, 0 if hard else 1))
+    _event(c, "approval_requested", subject,
+           f"{kind} deadline={deadline.isoformat()} hard_gate={hard}")
+    c.commit(); rid = cur.lastrowid; c.close()
+    return {"id": rid, "kind": kind, "subject": subject, "state": state,
+            "requested_at": now.isoformat(), "deadline": deadline.isoformat(),
+            "auto_decidable": kind in AUTO_DECIDABLE and not hard,
+            "hard_gate": hard}
+
+
+def decide_approval(approval_id, decision, decided_by="owner", reason=""):
+    c = db()
+    row = c.execute("SELECT * FROM hermes_approvals WHERE id=?",
+                    (approval_id,)).fetchone()
+    if not row:
+        c.close(); raise KeyError(f"approval {approval_id} not found")
+    if row["state"] not in ("awaiting_owner", "awaiting_owner_hard_gate"):
+        c.close(); raise ValueError(f"approval {approval_id} already "
+                                    f"{row['state']}")
+    if decided_by == "hermes" and row["kind"] in NEVER_AUTO_DECIDE:
+        c.close(); raise ValueError(
+            f"HERMES may never auto-decide {row['kind']} (hard limit)")
+    state = "decided_owner" if decided_by == "owner" else "auto_decided_hermes"
+    c.execute("UPDATE hermes_approvals SET state=?,decision=?,decided_by=?,"
+              "reason=?,owner_notified=1 WHERE id=?",
+              (state, decision, decided_by, reason, approval_id))
+    _event(c, state, row["subject"],
+           f"{row['kind']}: {decision} by {decided_by}; {reason}; "
+           "owner notified; reversible where possible")
+    c.commit(); c.close()
+    return {"id": approval_id, "kind": row["kind"], "subject": row["subject"],
+            "state": state, "decision": decision, "decided_by": decided_by,
+            "reason": reason, "owner_notified": True,
+            "reversible": bool(row["reversible"])}
+
+
+def process_expired_approvals(now=None):
+    """After 4h without Owner response: HERMES decides auto-decidable
+    items (logged + owner notified + reversible); hard gates keep
+    waiting for Owner regardless of elapsed time."""
+    now = now or _now()
+    c = db()
+    rows = [dict(r) for r in c.execute(
+        "SELECT * FROM hermes_approvals WHERE state IN"
+        " ('awaiting_owner','awaiting_owner_hard_gate') ORDER BY id")]
+    c.close()
+    out = []
+    for r in rows:
+        if datetime.datetime.fromisoformat(r["deadline"]) > now:
+            out.append({"id": r["id"], "kind": r["kind"],
+                        "action": "still_waiting_owner",
+                        "deadline": r["deadline"]})
+        elif r["kind"] in AUTO_DECIDABLE and r["kind"] not in NEVER_AUTO_DECIDE:
+            out.append(decide_approval(
+                r["id"], "approved_within_preapproved_scope",
+                decided_by="hermes",
+                reason=f"owner no response in {APPROVAL_WAIT_HOURS}h; "
+                       "within pre-approved scope"))
+            out[-1]["action"] = "auto_decided_hermes"
+        else:
+            out.append({"id": r["id"], "kind": r["kind"],
+                        "action": "hard_gate_waits_owner_regardless",
+                        "state": "awaiting_owner_hard_gate"})
+    return out
+
+
+def pending_approvals():
+    c = db()
+    rows = [dict(r) for r in c.execute(
+        "SELECT * FROM hermes_approvals ORDER BY id")]
+    c.close(); return rows
+
+
 # ------------------------------------------------------------- reporting
 def queue_summary():
     c = db()
@@ -247,6 +679,20 @@ def escalations():
                           "detail": f"Brand campaign {r['brand']} / {r['product']} awaiting owner approval"})
     except sqlite3.OperationalError:
         pass
+    for r in c.execute("SELECT episode_id,COUNT(*) n FROM hermes_publications"
+                       " WHERE state='draft_awaiting_owner_approval'"
+                       " GROUP BY episode_id"):
+        items.append({"gate": "owner_approval", "subject": r["episode_id"],
+                      "detail": f"Publish package draft for {r['n']} platforms "
+                                "awaiting owner approval (no OAuth/publish yet)"})
+    for r in c.execute("SELECT id,director_slot,platform,category FROM"
+                       " hermes_comment_drafts WHERE state LIKE 'draft%'"
+                       " OR state LIKE 'held%'"):
+        items.append({"gate": "owner_approval",
+                      "subject": f"comment-{r['id']}",
+                      "detail": f"slot {r['director_slot']:02d} {r['platform']} "
+                                f"{r['category']} comment draft/moderation "
+                                "awaiting owner approval"})
     c.close()
     for res, q in quota_status().items():
         if q["alert"]:
@@ -317,6 +763,29 @@ def daily_report(date_str="2026-12-21"):
                          f"{r['clicks']} clicks, {r['conversions']} conversions, ₹{r['amount_inr']}")
     else:
         lines.append("  - No revenue recorded yet (no published episode).")
+    matrix = platform_matrix(fleet)
+    lines += ["", "## HERMES roles (Owner directive 2026-12-21)",
+              "- Researcher per Director: niche/trends/story ideas/competitor+"
+              "audience insights/fact-check queue",
+              "- Manager per Director + fleet: schedule/queue/workers/quota/"
+              "activation/daily report",
+              "- Publishing Platform Manager: all platforms — uploads, "
+              "captions/subtitles, thumbnails, pinned comments, comment "
+              "moderation+reply drafts, community posts, analytics, "
+              "disclosure, revenue ledger",
+              f"- Platform matrix: {len(matrix)} destinations "
+              f"({len(fleet)} Directors x {len(PLATFORMS)} platforms), "
+              "OAuth connected: 0 (owner gate)",
+              f"- Research queue: {len(research_queue())} task(s) queued",
+              "- Owner gates: publish, public comment reply, brand deal, "
+              "activation, OAuth, spending",
+              f"- 4-hour rule: no Owner response in {APPROVAL_WAIT_HOURS}h -> "
+              "HERMES decides within pre-approved scope (schedule/captions/"
+              "comment moderation+replies/research/queue-retry/thumbnail/"
+              "title/Shorts timing), logged + owner notified + reversible; "
+              "hard limits (spending/signups/OAuth/first main publish/brand "
+              "deal/activation/deletion/legal) wait Owner regardless",
+              f"- Pending approvals: {len([a for a in pending_approvals() if a['state'].startswith('awaiting')])}"]
     lines += ["", "## Escalations (gates only)"]
     if esc:
         for e in esc:
@@ -342,6 +811,7 @@ def init_hermes():
     _event(c, "init", "HERMES", f"fleet={len(fleet)} active={active_slots(fleet)}")
     c.commit(); c.close()
     return {"fleet": len(fleet), "active_slots": active_slots(fleet),
+            "roles": list(HERMES_ROLES), "platform_destinations": len(platform_matrix(fleet)),
             "schedule": plan, "health": health_check(), "quota": quota_status()}
 
 
@@ -353,6 +823,29 @@ if __name__ == "__main__":
         print(json.dumps(schedule_next_7_days(), indent=1))
     elif cmd == "health":
         print(json.dumps(health_check(), indent=1))
+    elif cmd == "roles":
+        print(json.dumps({"roles": HERMES_ROLES, "owner_gates": OWNER_GATES,
+                          "platforms": PLATFORMS}, indent=1))
+    elif cmd == "platforms":
+        print(json.dumps(platform_matrix(), indent=1))
+    elif cmd == "research":
+        slot = int(sys.argv[2]) if len(sys.argv) > 2 else 1
+        topic = sys.argv[3] if len(sys.argv) > 3 else "next episode"
+        print(json.dumps(research_brief(slot, topic), indent=1))
+    elif cmd == "package":
+        print(json.dumps(build_publish_package(
+            1, sys.argv[2] if len(sys.argv) > 2 else "jarvis-s01e01",
+            sys.argv[3] if len(sys.argv) > 3 else "Nightfall Ward 7"),
+            indent=1))
+    elif cmd == "moderate":
+        print(json.dumps(draft_comment_reply(
+            1, "youtube", " ".join(sys.argv[2:]) or "next episode kab?"),
+            indent=1))
+    elif cmd == "approvals":
+        print(json.dumps({"policy": AUTO_DECISION_POLICY,
+                          "pending": pending_approvals()}, indent=1))
+    elif cmd == "process-approvals":
+        print(json.dumps(process_expired_approvals(), indent=1))
     elif cmd == "quota":
         print(json.dumps(quota_status(), indent=1))
     elif cmd == "report":
