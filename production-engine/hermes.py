@@ -87,7 +87,12 @@ def schedule_next_7_days(start=None, slots=None):
     Fair round-robin across active Directors, JARVIS (slot 1) first."""
     start = start or datetime.date(2026, 12, 21)
     slots = slots or active_slots()
-    plan, idx = [], 0
+    # Fair across weeks: continue rotation from locked-format epoch
+    # (Mon 2026-12-21) instead of resetting to slot[0] every week,
+    # which gave slot 1 two of three episodes forever with 2 Directors.
+    epoch = datetime.date(2026, 12, 21)
+    idx = max(0, (start - epoch).days // 7) * EPISODES_PER_WEEK
+    plan = []
     for offset in range(7):
         day = start + datetime.timedelta(days=offset)
         if day.weekday() not in PUBLISH_WEEKDAYS:
@@ -153,6 +158,9 @@ def fail_job(episode_id, reason, max_retries=MAX_RETRIES):
     row = c.execute("SELECT * FROM jobs WHERE episode_id=?", (episode_id,)).fetchone()
     if not row:
         c.close(); raise KeyError(f"job {episode_id} not found")
+    if row["state"] not in ("queued", "running", "failed"):
+        c.close(); raise ValueError(
+            f"job {episode_id} state {row['state']!r} cannot fail/retry")
     retries = (row["retries"] or 0) + 1
     if retries <= max_retries:
         c.execute("UPDATE jobs SET state='queued',retries=?,updated=? WHERE episode_id=?",
@@ -179,12 +187,19 @@ def recover_stale_jobs(now=None, stale_s=HEARTBEAT_STALE_S):
         if not w["healthy"] and w["current_job"]:
             recovered.append(fail_job(w["current_job"],
                                       f"worker {w['worker_id']} heartbeat stale"))
+            # Clear assignment so repeat recovery sweeps do not re-fail
+            # (and eventually DLQ) the same already-requeued job.
+            c = db()
+            c.execute("UPDATE hermes_workers SET current_job=NULL,state='stale'"
+                      " WHERE worker_id=?", (w["worker_id"],))
+            c.commit(); c.close()
     return recovered
 
 
 # ----------------------------------------------------------------- quota
 def record_quota(resource, amount, note=""):
     assert resource in QUOTA_CAPS, f"unknown quota resource {resource}"
+    if amount < 0: raise ValueError("quota amount must be non-negative")
     c = db()
     c.execute("INSERT INTO quota_ledger(ts,resource,amount,note) VALUES(?,?,?,?)",
               (_now().isoformat(), resource, amount, note))
@@ -221,7 +236,7 @@ def escalations():
     c = db(); items = []
     for r in c.execute("SELECT episode_id,title FROM jobs WHERE state='awaiting_approval'"):
         items.append({"gate": "owner_approval", "subject": r["episode_id"],
-                      "detail": f"Episode '{r['title']}' QC-passed, awaiting owner approval to publish"})
+                      "detail": f"Episode '{r['title']}' technical QC passed (not publishable until owner quality approval), awaiting owner approval"})
     for r in c.execute("SELECT episode_id,reason FROM hermes_dlq"):
         items.append({"gate": "chief_of_staff", "subject": r["episode_id"],
                       "detail": f"Dead-lettered job: {r['reason']}"})

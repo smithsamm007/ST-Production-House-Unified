@@ -11,7 +11,7 @@ import os
 
 CONFIG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config", "providers.json")
 SHOT_TYPES = {"speaking_closeup", "environment", "action", "insert", "reaction"}
-UNHEALTHY = {"quota_exhausted", "failed", "disabled", "unavailable"}
+UNHEALTHY = {"quota_exhausted", "failed", "disabled", "unavailable", "not_installed", "not_signed_up"}
 
 
 def load_registry(path=CONFIG):
@@ -94,6 +94,7 @@ def stage_chain(stage, health=None, vram_gb=None, monetized=True, hindi=False,
     injected by caller via director_style_prompt(), never by provider."""
     if stage not in STAGES:
         raise ValueError(f"unknown stage {stage!r}; expected {sorted(STAGES)}")
+    territory = territory or "IN"; revenue_usd = revenue_usd or 0
     reg = registry or load_multi()
     out = []
     for p in sorted(reg["stages"][stage], key=lambda x: x["priority"]):
@@ -128,14 +129,21 @@ def select_stage_provider(stage, **kw):
     return None
 
 def director_style_prompt(director, base_prompt):
-    """Preserve per-Director style across any provider failover."""
-    return (f"[{director.get('public_brand','')} | style: {director.get('art_style','')} | "
-            f"palette: {director.get('palette','')} | camera: {director.get('camera','')}] {base_prompt}")
+    """Preserve per-Director style across any provider failover.
+    Accepts registry shape (visual_style nested) or flat shape."""
+    vs = director.get("visual_style") or {}
+    art = director.get("art_style") or vs.get("art_style", "")
+    pal = director.get("palette") or vs.get("palette", "")
+    cam = director.get("camera") or vs.get("camera_grammar", "")
+    return (f"[{director.get('public_brand','')} | style: {art} | "
+            f"palette: {pal} | camera: {cam}] {base_prompt}")
 
 class QuotaLedger:
     """In-memory quota ledger (HERMES persists to SQLite quota_ledger)."""
     def __init__(self, caps=None):
         self.caps = caps or {}
+        if any(v is not None and v < 0 for v in self.caps.values()):
+            raise ValueError("quota caps must be non-negative")
         self.used = {}
         self.dlq = []
     def remaining(self, pid):
@@ -143,11 +151,12 @@ class QuotaLedger:
     def health(self):
         return {pid: {"quota_remaining": self.remaining(pid)} for pid in self.caps}
     def record(self, pid, amount=1):
+        if amount < 0: raise ValueError("quota record amount must be non-negative")
         self.used[pid] = self.used.get(pid, 0) + amount
     def alert_80(self):
         return [pid for pid, cap in self.caps.items() if cap and self.used.get(pid, 0) >= 0.8 * cap]
 
-def run_with_failover(stage, attempt_fn, ledger=None, max_attempts=4, **kw):
+def run_with_failover(stage, attempt_fn, ledger=None, max_attempts=None, **kw):
     """Try eligible providers in order; attempt_fn(provider)->result.
     Quota/rate errors fail over; exhaust -> DLQ entry, raise RuntimeError."""
     health = dict(kw.pop("health", {}) or {})
@@ -155,7 +164,10 @@ def run_with_failover(stage, attempt_fn, ledger=None, max_attempts=4, **kw):
         for pid, h in ledger.health().items():
             health.setdefault(pid, h)
     errors = []
-    for p in [x for x in stage_chain(stage, health=health, **kw) if x["eligible"]][:max_attempts]:
+    eligible = [x for x in stage_chain(stage, health=health, **kw) if x["eligible"]]
+    # Default: try the WHOLE chain so the CPU/OSS last fallback is reached
+    # (a 4-attempt cap DLQ'd animation before local-2d-rig).
+    for p in (eligible if max_attempts is None else eligible[:max_attempts]):
         try:
             result = attempt_fn(p)
             if ledger:
