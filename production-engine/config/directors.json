@@ -105,6 +105,23 @@
     "chat_thread": "per-Director"
    },
    "schedule_slot": "Mon/Wed/Fri publish, 3 episodes/week (locked 2026-12-21)",
+   "format": {
+    "episodes_per_week": 3,
+    "publish_weekdays": [
+     "Monday",
+     "Wednesday",
+     "Friday"
+    ],
+    "episode_minutes_min": 15,
+    "episode_minutes_target_avg": 20,
+    "episode_minutes_max": 30,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (15-30 min, ~20 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "locked 2026-12-21",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -205,7 +222,26 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Mon/Tue/Wed/Thu/Fri publish, 5 episodes/week (default, activation #1)",
+   "format": {
+    "episodes_per_week": 5,
+    "publish_weekdays": [
+     "Monday",
+     "Tuesday",
+     "Wednesday",
+     "Thursday",
+     "Friday"
+    ],
+    "episode_minutes_min": 5,
+    "episode_minutes_target_avg": 8,
+    "episode_minutes_max": 10,
+    "shorts_reels_per_episode": 3,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (5-10 min, ~8 avg) + 3 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "default (owner confirms at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -216,11 +252,11 @@
     "bilibili"
    ],
    "episode_minutes": [
-    30,
-    40,
-    50
+    5,
+    8,
+    10
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (5-10 min, ~8 avg) + 3 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 1,
    "activation_note": "reserved; activation #1 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -287,7 +323,23 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Tue/Sat publish, 2 episodes/week (default, activation #2)",
+   "format": {
+    "episodes_per_week": 2,
+    "publish_weekdays": [
+     "Tuesday",
+     "Saturday"
+    ],
+    "episode_minutes_min": 12,
+    "episode_minutes_target_avg": 15,
+    "episode_minutes_max": 20,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (12-20 min, ~15 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "default (owner confirms at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -298,11 +350,11 @@
     "bilibili"
    ],
    "episode_minutes": [
-    30,
-    40,
-    50
+    12,
+    15,
+    20
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (12-20 min, ~15 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 2,
    "activation_note": "reserved; activation #2 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -369,7 +421,24 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Tue/Thu/Sat publish, 3 episodes/week (default, activation #3)",
+   "format": {
+    "episodes_per_week": 3,
+    "publish_weekdays": [
+     "Tuesday",
+     "Thursday",
+     "Saturday"
+    ],
+    "episode_minutes_min": 8,
+    "episode_minutes_target_avg": 12,
+    "episode_minutes_max": 15,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (8-15 min, ~12 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "default (owner confirms at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -380,11 +449,11 @@
     "bilibili"
    ],
    "episode_minutes": [
-    30,
-    40,
-    50
+    8,
+    12,
+    15
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (8-15 min, ~12 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 3,
    "activation_note": "reserved; activation #3 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -451,7 +520,23 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Wed/Sun publish, 2 episodes/week (default, activation #8)",
+   "format": {
+    "episodes_per_week": 2,
+    "publish_weekdays": [
+     "Wednesday",
+     "Sunday"
+    ],
+    "episode_minutes_min": 12,
+    "episode_minutes_target_avg": 18,
+    "episode_minutes_max": 25,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (12-25 min, ~18 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "default (owner confirms at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -462,11 +547,11 @@
     "bilibili"
    ],
    "episode_minutes": [
-    30,
-    40,
-    50
+    12,
+    18,
+    25
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (12-25 min, ~18 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 8,
    "activation_note": "reserved; activation #8 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -533,7 +618,24 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Tue/Thu/Sat publish, 3 episodes/week (default, activation #4)",
+   "format": {
+    "episodes_per_week": 3,
+    "publish_weekdays": [
+     "Tuesday",
+     "Thursday",
+     "Saturday"
+    ],
+    "episode_minutes_min": 10,
+    "episode_minutes_target_avg": 14,
+    "episode_minutes_max": 18,
+    "shorts_reels_per_episode": 3,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (10-18 min, ~14 avg) + 3 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "default (owner confirms at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -544,11 +646,11 @@
     "bilibili"
    ],
    "episode_minutes": [
-    30,
-    40,
-    50
+    10,
+    14,
+    18
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (10-18 min, ~14 avg) + 3 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 4,
    "activation_note": "reserved; activation #4 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -615,7 +717,23 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Sat/Sun publish, 2 episodes/week (default, activation #5)",
+   "format": {
+    "episodes_per_week": 2,
+    "publish_weekdays": [
+     "Saturday",
+     "Sunday"
+    ],
+    "episode_minutes_min": 15,
+    "episode_minutes_target_avg": 20,
+    "episode_minutes_max": 30,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (15-30 min, ~20 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "default (owner confirms at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -626,11 +744,11 @@
     "bilibili"
    ],
    "episode_minutes": [
-    30,
-    40,
-    50
+    15,
+    20,
+    30
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (15-30 min, ~20 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 5,
    "activation_note": "reserved; activation #5 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -697,7 +815,23 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Fri/Sun publish, 2 episodes/week (default, activation #6)",
+   "format": {
+    "episodes_per_week": 2,
+    "publish_weekdays": [
+     "Friday",
+     "Sunday"
+    ],
+    "episode_minutes_min": 15,
+    "episode_minutes_target_avg": 20,
+    "episode_minutes_max": 25,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (15-25 min, ~20 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "default (owner confirms at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -708,11 +842,11 @@
     "bilibili"
    ],
    "episode_minutes": [
-    30,
-    40,
-    50
+    15,
+    20,
+    25
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (15-25 min, ~20 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 6,
    "activation_note": "reserved; activation #6 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -779,7 +913,23 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Tue/Fri publish, 2 episodes/week (default, activation #7)",
+   "format": {
+    "episodes_per_week": 2,
+    "publish_weekdays": [
+     "Tuesday",
+     "Friday"
+    ],
+    "episode_minutes_min": 12,
+    "episode_minutes_target_avg": 16,
+    "episode_minutes_max": 22,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (12-22 min, ~16 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "default (owner confirms at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -790,11 +940,11 @@
     "bilibili"
    ],
    "episode_minutes": [
-    30,
-    40,
-    50
+    12,
+    16,
+    22
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (12-22 min, ~16 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 7,
    "activation_note": "reserved; activation #7 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -861,7 +1011,24 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Wed/Fri/Sun publish, 3 episodes/week (default, activation #9)",
+   "format": {
+    "episodes_per_week": 3,
+    "publish_weekdays": [
+     "Wednesday",
+     "Friday",
+     "Sunday"
+    ],
+    "episode_minutes_min": 10,
+    "episode_minutes_target_avg": 15,
+    "episode_minutes_max": 20,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (10-20 min, ~15 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "default (owner confirms at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -872,11 +1039,11 @@
     "bilibili"
    ],
    "episode_minutes": [
-    30,
-    40,
-    50
+    10,
+    15,
+    20
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (10-20 min, ~15 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 9,
    "activation_note": "reserved; activation #9 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -886,20 +1053,20 @@
    "agent_id": "agent-11",
    "internal_name": "ORION",
    "public_brand": "Orion Studios (placeholder, owner to rename)",
-   "niche_language": "reserved niche TBD by owner",
+   "niche_language": "Hindi space exploration (provisional, owner to confirm)",
    "status": "reserved",
    "visual_style": {
     "art_style": "watercolor storybook variant 1",
-    "palette": "indigo/gold",
-    "camera_grammar": "signature camera grammar TBD, preset 1: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation",
+    "palette": "indigo/gold / accent shade 1",
+    "camera_grammar": "signature camera grammar preset 1: push-in-led rotation",
+    "character_design_rules": "original consistent cast, design preset 1 TBD at activation",
     "style_id": null,
     "grading": null,
     "locations": null,
     "thumbnail_formula": null
    },
-   "voice_cast": "voice cast TBD at activation",
-   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "voice_cast": "warm narrator + young co-host (cast preset 1)",
+   "bgm_sfx_signature": "sparse piano + ambient pad, signature motif 1, sparse original score rule",
    "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
    "departments": [
     "story",
@@ -943,7 +1110,23 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Mon/Thu publish, 2 episodes/week (default, activation #10)",
+   "format": {
+    "episodes_per_week": 2,
+    "publish_weekdays": [
+     "Monday",
+     "Thursday"
+    ],
+    "episode_minutes_min": 10,
+    "episode_minutes_target_avg": 15,
+    "episode_minutes_max": 20,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (10-20 min, ~15 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "provisional default (owner confirms niche/format at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -954,11 +1137,11 @@
     "bilibili"
    ],
    "episode_minutes": [
-    30,
-    40,
-    50
+    10,
+    15,
+    20
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (10-20 min, ~15 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 10,
    "activation_note": "reserved; activation #10 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -968,20 +1151,20 @@
    "agent_id": "agent-12",
    "internal_name": "VEGA",
    "public_brand": "Vega Studios (placeholder, owner to rename)",
-   "niche_language": "reserved niche TBD by owner",
+   "niche_language": "Hindi astronomy wonders (provisional, owner to confirm)",
    "status": "reserved",
    "visual_style": {
     "art_style": "flat vector explainer variant 1",
-    "palette": "mint/cream",
-    "camera_grammar": "signature camera grammar TBD, preset 2: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation",
+    "palette": "mint/cream / accent shade 1",
+    "camera_grammar": "signature camera grammar preset 2: pan-led rotation",
+    "character_design_rules": "original consistent cast, design preset 2 TBD at activation",
     "style_id": null,
     "grading": null,
     "locations": null,
     "thumbnail_formula": null
    },
-   "voice_cast": "voice cast TBD at activation",
-   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "voice_cast": "deep narrator + female explainer (cast preset 2)",
+   "bgm_sfx_signature": "light tabla + synth motif, signature motif 2, sparse original score rule",
    "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
    "departments": [
     "story",
@@ -1025,7 +1208,24 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Tue/Thu/Sat publish, 3 episodes/week (default, activation #11)",
+   "format": {
+    "episodes_per_week": 3,
+    "publish_weekdays": [
+     "Tuesday",
+     "Thursday",
+     "Saturday"
+    ],
+    "episode_minutes_min": 8,
+    "episode_minutes_target_avg": 12,
+    "episode_minutes_max": 18,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (8-18 min, ~12 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "provisional default (owner confirms niche/format at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -1036,11 +1236,11 @@
     "bilibili"
    ],
    "episode_minutes": [
-    30,
-    40,
-    50
+    8,
+    12,
+    18
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (8-18 min, ~12 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 11,
    "activation_note": "reserved; activation #11 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -1050,20 +1250,20 @@
    "agent_id": "agent-13",
    "internal_name": "ATLAS",
    "public_brand": "Atlas Studios (placeholder, owner to rename)",
-   "niche_language": "reserved niche TBD by owner",
+   "niche_language": "Hindi geography and maps (provisional, owner to confirm)",
    "status": "reserved",
    "visual_style": {
     "art_style": "3D clay render variant 1",
-    "palette": "coral/navy",
-    "camera_grammar": "signature camera grammar TBD, preset 3: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation",
+    "palette": "coral/navy / accent shade 1",
+    "camera_grammar": "signature camera grammar preset 3: ECU-led rotation",
+    "character_design_rules": "original consistent cast, design preset 3 TBD at activation",
     "style_id": null,
     "grading": null,
     "locations": null,
     "thumbnail_formula": null
    },
-   "voice_cast": "voice cast TBD at activation",
-   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "voice_cast": "energetic host + expert guest voice (cast preset 3)",
+   "bgm_sfx_signature": "orchestral strings sparse, signature motif 3, sparse original score rule",
    "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
    "departments": [
     "story",
@@ -1107,7 +1307,23 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Wed/Sat publish, 2 episodes/week (default, activation #12)",
+   "format": {
+    "episodes_per_week": 2,
+    "publish_weekdays": [
+     "Wednesday",
+     "Saturday"
+    ],
+    "episode_minutes_min": 15,
+    "episode_minutes_target_avg": 20,
+    "episode_minutes_max": 30,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (15-30 min, ~20 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "provisional default (owner confirms niche/format at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -1118,11 +1334,11 @@
     "bilibili"
    ],
    "episode_minutes": [
-    30,
-    40,
-    50
+    15,
+    20,
+    30
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (15-30 min, ~20 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 12,
    "activation_note": "reserved; activation #12 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -1132,20 +1348,20 @@
    "agent_id": "agent-14",
    "internal_name": "NOVA",
    "public_brand": "Nova Studios (placeholder, owner to rename)",
-   "niche_language": "reserved niche TBD by owner",
+   "niche_language": "Hindi science experiments (provisional, owner to confirm)",
    "status": "reserved",
    "visual_style": {
     "art_style": "retro comic halftone variant 1",
-    "palette": "olive/rust",
-    "camera_grammar": "signature camera grammar TBD, preset 4: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation",
+    "palette": "olive/rust / accent shade 1",
+    "camera_grammar": "signature camera grammar preset 4: tracking-led rotation",
+    "character_design_rules": "original consistent cast, design preset 4 TBD at activation",
     "style_id": null,
     "grading": null,
     "locations": null,
     "thumbnail_formula": null
    },
-   "voice_cast": "voice cast TBD at activation",
-   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "voice_cast": "calm storyteller + child-question voice (cast preset 4)",
+   "bgm_sfx_signature": "folk flute + soft percussion, signature motif 4, sparse original score rule",
    "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
    "departments": [
     "story",
@@ -1189,7 +1405,22 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Sun publish, 1 episodes/week (default, activation #13)",
+   "format": {
+    "episodes_per_week": 1,
+    "publish_weekdays": [
+     "Sunday"
+    ],
+    "episode_minutes_min": 20,
+    "episode_minutes_target_avg": 30,
+    "episode_minutes_max": 40,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (20-40 min, ~30 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "provisional default (owner confirms niche/format at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -1200,11 +1431,11 @@
     "bilibili"
    ],
    "episode_minutes": [
+    20,
     30,
-    40,
-    50
+    40
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (20-40 min, ~30 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 13,
    "activation_note": "reserved; activation #13 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -1214,20 +1445,20 @@
    "agent_id": "agent-15",
    "internal_name": "ECHO",
    "public_brand": "Echo Studios (placeholder, owner to rename)",
-   "niche_language": "reserved niche TBD by owner",
+   "niche_language": "Hindi audio stories (provisional, owner to confirm)",
    "status": "reserved",
    "visual_style": {
     "art_style": "ink wash sumi-e variant 1",
-    "palette": "lavender/silver",
-    "camera_grammar": "signature camera grammar TBD, preset 5: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation",
+    "palette": "lavender/silver / accent shade 1",
+    "camera_grammar": "signature camera grammar preset 5: aerial-led rotation",
+    "character_design_rules": "original consistent cast, design preset 5 TBD at activation",
     "style_id": null,
     "grading": null,
     "locations": null,
     "thumbnail_formula": null
    },
-   "voice_cast": "voice cast TBD at activation",
-   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "voice_cast": "documentary narrator + field reporter (cast preset 5)",
+   "bgm_sfx_signature": "lo-fi beat + nature ambience, signature motif 5, sparse original score rule",
    "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
    "departments": [
     "story",
@@ -1271,7 +1502,24 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Mon/Wed/Fri publish, 3 episodes/week (default, activation #14)",
+   "format": {
+    "episodes_per_week": 3,
+    "publish_weekdays": [
+     "Monday",
+     "Wednesday",
+     "Friday"
+    ],
+    "episode_minutes_min": 10,
+    "episode_minutes_target_avg": 14,
+    "episode_minutes_max": 20,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (10-20 min, ~14 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "provisional default (owner confirms niche/format at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -1282,11 +1530,11 @@
     "bilibili"
    ],
    "episode_minutes": [
-    30,
-    40,
-    50
+    10,
+    14,
+    20
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (10-20 min, ~14 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 14,
    "activation_note": "reserved; activation #14 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -1296,20 +1544,20 @@
    "agent_id": "agent-16",
    "internal_name": "ONYX",
    "public_brand": "Onyx Studios (placeholder, owner to rename)",
-   "niche_language": "reserved niche TBD by owner",
+   "niche_language": "Hindi dark mystery (provisional, owner to confirm)",
    "status": "reserved",
    "visual_style": {
     "art_style": "pixel-art adventure variant 1",
-    "palette": "turquoise/sand",
-    "camera_grammar": "signature camera grammar TBD, preset 1: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation",
+    "palette": "turquoise/sand / accent shade 1",
+    "camera_grammar": "signature camera grammar preset 6: dolly-led rotation",
+    "character_design_rules": "original consistent cast, design preset 6 TBD at activation",
     "style_id": null,
     "grading": null,
     "locations": null,
     "thumbnail_formula": null
    },
-   "voice_cast": "voice cast TBD at activation",
-   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "voice_cast": "warm narrator + young co-host (cast preset 6)",
+   "bgm_sfx_signature": "sparse piano + ambient pad, signature motif 6, sparse original score rule",
    "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
    "departments": [
     "story",
@@ -1353,7 +1601,23 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Mon/Thu publish, 2 episodes/week (default, activation #15)",
+   "format": {
+    "episodes_per_week": 2,
+    "publish_weekdays": [
+     "Monday",
+     "Thursday"
+    ],
+    "episode_minutes_min": 10,
+    "episode_minutes_target_avg": 15,
+    "episode_minutes_max": 20,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (10-20 min, ~15 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "provisional default (owner confirms niche/format at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -1364,11 +1628,11 @@
     "bilibili"
    ],
    "episode_minutes": [
-    30,
-    40,
-    50
+    10,
+    15,
+    20
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (10-20 min, ~15 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 15,
    "activation_note": "reserved; activation #15 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -1378,20 +1642,20 @@
    "agent_id": "agent-17",
    "internal_name": "ZEPHYR",
    "public_brand": "Zephyr Studios (placeholder, owner to rename)",
-   "niche_language": "reserved niche TBD by owner",
+   "niche_language": "Hindi travel India (provisional, owner to confirm)",
    "status": "reserved",
    "visual_style": {
     "art_style": "paper-cut collage variant 1",
-    "palette": "crimson/charcoal",
-    "camera_grammar": "signature camera grammar TBD, preset 2: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation",
+    "palette": "crimson/charcoal / accent shade 1",
+    "camera_grammar": "signature camera grammar preset 7: push-in-led rotation",
+    "character_design_rules": "original consistent cast, design preset 7 TBD at activation",
     "style_id": null,
     "grading": null,
     "locations": null,
     "thumbnail_formula": null
    },
-   "voice_cast": "voice cast TBD at activation",
-   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "voice_cast": "deep narrator + female explainer (cast preset 7)",
+   "bgm_sfx_signature": "light tabla + synth motif, signature motif 7, sparse original score rule",
    "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
    "departments": [
     "story",
@@ -1435,7 +1699,24 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Tue/Thu/Sat publish, 3 episodes/week (default, activation #16)",
+   "format": {
+    "episodes_per_week": 3,
+    "publish_weekdays": [
+     "Tuesday",
+     "Thursday",
+     "Saturday"
+    ],
+    "episode_minutes_min": 8,
+    "episode_minutes_target_avg": 12,
+    "episode_minutes_max": 18,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (8-18 min, ~12 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "provisional default (owner confirms niche/format at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -1446,11 +1727,11 @@
     "bilibili"
    ],
    "episode_minutes": [
-    30,
-    40,
-    50
+    8,
+    12,
+    18
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (8-18 min, ~12 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 16,
    "activation_note": "reserved; activation #16 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -1460,20 +1741,20 @@
    "agent_id": "agent-18",
    "internal_name": "QUARTZ",
    "public_brand": "Quartz Studios (placeholder, owner to rename)",
-   "niche_language": "reserved niche TBD by owner",
+   "niche_language": "Hindi puzzles and logic (provisional, owner to confirm)",
    "status": "reserved",
    "visual_style": {
     "art_style": "stained-glass illustration variant 1",
-    "palette": "sky/white",
-    "camera_grammar": "signature camera grammar TBD, preset 3: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation",
+    "palette": "sky/white / accent shade 1",
+    "camera_grammar": "signature camera grammar preset 8: pan-led rotation",
+    "character_design_rules": "original consistent cast, design preset 8 TBD at activation",
     "style_id": null,
     "grading": null,
     "locations": null,
     "thumbnail_formula": null
    },
-   "voice_cast": "voice cast TBD at activation",
-   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "voice_cast": "energetic host + expert guest voice (cast preset 8)",
+   "bgm_sfx_signature": "orchestral strings sparse, signature motif 8, sparse original score rule",
    "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
    "departments": [
     "story",
@@ -1517,7 +1798,23 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Wed/Sat publish, 2 episodes/week (default, activation #17)",
+   "format": {
+    "episodes_per_week": 2,
+    "publish_weekdays": [
+     "Wednesday",
+     "Saturday"
+    ],
+    "episode_minutes_min": 15,
+    "episode_minutes_target_avg": 20,
+    "episode_minutes_max": 30,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (15-30 min, ~20 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "provisional default (owner confirms niche/format at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -1528,11 +1825,11 @@
     "bilibili"
    ],
    "episode_minutes": [
-    30,
-    40,
-    50
+    15,
+    20,
+    30
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (15-30 min, ~20 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 17,
    "activation_note": "reserved; activation #17 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -1542,20 +1839,20 @@
    "agent_id": "agent-19",
    "internal_name": "LOTUS",
    "public_brand": "Lotus Studios (placeholder, owner to rename)",
-   "niche_language": "reserved niche TBD by owner",
+   "niche_language": "Hindi nature and gardens (provisional, owner to confirm)",
    "status": "reserved",
    "visual_style": {
     "art_style": "chalkboard sketch variant 1",
-    "palette": "amber/brown",
-    "camera_grammar": "signature camera grammar TBD, preset 4: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation",
+    "palette": "amber/brown / accent shade 1",
+    "camera_grammar": "signature camera grammar preset 9: ECU-led rotation",
+    "character_design_rules": "original consistent cast, design preset 9 TBD at activation",
     "style_id": null,
     "grading": null,
     "locations": null,
     "thumbnail_formula": null
    },
-   "voice_cast": "voice cast TBD at activation",
-   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "voice_cast": "calm storyteller + child-question voice (cast preset 9)",
+   "bgm_sfx_signature": "folk flute + soft percussion, signature motif 9, sparse original score rule",
    "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
    "departments": [
     "story",
@@ -1599,7 +1896,22 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Sun publish, 1 episodes/week (default, activation #18)",
+   "format": {
+    "episodes_per_week": 1,
+    "publish_weekdays": [
+     "Sunday"
+    ],
+    "episode_minutes_min": 20,
+    "episode_minutes_target_avg": 30,
+    "episode_minutes_max": 40,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (20-40 min, ~30 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "provisional default (owner confirms niche/format at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -1610,11 +1922,11 @@
     "bilibili"
    ],
    "episode_minutes": [
+    20,
     30,
-    40,
-    50
+    40
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (20-40 min, ~30 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 18,
    "activation_note": "reserved; activation #18 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -1624,20 +1936,20 @@
    "agent_id": "agent-20",
    "internal_name": "PEACOCK",
    "public_brand": "Peacock Studios (placeholder, owner to rename)",
-   "niche_language": "reserved niche TBD by owner",
+   "niche_language": "Hindi birds and wildlife (provisional, owner to confirm)",
    "status": "reserved",
    "visual_style": {
     "art_style": "neon cyberpunk anime variant 1",
-    "palette": "magenta/teal",
-    "camera_grammar": "signature camera grammar TBD, preset 5: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation",
+    "palette": "magenta/teal / accent shade 1",
+    "camera_grammar": "signature camera grammar preset 10: tracking-led rotation",
+    "character_design_rules": "original consistent cast, design preset 10 TBD at activation",
     "style_id": null,
     "grading": null,
     "locations": null,
     "thumbnail_formula": null
    },
-   "voice_cast": "voice cast TBD at activation",
-   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "voice_cast": "documentary narrator + field reporter (cast preset 10)",
+   "bgm_sfx_signature": "lo-fi beat + nature ambience, signature motif 10, sparse original score rule",
    "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
    "departments": [
     "story",
@@ -1681,7 +1993,24 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Mon/Wed/Fri publish, 3 episodes/week (default, activation #19)",
+   "format": {
+    "episodes_per_week": 3,
+    "publish_weekdays": [
+     "Monday",
+     "Wednesday",
+     "Friday"
+    ],
+    "episode_minutes_min": 10,
+    "episode_minutes_target_avg": 14,
+    "episode_minutes_max": 20,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (10-20 min, ~14 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "provisional default (owner confirms niche/format at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -1692,11 +2021,11 @@
     "bilibili"
    ],
    "episode_minutes": [
-    30,
-    40,
-    50
+    10,
+    14,
+    20
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (10-20 min, ~14 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 19,
    "activation_note": "reserved; activation #19 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -1706,20 +2035,20 @@
    "agent_id": "agent-21",
    "internal_name": "TIGER",
    "public_brand": "Tiger Studios (placeholder, owner to rename)",
-   "niche_language": "reserved niche TBD by owner",
+   "niche_language": "Hindi wildlife India (provisional, owner to confirm)",
    "status": "reserved",
    "visual_style": {
     "art_style": "watercolor storybook variant 2",
-    "palette": "indigo/gold",
-    "camera_grammar": "signature camera grammar TBD, preset 1: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation",
+    "palette": "indigo/gold / accent shade 2",
+    "camera_grammar": "signature camera grammar preset 11: aerial-led rotation",
+    "character_design_rules": "original consistent cast, design preset 11 TBD at activation",
     "style_id": null,
     "grading": null,
     "locations": null,
     "thumbnail_formula": null
    },
-   "voice_cast": "voice cast TBD at activation",
-   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "voice_cast": "warm narrator + young co-host (cast preset 11)",
+   "bgm_sfx_signature": "sparse piano + ambient pad, signature motif 11, sparse original score rule",
    "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
    "departments": [
     "story",
@@ -1763,7 +2092,23 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Mon/Thu publish, 2 episodes/week (default, activation #20)",
+   "format": {
+    "episodes_per_week": 2,
+    "publish_weekdays": [
+     "Monday",
+     "Thursday"
+    ],
+    "episode_minutes_min": 10,
+    "episode_minutes_target_avg": 15,
+    "episode_minutes_max": 20,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (10-20 min, ~15 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "provisional default (owner confirms niche/format at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -1774,11 +2119,11 @@
     "bilibili"
    ],
    "episode_minutes": [
-    30,
-    40,
-    50
+    10,
+    15,
+    20
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (10-20 min, ~15 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 20,
    "activation_note": "reserved; activation #20 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -1788,20 +2133,20 @@
    "agent_id": "agent-22",
    "internal_name": "MONSOON",
    "public_brand": "Monsoon Studios (placeholder, owner to rename)",
-   "niche_language": "reserved niche TBD by owner",
+   "niche_language": "Hindi weather and monsoon (provisional, owner to confirm)",
    "status": "reserved",
    "visual_style": {
     "art_style": "flat vector explainer variant 2",
-    "palette": "mint/cream",
-    "camera_grammar": "signature camera grammar TBD, preset 2: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation",
+    "palette": "mint/cream / accent shade 2",
+    "camera_grammar": "signature camera grammar preset 12: dolly-led rotation",
+    "character_design_rules": "original consistent cast, design preset 12 TBD at activation",
     "style_id": null,
     "grading": null,
     "locations": null,
     "thumbnail_formula": null
    },
-   "voice_cast": "voice cast TBD at activation",
-   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "voice_cast": "deep narrator + female explainer (cast preset 12)",
+   "bgm_sfx_signature": "light tabla + synth motif, signature motif 12, sparse original score rule",
    "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
    "departments": [
     "story",
@@ -1845,7 +2190,24 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Tue/Thu/Sat publish, 3 episodes/week (default, activation #21)",
+   "format": {
+    "episodes_per_week": 3,
+    "publish_weekdays": [
+     "Tuesday",
+     "Thursday",
+     "Saturday"
+    ],
+    "episode_minutes_min": 8,
+    "episode_minutes_target_avg": 12,
+    "episode_minutes_max": 18,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (8-18 min, ~12 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "provisional default (owner confirms niche/format at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -1856,11 +2218,11 @@
     "bilibili"
    ],
    "episode_minutes": [
-    30,
-    40,
-    50
+    8,
+    12,
+    18
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (8-18 min, ~12 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 21,
    "activation_note": "reserved; activation #21 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -1870,20 +2232,20 @@
    "agent_id": "agent-23",
    "internal_name": "SAHARA",
    "public_brand": "Sahara Studios (placeholder, owner to rename)",
-   "niche_language": "reserved niche TBD by owner",
+   "niche_language": "Hindi desert cultures (provisional, owner to confirm)",
    "status": "reserved",
    "visual_style": {
     "art_style": "3D clay render variant 2",
-    "palette": "coral/navy",
-    "camera_grammar": "signature camera grammar TBD, preset 3: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation",
+    "palette": "coral/navy / accent shade 2",
+    "camera_grammar": "signature camera grammar preset 13: push-in-led rotation",
+    "character_design_rules": "original consistent cast, design preset 13 TBD at activation",
     "style_id": null,
     "grading": null,
     "locations": null,
     "thumbnail_formula": null
    },
-   "voice_cast": "voice cast TBD at activation",
-   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "voice_cast": "energetic host + expert guest voice (cast preset 13)",
+   "bgm_sfx_signature": "orchestral strings sparse, signature motif 13, sparse original score rule",
    "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
    "departments": [
     "story",
@@ -1927,7 +2289,23 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Wed/Sat publish, 2 episodes/week (default, activation #22)",
+   "format": {
+    "episodes_per_week": 2,
+    "publish_weekdays": [
+     "Wednesday",
+     "Saturday"
+    ],
+    "episode_minutes_min": 15,
+    "episode_minutes_target_avg": 20,
+    "episode_minutes_max": 30,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (15-30 min, ~20 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "provisional default (owner confirms niche/format at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -1938,11 +2316,11 @@
     "bilibili"
    ],
    "episode_minutes": [
-    30,
-    40,
-    50
+    15,
+    20,
+    30
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (15-30 min, ~20 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 22,
    "activation_note": "reserved; activation #22 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -1952,20 +2330,20 @@
    "agent_id": "agent-24",
    "internal_name": "HIMALAYA",
    "public_brand": "Himalaya Studios (placeholder, owner to rename)",
-   "niche_language": "reserved niche TBD by owner",
+   "niche_language": "Hindi mountain life (provisional, owner to confirm)",
    "status": "reserved",
    "visual_style": {
     "art_style": "retro comic halftone variant 2",
-    "palette": "olive/rust",
-    "camera_grammar": "signature camera grammar TBD, preset 4: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation",
+    "palette": "olive/rust / accent shade 2",
+    "camera_grammar": "signature camera grammar preset 14: pan-led rotation",
+    "character_design_rules": "original consistent cast, design preset 14 TBD at activation",
     "style_id": null,
     "grading": null,
     "locations": null,
     "thumbnail_formula": null
    },
-   "voice_cast": "voice cast TBD at activation",
-   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "voice_cast": "calm storyteller + child-question voice (cast preset 14)",
+   "bgm_sfx_signature": "folk flute + soft percussion, signature motif 14, sparse original score rule",
    "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
    "departments": [
     "story",
@@ -2009,7 +2387,22 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Sun publish, 1 episodes/week (default, activation #23)",
+   "format": {
+    "episodes_per_week": 1,
+    "publish_weekdays": [
+     "Sunday"
+    ],
+    "episode_minutes_min": 20,
+    "episode_minutes_target_avg": 30,
+    "episode_minutes_max": 40,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (20-40 min, ~30 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "provisional default (owner confirms niche/format at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -2020,11 +2413,11 @@
     "bilibili"
    ],
    "episode_minutes": [
+    20,
     30,
-    40,
-    50
+    40
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (20-40 min, ~30 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 23,
    "activation_note": "reserved; activation #23 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -2034,20 +2427,20 @@
    "agent_id": "agent-25",
    "internal_name": "GANGA",
    "public_brand": "Ganga Studios (placeholder, owner to rename)",
-   "niche_language": "reserved niche TBD by owner",
+   "niche_language": "Hindi river Ganga stories (provisional, owner to confirm)",
    "status": "reserved",
    "visual_style": {
     "art_style": "ink wash sumi-e variant 2",
-    "palette": "lavender/silver",
-    "camera_grammar": "signature camera grammar TBD, preset 5: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation",
+    "palette": "lavender/silver / accent shade 2",
+    "camera_grammar": "signature camera grammar preset 15: ECU-led rotation",
+    "character_design_rules": "original consistent cast, design preset 15 TBD at activation",
     "style_id": null,
     "grading": null,
     "locations": null,
     "thumbnail_formula": null
    },
-   "voice_cast": "voice cast TBD at activation",
-   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "voice_cast": "documentary narrator + field reporter (cast preset 15)",
+   "bgm_sfx_signature": "lo-fi beat + nature ambience, signature motif 15, sparse original score rule",
    "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
    "departments": [
     "story",
@@ -2091,7 +2484,24 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Mon/Wed/Fri publish, 3 episodes/week (default, activation #24)",
+   "format": {
+    "episodes_per_week": 3,
+    "publish_weekdays": [
+     "Monday",
+     "Wednesday",
+     "Friday"
+    ],
+    "episode_minutes_min": 10,
+    "episode_minutes_target_avg": 14,
+    "episode_minutes_max": 20,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (10-20 min, ~14 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "provisional default (owner confirms niche/format at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -2102,11 +2512,11 @@
     "bilibili"
    ],
    "episode_minutes": [
-    30,
-    40,
-    50
+    10,
+    14,
+    20
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (10-20 min, ~14 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 24,
    "activation_note": "reserved; activation #24 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -2116,20 +2526,20 @@
    "agent_id": "agent-26",
    "internal_name": "YAMUNA",
    "public_brand": "Yamuna Studios (placeholder, owner to rename)",
-   "niche_language": "reserved niche TBD by owner",
+   "niche_language": "Hindi river cities (provisional, owner to confirm)",
    "status": "reserved",
    "visual_style": {
     "art_style": "pixel-art adventure variant 2",
-    "palette": "turquoise/sand",
-    "camera_grammar": "signature camera grammar TBD, preset 1: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation",
+    "palette": "turquoise/sand / accent shade 2",
+    "camera_grammar": "signature camera grammar preset 16: tracking-led rotation",
+    "character_design_rules": "original consistent cast, design preset 16 TBD at activation",
     "style_id": null,
     "grading": null,
     "locations": null,
     "thumbnail_formula": null
    },
-   "voice_cast": "voice cast TBD at activation",
-   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "voice_cast": "warm narrator + young co-host (cast preset 16)",
+   "bgm_sfx_signature": "sparse piano + ambient pad, signature motif 16, sparse original score rule",
    "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
    "departments": [
     "story",
@@ -2173,7 +2583,23 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Mon/Thu publish, 2 episodes/week (default, activation #25)",
+   "format": {
+    "episodes_per_week": 2,
+    "publish_weekdays": [
+     "Monday",
+     "Thursday"
+    ],
+    "episode_minutes_min": 10,
+    "episode_minutes_target_avg": 15,
+    "episode_minutes_max": 20,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (10-20 min, ~15 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "provisional default (owner confirms niche/format at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -2184,11 +2610,11 @@
     "bilibili"
    ],
    "episode_minutes": [
-    30,
-    40,
-    50
+    10,
+    15,
+    20
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (10-20 min, ~15 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 25,
    "activation_note": "reserved; activation #25 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -2198,20 +2624,20 @@
    "agent_id": "agent-27",
    "internal_name": "KAVERI",
    "public_brand": "Kaveri Studios (placeholder, owner to rename)",
-   "niche_language": "reserved niche TBD by owner",
+   "niche_language": "Hindi South India culture (provisional, owner to confirm)",
    "status": "reserved",
    "visual_style": {
     "art_style": "paper-cut collage variant 2",
-    "palette": "crimson/charcoal",
-    "camera_grammar": "signature camera grammar TBD, preset 2: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation",
+    "palette": "crimson/charcoal / accent shade 2",
+    "camera_grammar": "signature camera grammar preset 17: aerial-led rotation",
+    "character_design_rules": "original consistent cast, design preset 17 TBD at activation",
     "style_id": null,
     "grading": null,
     "locations": null,
     "thumbnail_formula": null
    },
-   "voice_cast": "voice cast TBD at activation",
-   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "voice_cast": "deep narrator + female explainer (cast preset 17)",
+   "bgm_sfx_signature": "light tabla + synth motif, signature motif 17, sparse original score rule",
    "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
    "departments": [
     "story",
@@ -2255,7 +2681,24 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Tue/Thu/Sat publish, 3 episodes/week (default, activation #26)",
+   "format": {
+    "episodes_per_week": 3,
+    "publish_weekdays": [
+     "Tuesday",
+     "Thursday",
+     "Saturday"
+    ],
+    "episode_minutes_min": 8,
+    "episode_minutes_target_avg": 12,
+    "episode_minutes_max": 18,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (8-18 min, ~12 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "provisional default (owner confirms niche/format at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -2266,11 +2709,11 @@
     "bilibili"
    ],
    "episode_minutes": [
-    30,
-    40,
-    50
+    8,
+    12,
+    18
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (8-18 min, ~12 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 26,
    "activation_note": "reserved; activation #26 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -2280,20 +2723,20 @@
    "agent_id": "agent-28",
    "internal_name": "NARMADA",
    "public_brand": "Narmada Studios (placeholder, owner to rename)",
-   "niche_language": "reserved niche TBD by owner",
+   "niche_language": "Hindi central India heritage (provisional, owner to confirm)",
    "status": "reserved",
    "visual_style": {
     "art_style": "stained-glass illustration variant 2",
-    "palette": "sky/white",
-    "camera_grammar": "signature camera grammar TBD, preset 3: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation",
+    "palette": "sky/white / accent shade 2",
+    "camera_grammar": "signature camera grammar preset 18: dolly-led rotation",
+    "character_design_rules": "original consistent cast, design preset 18 TBD at activation",
     "style_id": null,
     "grading": null,
     "locations": null,
     "thumbnail_formula": null
    },
-   "voice_cast": "voice cast TBD at activation",
-   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "voice_cast": "energetic host + expert guest voice (cast preset 18)",
+   "bgm_sfx_signature": "orchestral strings sparse, signature motif 18, sparse original score rule",
    "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
    "departments": [
     "story",
@@ -2337,7 +2780,23 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Wed/Sat publish, 2 episodes/week (default, activation #27)",
+   "format": {
+    "episodes_per_week": 2,
+    "publish_weekdays": [
+     "Wednesday",
+     "Saturday"
+    ],
+    "episode_minutes_min": 15,
+    "episode_minutes_target_avg": 20,
+    "episode_minutes_max": 30,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (15-30 min, ~20 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "provisional default (owner confirms niche/format at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -2348,11 +2807,11 @@
     "bilibili"
    ],
    "episode_minutes": [
-    30,
-    40,
-    50
+    15,
+    20,
+    30
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (15-30 min, ~20 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 27,
    "activation_note": "reserved; activation #27 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -2362,20 +2821,20 @@
    "agent_id": "agent-29",
    "internal_name": "BRAHMAPUTRA",
    "public_brand": "Brahmaputra Studios (placeholder, owner to rename)",
-   "niche_language": "reserved niche TBD by owner",
+   "niche_language": "Hindi Northeast India (provisional, owner to confirm)",
    "status": "reserved",
    "visual_style": {
     "art_style": "chalkboard sketch variant 2",
-    "palette": "amber/brown",
-    "camera_grammar": "signature camera grammar TBD, preset 4: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation",
+    "palette": "amber/brown / accent shade 2",
+    "camera_grammar": "signature camera grammar preset 19: push-in-led rotation",
+    "character_design_rules": "original consistent cast, design preset 19 TBD at activation",
     "style_id": null,
     "grading": null,
     "locations": null,
     "thumbnail_formula": null
    },
-   "voice_cast": "voice cast TBD at activation",
-   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "voice_cast": "calm storyteller + child-question voice (cast preset 19)",
+   "bgm_sfx_signature": "folk flute + soft percussion, signature motif 19, sparse original score rule",
    "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
    "departments": [
     "story",
@@ -2419,7 +2878,22 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Sun publish, 1 episodes/week (default, activation #28)",
+   "format": {
+    "episodes_per_week": 1,
+    "publish_weekdays": [
+     "Sunday"
+    ],
+    "episode_minutes_min": 20,
+    "episode_minutes_target_avg": 30,
+    "episode_minutes_max": 40,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (20-40 min, ~30 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "provisional default (owner confirms niche/format at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -2430,11 +2904,11 @@
     "bilibili"
    ],
    "episode_minutes": [
+    20,
     30,
-    40,
-    50
+    40
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (20-40 min, ~30 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 28,
    "activation_note": "reserved; activation #28 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -2444,20 +2918,20 @@
    "agent_id": "agent-30",
    "internal_name": "INDUS",
    "public_brand": "Indus Studios (placeholder, owner to rename)",
-   "niche_language": "reserved niche TBD by owner",
+   "niche_language": "Hindi ancient trade routes (provisional, owner to confirm)",
    "status": "reserved",
    "visual_style": {
     "art_style": "neon cyberpunk anime variant 2",
-    "palette": "magenta/teal",
-    "camera_grammar": "signature camera grammar TBD, preset 5: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation",
+    "palette": "magenta/teal / accent shade 2",
+    "camera_grammar": "signature camera grammar preset 20: pan-led rotation",
+    "character_design_rules": "original consistent cast, design preset 20 TBD at activation",
     "style_id": null,
     "grading": null,
     "locations": null,
     "thumbnail_formula": null
    },
-   "voice_cast": "voice cast TBD at activation",
-   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "voice_cast": "documentary narrator + field reporter (cast preset 20)",
+   "bgm_sfx_signature": "lo-fi beat + nature ambience, signature motif 20, sparse original score rule",
    "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
    "departments": [
     "story",
@@ -2501,7 +2975,24 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Mon/Wed/Fri publish, 3 episodes/week (default, activation #29)",
+   "format": {
+    "episodes_per_week": 3,
+    "publish_weekdays": [
+     "Monday",
+     "Wednesday",
+     "Friday"
+    ],
+    "episode_minutes_min": 10,
+    "episode_minutes_target_avg": 14,
+    "episode_minutes_max": 20,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (10-20 min, ~14 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "provisional default (owner confirms niche/format at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -2512,11 +3003,11 @@
     "bilibili"
    ],
    "episode_minutes": [
-    30,
-    40,
-    50
+    10,
+    14,
+    20
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (10-20 min, ~14 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 29,
    "activation_note": "reserved; activation #29 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -2526,20 +3017,20 @@
    "agent_id": "agent-31",
    "internal_name": "ARYA",
    "public_brand": "Arya Studios (placeholder, owner to rename)",
-   "niche_language": "reserved niche TBD by owner",
+   "niche_language": "Hindi Indian heroes (provisional, owner to confirm)",
    "status": "reserved",
    "visual_style": {
     "art_style": "watercolor storybook variant 3",
-    "palette": "indigo/gold",
-    "camera_grammar": "signature camera grammar TBD, preset 1: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation",
+    "palette": "indigo/gold / accent shade 3",
+    "camera_grammar": "signature camera grammar preset 21: ECU-led rotation",
+    "character_design_rules": "original consistent cast, design preset 21 TBD at activation",
     "style_id": null,
     "grading": null,
     "locations": null,
     "thumbnail_formula": null
    },
-   "voice_cast": "voice cast TBD at activation",
-   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "voice_cast": "warm narrator + young co-host (cast preset 21)",
+   "bgm_sfx_signature": "sparse piano + ambient pad, signature motif 21, sparse original score rule",
    "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
    "departments": [
     "story",
@@ -2583,7 +3074,23 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Mon/Thu publish, 2 episodes/week (default, activation #30)",
+   "format": {
+    "episodes_per_week": 2,
+    "publish_weekdays": [
+     "Monday",
+     "Thursday"
+    ],
+    "episode_minutes_min": 10,
+    "episode_minutes_target_avg": 15,
+    "episode_minutes_max": 20,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (10-20 min, ~15 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "provisional default (owner confirms niche/format at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -2594,11 +3101,11 @@
     "bilibili"
    ],
    "episode_minutes": [
-    30,
-    40,
-    50
+    10,
+    15,
+    20
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (10-20 min, ~15 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 30,
    "activation_note": "reserved; activation #30 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -2608,20 +3115,20 @@
    "agent_id": "agent-32",
    "internal_name": "KARMA",
    "public_brand": "Karma Studios (placeholder, owner to rename)",
-   "niche_language": "reserved niche TBD by owner",
+   "niche_language": "Hindi karma and life lessons (provisional, owner to confirm)",
    "status": "reserved",
    "visual_style": {
     "art_style": "flat vector explainer variant 3",
-    "palette": "mint/cream",
-    "camera_grammar": "signature camera grammar TBD, preset 2: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation",
+    "palette": "mint/cream / accent shade 3",
+    "camera_grammar": "signature camera grammar preset 22: tracking-led rotation",
+    "character_design_rules": "original consistent cast, design preset 22 TBD at activation",
     "style_id": null,
     "grading": null,
     "locations": null,
     "thumbnail_formula": null
    },
-   "voice_cast": "voice cast TBD at activation",
-   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "voice_cast": "deep narrator + female explainer (cast preset 22)",
+   "bgm_sfx_signature": "light tabla + synth motif, signature motif 22, sparse original score rule",
    "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
    "departments": [
     "story",
@@ -2665,7 +3172,24 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Tue/Thu/Sat publish, 3 episodes/week (default, activation #31)",
+   "format": {
+    "episodes_per_week": 3,
+    "publish_weekdays": [
+     "Tuesday",
+     "Thursday",
+     "Saturday"
+    ],
+    "episode_minutes_min": 8,
+    "episode_minutes_target_avg": 12,
+    "episode_minutes_max": 18,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (8-18 min, ~12 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "provisional default (owner confirms niche/format at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -2676,11 +3200,11 @@
     "bilibili"
    ],
    "episode_minutes": [
-    30,
-    40,
-    50
+    8,
+    12,
+    18
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (8-18 min, ~12 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 31,
    "activation_note": "reserved; activation #31 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -2690,20 +3214,20 @@
    "agent_id": "agent-33",
    "internal_name": "DHARMA",
    "public_brand": "Dharma Studios (placeholder, owner to rename)",
-   "niche_language": "reserved niche TBD by owner",
+   "niche_language": "Hindi dharma stories (provisional, owner to confirm)",
    "status": "reserved",
    "visual_style": {
     "art_style": "3D clay render variant 3",
-    "palette": "coral/navy",
-    "camera_grammar": "signature camera grammar TBD, preset 3: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation",
+    "palette": "coral/navy / accent shade 3",
+    "camera_grammar": "signature camera grammar preset 23: aerial-led rotation",
+    "character_design_rules": "original consistent cast, design preset 23 TBD at activation",
     "style_id": null,
     "grading": null,
     "locations": null,
     "thumbnail_formula": null
    },
-   "voice_cast": "voice cast TBD at activation",
-   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "voice_cast": "energetic host + expert guest voice (cast preset 23)",
+   "bgm_sfx_signature": "orchestral strings sparse, signature motif 23, sparse original score rule",
    "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
    "departments": [
     "story",
@@ -2747,7 +3271,23 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Wed/Sat publish, 2 episodes/week (default, activation #32)",
+   "format": {
+    "episodes_per_week": 2,
+    "publish_weekdays": [
+     "Wednesday",
+     "Saturday"
+    ],
+    "episode_minutes_min": 15,
+    "episode_minutes_target_avg": 20,
+    "episode_minutes_max": 30,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (15-30 min, ~20 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "provisional default (owner confirms niche/format at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -2758,11 +3298,11 @@
     "bilibili"
    ],
    "episode_minutes": [
-    30,
-    40,
-    50
+    15,
+    20,
+    30
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (15-30 min, ~20 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 32,
    "activation_note": "reserved; activation #32 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -2772,20 +3312,20 @@
    "agent_id": "agent-34",
    "internal_name": "MOKSHA",
    "public_brand": "Moksha Studios (placeholder, owner to rename)",
-   "niche_language": "reserved niche TBD by owner",
+   "niche_language": "Hindi spiritual journeys (provisional, owner to confirm)",
    "status": "reserved",
    "visual_style": {
     "art_style": "retro comic halftone variant 3",
-    "palette": "olive/rust",
-    "camera_grammar": "signature camera grammar TBD, preset 4: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation",
+    "palette": "olive/rust / accent shade 3",
+    "camera_grammar": "signature camera grammar preset 24: dolly-led rotation",
+    "character_design_rules": "original consistent cast, design preset 24 TBD at activation",
     "style_id": null,
     "grading": null,
     "locations": null,
     "thumbnail_formula": null
    },
-   "voice_cast": "voice cast TBD at activation",
-   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "voice_cast": "calm storyteller + child-question voice (cast preset 24)",
+   "bgm_sfx_signature": "folk flute + soft percussion, signature motif 24, sparse original score rule",
    "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
    "departments": [
     "story",
@@ -2829,7 +3369,22 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Sun publish, 1 episodes/week (default, activation #33)",
+   "format": {
+    "episodes_per_week": 1,
+    "publish_weekdays": [
+     "Sunday"
+    ],
+    "episode_minutes_min": 20,
+    "episode_minutes_target_avg": 30,
+    "episode_minutes_max": 40,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (20-40 min, ~30 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "provisional default (owner confirms niche/format at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -2840,11 +3395,11 @@
     "bilibili"
    ],
    "episode_minutes": [
+    20,
     30,
-    40,
-    50
+    40
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (20-40 min, ~30 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 33,
    "activation_note": "reserved; activation #33 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -2854,20 +3409,20 @@
    "agent_id": "agent-35",
    "internal_name": "SHAKTI",
    "public_brand": "Shakti Studios (placeholder, owner to rename)",
-   "niche_language": "reserved niche TBD by owner",
+   "niche_language": "Hindi women achievers (provisional, owner to confirm)",
    "status": "reserved",
    "visual_style": {
     "art_style": "ink wash sumi-e variant 3",
-    "palette": "lavender/silver",
-    "camera_grammar": "signature camera grammar TBD, preset 5: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation",
+    "palette": "lavender/silver / accent shade 3",
+    "camera_grammar": "signature camera grammar preset 25: push-in-led rotation",
+    "character_design_rules": "original consistent cast, design preset 25 TBD at activation",
     "style_id": null,
     "grading": null,
     "locations": null,
     "thumbnail_formula": null
    },
-   "voice_cast": "voice cast TBD at activation",
-   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "voice_cast": "documentary narrator + field reporter (cast preset 25)",
+   "bgm_sfx_signature": "lo-fi beat + nature ambience, signature motif 25, sparse original score rule",
    "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
    "departments": [
     "story",
@@ -2911,7 +3466,24 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Mon/Wed/Fri publish, 3 episodes/week (default, activation #34)",
+   "format": {
+    "episodes_per_week": 3,
+    "publish_weekdays": [
+     "Monday",
+     "Wednesday",
+     "Friday"
+    ],
+    "episode_minutes_min": 10,
+    "episode_minutes_target_avg": 14,
+    "episode_minutes_max": 20,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (10-20 min, ~14 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "provisional default (owner confirms niche/format at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -2922,11 +3494,11 @@
     "bilibili"
    ],
    "episode_minutes": [
-    30,
-    40,
-    50
+    10,
+    14,
+    20
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (10-20 min, ~14 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 34,
    "activation_note": "reserved; activation #34 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -2936,20 +3508,20 @@
    "agent_id": "agent-36",
    "internal_name": "RUDRA",
    "public_brand": "Rudra Studios (placeholder, owner to rename)",
-   "niche_language": "reserved niche TBD by owner",
+   "niche_language": "Hindi devotional stories (provisional, owner to confirm)",
    "status": "reserved",
    "visual_style": {
     "art_style": "pixel-art adventure variant 3",
-    "palette": "turquoise/sand",
-    "camera_grammar": "signature camera grammar TBD, preset 1: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation",
+    "palette": "turquoise/sand / accent shade 3",
+    "camera_grammar": "signature camera grammar preset 26: pan-led rotation",
+    "character_design_rules": "original consistent cast, design preset 26 TBD at activation",
     "style_id": null,
     "grading": null,
     "locations": null,
     "thumbnail_formula": null
    },
-   "voice_cast": "voice cast TBD at activation",
-   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "voice_cast": "warm narrator + young co-host (cast preset 26)",
+   "bgm_sfx_signature": "sparse piano + ambient pad, signature motif 26, sparse original score rule",
    "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
    "departments": [
     "story",
@@ -2993,7 +3565,23 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Mon/Thu publish, 2 episodes/week (default, activation #35)",
+   "format": {
+    "episodes_per_week": 2,
+    "publish_weekdays": [
+     "Monday",
+     "Thursday"
+    ],
+    "episode_minutes_min": 10,
+    "episode_minutes_target_avg": 15,
+    "episode_minutes_max": 20,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (10-20 min, ~15 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "provisional default (owner confirms niche/format at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -3004,11 +3592,11 @@
     "bilibili"
    ],
    "episode_minutes": [
-    30,
-    40,
-    50
+    10,
+    15,
+    20
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (10-20 min, ~15 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 35,
    "activation_note": "reserved; activation #35 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -3018,20 +3606,20 @@
    "agent_id": "agent-37",
    "internal_name": "AGNI",
    "public_brand": "Agni Studios (placeholder, owner to rename)",
-   "niche_language": "reserved niche TBD by owner",
+   "niche_language": "Hindi fire and festivals (provisional, owner to confirm)",
    "status": "reserved",
    "visual_style": {
     "art_style": "paper-cut collage variant 3",
-    "palette": "crimson/charcoal",
-    "camera_grammar": "signature camera grammar TBD, preset 2: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation",
+    "palette": "crimson/charcoal / accent shade 3",
+    "camera_grammar": "signature camera grammar preset 27: ECU-led rotation",
+    "character_design_rules": "original consistent cast, design preset 27 TBD at activation",
     "style_id": null,
     "grading": null,
     "locations": null,
     "thumbnail_formula": null
    },
-   "voice_cast": "voice cast TBD at activation",
-   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "voice_cast": "deep narrator + female explainer (cast preset 27)",
+   "bgm_sfx_signature": "light tabla + synth motif, signature motif 27, sparse original score rule",
    "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
    "departments": [
     "story",
@@ -3075,7 +3663,24 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Tue/Thu/Sat publish, 3 episodes/week (default, activation #36)",
+   "format": {
+    "episodes_per_week": 3,
+    "publish_weekdays": [
+     "Tuesday",
+     "Thursday",
+     "Saturday"
+    ],
+    "episode_minutes_min": 8,
+    "episode_minutes_target_avg": 12,
+    "episode_minutes_max": 18,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (8-18 min, ~12 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "provisional default (owner confirms niche/format at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -3086,11 +3691,11 @@
     "bilibili"
    ],
    "episode_minutes": [
-    30,
-    40,
-    50
+    8,
+    12,
+    18
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (8-18 min, ~12 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 36,
    "activation_note": "reserved; activation #36 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -3100,20 +3705,20 @@
    "agent_id": "agent-38",
    "internal_name": "VAYU",
    "public_brand": "Vayu Studios (placeholder, owner to rename)",
-   "niche_language": "reserved niche TBD by owner",
+   "niche_language": "Hindi wind and sky (provisional, owner to confirm)",
    "status": "reserved",
    "visual_style": {
     "art_style": "stained-glass illustration variant 3",
-    "palette": "sky/white",
-    "camera_grammar": "signature camera grammar TBD, preset 3: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation",
+    "palette": "sky/white / accent shade 3",
+    "camera_grammar": "signature camera grammar preset 28: tracking-led rotation",
+    "character_design_rules": "original consistent cast, design preset 28 TBD at activation",
     "style_id": null,
     "grading": null,
     "locations": null,
     "thumbnail_formula": null
    },
-   "voice_cast": "voice cast TBD at activation",
-   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "voice_cast": "energetic host + expert guest voice (cast preset 28)",
+   "bgm_sfx_signature": "orchestral strings sparse, signature motif 28, sparse original score rule",
    "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
    "departments": [
     "story",
@@ -3157,7 +3762,23 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Wed/Sat publish, 2 episodes/week (default, activation #37)",
+   "format": {
+    "episodes_per_week": 2,
+    "publish_weekdays": [
+     "Wednesday",
+     "Saturday"
+    ],
+    "episode_minutes_min": 15,
+    "episode_minutes_target_avg": 20,
+    "episode_minutes_max": 30,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (15-30 min, ~20 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "provisional default (owner confirms niche/format at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -3168,11 +3789,11 @@
     "bilibili"
    ],
    "episode_minutes": [
-    30,
-    40,
-    50
+    15,
+    20,
+    30
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (15-30 min, ~20 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 37,
    "activation_note": "reserved; activation #37 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -3182,20 +3803,20 @@
    "agent_id": "agent-39",
    "internal_name": "VARUN",
    "public_brand": "Varun Studios (placeholder, owner to rename)",
-   "niche_language": "reserved niche TBD by owner",
+   "niche_language": "Hindi oceans and sailors (provisional, owner to confirm)",
    "status": "reserved",
    "visual_style": {
     "art_style": "chalkboard sketch variant 3",
-    "palette": "amber/brown",
-    "camera_grammar": "signature camera grammar TBD, preset 4: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation",
+    "palette": "amber/brown / accent shade 3",
+    "camera_grammar": "signature camera grammar preset 29: aerial-led rotation",
+    "character_design_rules": "original consistent cast, design preset 29 TBD at activation",
     "style_id": null,
     "grading": null,
     "locations": null,
     "thumbnail_formula": null
    },
-   "voice_cast": "voice cast TBD at activation",
-   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "voice_cast": "calm storyteller + child-question voice (cast preset 29)",
+   "bgm_sfx_signature": "folk flute + soft percussion, signature motif 29, sparse original score rule",
    "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
    "departments": [
     "story",
@@ -3239,7 +3860,22 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Sun publish, 1 episodes/week (default, activation #38)",
+   "format": {
+    "episodes_per_week": 1,
+    "publish_weekdays": [
+     "Sunday"
+    ],
+    "episode_minutes_min": 20,
+    "episode_minutes_target_avg": 30,
+    "episode_minutes_max": 40,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (20-40 min, ~30 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "provisional default (owner confirms niche/format at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -3250,11 +3886,11 @@
     "bilibili"
    ],
    "episode_minutes": [
+    20,
     30,
-    40,
-    50
+    40
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (20-40 min, ~30 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 38,
    "activation_note": "reserved; activation #38 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -3264,20 +3900,20 @@
    "agent_id": "agent-40",
    "internal_name": "SURYA",
    "public_brand": "Surya Studios (placeholder, owner to rename)",
-   "niche_language": "reserved niche TBD by owner",
+   "niche_language": "Hindi sun and seasons (provisional, owner to confirm)",
    "status": "reserved",
    "visual_style": {
     "art_style": "neon cyberpunk anime variant 3",
-    "palette": "magenta/teal",
-    "camera_grammar": "signature camera grammar TBD, preset 5: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation",
+    "palette": "magenta/teal / accent shade 3",
+    "camera_grammar": "signature camera grammar preset 30: dolly-led rotation",
+    "character_design_rules": "original consistent cast, design preset 30 TBD at activation",
     "style_id": null,
     "grading": null,
     "locations": null,
     "thumbnail_formula": null
    },
-   "voice_cast": "voice cast TBD at activation",
-   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "voice_cast": "documentary narrator + field reporter (cast preset 30)",
+   "bgm_sfx_signature": "lo-fi beat + nature ambience, signature motif 30, sparse original score rule",
    "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
    "departments": [
     "story",
@@ -3321,7 +3957,24 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Mon/Wed/Fri publish, 3 episodes/week (default, activation #39)",
+   "format": {
+    "episodes_per_week": 3,
+    "publish_weekdays": [
+     "Monday",
+     "Wednesday",
+     "Friday"
+    ],
+    "episode_minutes_min": 10,
+    "episode_minutes_target_avg": 14,
+    "episode_minutes_max": 20,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (10-20 min, ~14 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "provisional default (owner confirms niche/format at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -3332,11 +3985,11 @@
     "bilibili"
    ],
    "episode_minutes": [
-    30,
-    40,
-    50
+    10,
+    14,
+    20
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (10-20 min, ~14 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 39,
    "activation_note": "reserved; activation #39 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -3346,20 +3999,20 @@
    "agent_id": "agent-41",
    "internal_name": "CHANDRA",
    "public_brand": "Chandra Studios (placeholder, owner to rename)",
-   "niche_language": "reserved niche TBD by owner",
+   "niche_language": "Hindi moon and tides (provisional, owner to confirm)",
    "status": "reserved",
    "visual_style": {
     "art_style": "watercolor storybook variant 4",
-    "palette": "indigo/gold",
-    "camera_grammar": "signature camera grammar TBD, preset 1: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation",
+    "palette": "indigo/gold / accent shade 4",
+    "camera_grammar": "signature camera grammar preset 31: push-in-led rotation",
+    "character_design_rules": "original consistent cast, design preset 31 TBD at activation",
     "style_id": null,
     "grading": null,
     "locations": null,
     "thumbnail_formula": null
    },
-   "voice_cast": "voice cast TBD at activation",
-   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "voice_cast": "warm narrator + young co-host (cast preset 31)",
+   "bgm_sfx_signature": "sparse piano + ambient pad, signature motif 31, sparse original score rule",
    "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
    "departments": [
     "story",
@@ -3403,7 +4056,23 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Mon/Thu publish, 2 episodes/week (default, activation #40)",
+   "format": {
+    "episodes_per_week": 2,
+    "publish_weekdays": [
+     "Monday",
+     "Thursday"
+    ],
+    "episode_minutes_min": 10,
+    "episode_minutes_target_avg": 15,
+    "episode_minutes_max": 20,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (10-20 min, ~15 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "provisional default (owner confirms niche/format at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -3414,11 +4083,11 @@
     "bilibili"
    ],
    "episode_minutes": [
-    30,
-    40,
-    50
+    10,
+    15,
+    20
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (10-20 min, ~15 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 40,
    "activation_note": "reserved; activation #40 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -3428,20 +4097,20 @@
    "agent_id": "agent-42",
    "internal_name": "TARA",
    "public_brand": "Tara Studios (placeholder, owner to rename)",
-   "niche_language": "reserved niche TBD by owner",
+   "niche_language": "Hindi stars and constellations (provisional, owner to confirm)",
    "status": "reserved",
    "visual_style": {
     "art_style": "flat vector explainer variant 4",
-    "palette": "mint/cream",
-    "camera_grammar": "signature camera grammar TBD, preset 2: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation",
+    "palette": "mint/cream / accent shade 4",
+    "camera_grammar": "signature camera grammar preset 32: pan-led rotation",
+    "character_design_rules": "original consistent cast, design preset 32 TBD at activation",
     "style_id": null,
     "grading": null,
     "locations": null,
     "thumbnail_formula": null
    },
-   "voice_cast": "voice cast TBD at activation",
-   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "voice_cast": "deep narrator + female explainer (cast preset 32)",
+   "bgm_sfx_signature": "light tabla + synth motif, signature motif 32, sparse original score rule",
    "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
    "departments": [
     "story",
@@ -3485,7 +4154,24 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Tue/Thu/Sat publish, 3 episodes/week (default, activation #41)",
+   "format": {
+    "episodes_per_week": 3,
+    "publish_weekdays": [
+     "Tuesday",
+     "Thursday",
+     "Saturday"
+    ],
+    "episode_minutes_min": 8,
+    "episode_minutes_target_avg": 12,
+    "episode_minutes_max": 18,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (8-18 min, ~12 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "provisional default (owner confirms niche/format at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -3496,11 +4182,11 @@
     "bilibili"
    ],
    "episode_minutes": [
-    30,
-    40,
-    50
+    8,
+    12,
+    18
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (8-18 min, ~12 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 41,
    "activation_note": "reserved; activation #41 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -3510,20 +4196,20 @@
    "agent_id": "agent-43",
    "internal_name": "NAKSHATRA",
    "public_brand": "Nakshatra Studios (placeholder, owner to rename)",
-   "niche_language": "reserved niche TBD by owner",
+   "niche_language": "Hindi astrology basics (provisional, owner to confirm)",
    "status": "reserved",
    "visual_style": {
     "art_style": "3D clay render variant 4",
-    "palette": "coral/navy",
-    "camera_grammar": "signature camera grammar TBD, preset 3: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation",
+    "palette": "coral/navy / accent shade 4",
+    "camera_grammar": "signature camera grammar preset 33: ECU-led rotation",
+    "character_design_rules": "original consistent cast, design preset 33 TBD at activation",
     "style_id": null,
     "grading": null,
     "locations": null,
     "thumbnail_formula": null
    },
-   "voice_cast": "voice cast TBD at activation",
-   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "voice_cast": "energetic host + expert guest voice (cast preset 33)",
+   "bgm_sfx_signature": "orchestral strings sparse, signature motif 33, sparse original score rule",
    "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
    "departments": [
     "story",
@@ -3567,7 +4253,23 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Wed/Sat publish, 2 episodes/week (default, activation #42)",
+   "format": {
+    "episodes_per_week": 2,
+    "publish_weekdays": [
+     "Wednesday",
+     "Saturday"
+    ],
+    "episode_minutes_min": 15,
+    "episode_minutes_target_avg": 20,
+    "episode_minutes_max": 30,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (15-30 min, ~20 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "provisional default (owner confirms niche/format at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -3578,11 +4280,11 @@
     "bilibili"
    ],
    "episode_minutes": [
-    30,
-    40,
-    50
+    15,
+    20,
+    30
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (15-30 min, ~20 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 42,
    "activation_note": "reserved; activation #42 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -3592,20 +4294,20 @@
    "agent_id": "agent-44",
    "internal_name": "GRAHA",
    "public_brand": "Graha Studios (placeholder, owner to rename)",
-   "niche_language": "reserved niche TBD by owner",
+   "niche_language": "Hindi planets explained (provisional, owner to confirm)",
    "status": "reserved",
    "visual_style": {
     "art_style": "retro comic halftone variant 4",
-    "palette": "olive/rust",
-    "camera_grammar": "signature camera grammar TBD, preset 4: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation",
+    "palette": "olive/rust / accent shade 4",
+    "camera_grammar": "signature camera grammar preset 34: tracking-led rotation",
+    "character_design_rules": "original consistent cast, design preset 34 TBD at activation",
     "style_id": null,
     "grading": null,
     "locations": null,
     "thumbnail_formula": null
    },
-   "voice_cast": "voice cast TBD at activation",
-   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "voice_cast": "calm storyteller + child-question voice (cast preset 34)",
+   "bgm_sfx_signature": "folk flute + soft percussion, signature motif 34, sparse original score rule",
    "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
    "departments": [
     "story",
@@ -3649,7 +4351,22 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Sun publish, 1 episodes/week (default, activation #43)",
+   "format": {
+    "episodes_per_week": 1,
+    "publish_weekdays": [
+     "Sunday"
+    ],
+    "episode_minutes_min": 20,
+    "episode_minutes_target_avg": 30,
+    "episode_minutes_max": 40,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (20-40 min, ~30 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "provisional default (owner confirms niche/format at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -3660,11 +4377,11 @@
     "bilibili"
    ],
    "episode_minutes": [
+    20,
     30,
-    40,
-    50
+    40
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (20-40 min, ~30 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 43,
    "activation_note": "reserved; activation #43 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -3674,20 +4391,20 @@
    "agent_id": "agent-45",
    "internal_name": "KETU",
    "public_brand": "Ketu Studios (placeholder, owner to rename)",
-   "niche_language": "reserved niche TBD by owner",
+   "niche_language": "Hindi comets and eclipses (provisional, owner to confirm)",
    "status": "reserved",
    "visual_style": {
     "art_style": "ink wash sumi-e variant 4",
-    "palette": "lavender/silver",
-    "camera_grammar": "signature camera grammar TBD, preset 5: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation",
+    "palette": "lavender/silver / accent shade 4",
+    "camera_grammar": "signature camera grammar preset 35: aerial-led rotation",
+    "character_design_rules": "original consistent cast, design preset 35 TBD at activation",
     "style_id": null,
     "grading": null,
     "locations": null,
     "thumbnail_formula": null
    },
-   "voice_cast": "voice cast TBD at activation",
-   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "voice_cast": "documentary narrator + field reporter (cast preset 35)",
+   "bgm_sfx_signature": "lo-fi beat + nature ambience, signature motif 35, sparse original score rule",
    "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
    "departments": [
     "story",
@@ -3731,7 +4448,24 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Mon/Wed/Fri publish, 3 episodes/week (default, activation #44)",
+   "format": {
+    "episodes_per_week": 3,
+    "publish_weekdays": [
+     "Monday",
+     "Wednesday",
+     "Friday"
+    ],
+    "episode_minutes_min": 10,
+    "episode_minutes_target_avg": 14,
+    "episode_minutes_max": 20,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (10-20 min, ~14 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "provisional default (owner confirms niche/format at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -3742,11 +4476,11 @@
     "bilibili"
    ],
    "episode_minutes": [
-    30,
-    40,
-    50
+    10,
+    14,
+    20
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (10-20 min, ~14 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 44,
    "activation_note": "reserved; activation #44 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -3756,20 +4490,20 @@
    "agent_id": "agent-46",
    "internal_name": "RAHU",
    "public_brand": "Rahu Studios (placeholder, owner to rename)",
-   "niche_language": "reserved niche TBD by owner",
+   "niche_language": "Hindi eclipses and omens (provisional, owner to confirm)",
    "status": "reserved",
    "visual_style": {
     "art_style": "pixel-art adventure variant 4",
-    "palette": "turquoise/sand",
-    "camera_grammar": "signature camera grammar TBD, preset 1: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation",
+    "palette": "turquoise/sand / accent shade 4",
+    "camera_grammar": "signature camera grammar preset 36: dolly-led rotation",
+    "character_design_rules": "original consistent cast, design preset 36 TBD at activation",
     "style_id": null,
     "grading": null,
     "locations": null,
     "thumbnail_formula": null
    },
-   "voice_cast": "voice cast TBD at activation",
-   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "voice_cast": "warm narrator + young co-host (cast preset 36)",
+   "bgm_sfx_signature": "sparse piano + ambient pad, signature motif 36, sparse original score rule",
    "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
    "departments": [
     "story",
@@ -3813,7 +4547,23 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Mon/Thu publish, 2 episodes/week (default, activation #45)",
+   "format": {
+    "episodes_per_week": 2,
+    "publish_weekdays": [
+     "Monday",
+     "Thursday"
+    ],
+    "episode_minutes_min": 10,
+    "episode_minutes_target_avg": 15,
+    "episode_minutes_max": 20,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (10-20 min, ~15 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "provisional default (owner confirms niche/format at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -3824,11 +4574,11 @@
     "bilibili"
    ],
    "episode_minutes": [
-    30,
-    40,
-    50
+    10,
+    15,
+    20
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (10-20 min, ~15 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 45,
    "activation_note": "reserved; activation #45 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -3838,20 +4588,20 @@
    "agent_id": "agent-47",
    "internal_name": "SHANI",
    "public_brand": "Shani Studios (placeholder, owner to rename)",
-   "niche_language": "reserved niche TBD by owner",
+   "niche_language": "Hindi Saturday special stories (provisional, owner to confirm)",
    "status": "reserved",
    "visual_style": {
     "art_style": "paper-cut collage variant 4",
-    "palette": "crimson/charcoal",
-    "camera_grammar": "signature camera grammar TBD, preset 2: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation",
+    "palette": "crimson/charcoal / accent shade 4",
+    "camera_grammar": "signature camera grammar preset 37: push-in-led rotation",
+    "character_design_rules": "original consistent cast, design preset 37 TBD at activation",
     "style_id": null,
     "grading": null,
     "locations": null,
     "thumbnail_formula": null
    },
-   "voice_cast": "voice cast TBD at activation",
-   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "voice_cast": "deep narrator + female explainer (cast preset 37)",
+   "bgm_sfx_signature": "light tabla + synth motif, signature motif 37, sparse original score rule",
    "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
    "departments": [
     "story",
@@ -3895,7 +4645,24 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Tue/Thu/Sat publish, 3 episodes/week (default, activation #46)",
+   "format": {
+    "episodes_per_week": 3,
+    "publish_weekdays": [
+     "Tuesday",
+     "Thursday",
+     "Saturday"
+    ],
+    "episode_minutes_min": 8,
+    "episode_minutes_target_avg": 12,
+    "episode_minutes_max": 18,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (8-18 min, ~12 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "provisional default (owner confirms niche/format at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -3906,11 +4673,11 @@
     "bilibili"
    ],
    "episode_minutes": [
-    30,
-    40,
-    50
+    8,
+    12,
+    18
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (8-18 min, ~12 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 46,
    "activation_note": "reserved; activation #46 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -3920,20 +4687,20 @@
    "agent_id": "agent-48",
    "internal_name": "MANGAL",
    "public_brand": "Mangal Studios (placeholder, owner to rename)",
-   "niche_language": "reserved niche TBD by owner",
+   "niche_language": "Hindi Mars missions (provisional, owner to confirm)",
    "status": "reserved",
    "visual_style": {
     "art_style": "stained-glass illustration variant 4",
-    "palette": "sky/white",
-    "camera_grammar": "signature camera grammar TBD, preset 3: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation",
+    "palette": "sky/white / accent shade 4",
+    "camera_grammar": "signature camera grammar preset 38: pan-led rotation",
+    "character_design_rules": "original consistent cast, design preset 38 TBD at activation",
     "style_id": null,
     "grading": null,
     "locations": null,
     "thumbnail_formula": null
    },
-   "voice_cast": "voice cast TBD at activation",
-   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "voice_cast": "energetic host + expert guest voice (cast preset 38)",
+   "bgm_sfx_signature": "orchestral strings sparse, signature motif 38, sparse original score rule",
    "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
    "departments": [
     "story",
@@ -3977,7 +4744,23 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Wed/Sat publish, 2 episodes/week (default, activation #47)",
+   "format": {
+    "episodes_per_week": 2,
+    "publish_weekdays": [
+     "Wednesday",
+     "Saturday"
+    ],
+    "episode_minutes_min": 15,
+    "episode_minutes_target_avg": 20,
+    "episode_minutes_max": 30,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (15-30 min, ~20 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "provisional default (owner confirms niche/format at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -3988,11 +4771,11 @@
     "bilibili"
    ],
    "episode_minutes": [
-    30,
-    40,
-    50
+    15,
+    20,
+    30
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (15-30 min, ~20 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 47,
    "activation_note": "reserved; activation #47 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -4002,20 +4785,20 @@
    "agent_id": "agent-49",
    "internal_name": "BUDH",
    "public_brand": "Budh Studios (placeholder, owner to rename)",
-   "niche_language": "reserved niche TBD by owner",
+   "niche_language": "Hindi Mercury and inner planets (provisional, owner to confirm)",
    "status": "reserved",
    "visual_style": {
     "art_style": "chalkboard sketch variant 4",
-    "palette": "amber/brown",
-    "camera_grammar": "signature camera grammar TBD, preset 4: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation",
+    "palette": "amber/brown / accent shade 4",
+    "camera_grammar": "signature camera grammar preset 39: ECU-led rotation",
+    "character_design_rules": "original consistent cast, design preset 39 TBD at activation",
     "style_id": null,
     "grading": null,
     "locations": null,
     "thumbnail_formula": null
    },
-   "voice_cast": "voice cast TBD at activation",
-   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "voice_cast": "calm storyteller + child-question voice (cast preset 39)",
+   "bgm_sfx_signature": "folk flute + soft percussion, signature motif 39, sparse original score rule",
    "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
    "departments": [
     "story",
@@ -4059,7 +4842,22 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Sun publish, 1 episodes/week (default, activation #48)",
+   "format": {
+    "episodes_per_week": 1,
+    "publish_weekdays": [
+     "Sunday"
+    ],
+    "episode_minutes_min": 20,
+    "episode_minutes_target_avg": 30,
+    "episode_minutes_max": 40,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (20-40 min, ~30 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "provisional default (owner confirms niche/format at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -4070,11 +4868,11 @@
     "bilibili"
    ],
    "episode_minutes": [
+    20,
     30,
-    40,
-    50
+    40
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (20-40 min, ~30 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 48,
    "activation_note": "reserved; activation #48 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
@@ -4084,20 +4882,20 @@
    "agent_id": "agent-50",
    "internal_name": "GURU",
    "public_brand": "Guru Studios (placeholder, owner to rename)",
-   "niche_language": "reserved niche TBD by owner",
+   "niche_language": "Hindi wisdom and gurus (provisional, owner to confirm)",
    "status": "reserved",
    "visual_style": {
     "art_style": "neon cyberpunk anime variant 4",
-    "palette": "magenta/teal",
-    "camera_grammar": "signature camera grammar TBD, preset 5: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation",
+    "palette": "magenta/teal / accent shade 4",
+    "camera_grammar": "signature camera grammar preset 40: tracking-led rotation",
+    "character_design_rules": "original consistent cast, design preset 40 TBD at activation",
     "style_id": null,
     "grading": null,
     "locations": null,
     "thumbnail_formula": null
    },
-   "voice_cast": "voice cast TBD at activation",
-   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "voice_cast": "documentary narrator + field reporter (cast preset 40)",
+   "bgm_sfx_signature": "lo-fi beat + nature ambience, signature motif 40, sparse original score rule",
    "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
    "departments": [
     "story",
@@ -4141,7 +4939,24 @@
     "commercial_records": "per-Director ledger",
     "chat_thread": "per-Director"
    },
-   "schedule_slot": "reserved; rotation TBD at activation",
+   "schedule_slot": "Mon/Wed/Fri publish, 3 episodes/week (default, activation #49)",
+   "format": {
+    "episodes_per_week": 3,
+    "publish_weekdays": [
+     "Monday",
+     "Wednesday",
+     "Friday"
+    ],
+    "episode_minutes_min": 10,
+    "episode_minutes_target_avg": 14,
+    "episode_minutes_max": 20,
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "package": "1 main episode (10-20 min, ~14 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "status": "provisional default (owner confirms niche/format at activation)",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true
+   },
    "owner_approval_required": true,
    "destinations": [
     "youtube",
@@ -4152,11 +4967,11 @@
     "bilibili"
    ],
    "episode_minutes": [
-    30,
-    40,
-    50
+    10,
+    14,
+    20
    ],
-   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "package": "1 main episode (10-20 min, ~14 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 49,
    "activation_note": "reserved; activation #49 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"

@@ -42,4 +42,25 @@ class T(unittest.TestCase):
    self.assertTrue(d["owner_approval_required"])
   self.assertEqual(len({d["internal_name"] for d in dirs}),50)
   self.assertEqual(len({d["visual_style"]["art_style"] for d in dirs}),50)
+
+ def test_each_director_own_style_niche_format(self):
+  ds=engine.registry()["directors"]
+  for k in ["niche_language","voice_cast","bgm_sfx_signature","schedule_slot"]:
+   self.assertEqual(len({d[k] for d in ds}),50,k)
+  for k in ["art_style","palette","camera_grammar","character_design_rules"]:
+   self.assertEqual(len({d["visual_style"][k] for d in ds}),50,k)
+  for d in ds:
+   f=d["format"]
+   self.assertEqual(f["episodes_per_week"],len(f["publish_weekdays"]))
+   self.assertLessEqual(f["episode_minutes_min"],f["episode_minutes_target_avg"])
+   self.assertLessEqual(f["episode_minutes_target_avg"],f["episode_minutes_max"])
+   self.assertEqual(d["episode_minutes"],[f["episode_minutes_min"],f["episode_minutes_target_avg"],f["episode_minutes_max"]])
+   self.assertGreaterEqual(f["shorts_reels_per_episode"],2)
+   self.assertEqual(f["brand_reels_per_episode"],1)
+   self.assertEqual(f["cost_policy"],"zero-cost");self.assertTrue(d["owner_approval_required"])
+  by={d["internal_name"]:d["format"] for d in ds}
+  self.assertEqual((by["JARVIS"]["episodes_per_week"],by["JARVIS"]["episode_minutes_min"],by["JARVIS"]["episode_minutes_max"]),(3,15,30))
+  self.assertIn("locked",by["JARVIS"]["status"])
+  self.assertEqual(by["AI NEWS"]["episodes_per_week"],5)  # news: shorter, weekday-daily
+  self.assertLess(by["AI NEWS"]["episode_minutes_max"],by["LAKME"]["episode_minutes_max"])
 if __name__=="__main__":unittest.main()
