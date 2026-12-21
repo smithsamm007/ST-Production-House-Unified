@@ -26,7 +26,8 @@ REGISTRY = os.path.join(ROOT, "config", "directors.json")
 # terms at cloud signup — HERMES enforces whatever is configured here).
 QUOTA_CAPS = {
     "render_minutes": 1800,      # GitHub Actions free minutes / month (planning)
-    "storage_gb": 10,            # Cloudflare R2 free storage (planning)
+    "flow_credits_day": 50,      # Google Flow hero, 12/clip observed 2026-12-21
+    "storage_gb": 0,             # R2 SKIPPED (card); GitHub/Drive/local + Neon metadata
     "uploads": 100,              # platform upload actions / month (planning)
     "db_mb": 500,                # Neon free Postgres (planning)
 }
@@ -531,6 +532,23 @@ def analytics_snapshot(slot):
                                        for r in platform_matrix([d]))}}
 
 
+def connected_accounts():
+    """Owner signups connected 2026-12-21 (config/accounts.json).
+    HERMES manages quotas/research/publishing drafts against these;
+    secrets are vault placeholders only, never in repo/chat."""
+    path = os.path.join(ROOT, "config", "accounts.json")
+    with open(path) as f:
+        reg = json.load(f)
+    return {"updated": reg["updated"], "storage": reg["storage"],
+            "deploy": reg["deploy"],
+            "accounts": [{"id": a["id"], "service": a["service"],
+                          "role": a["role"], "status": a["status"],
+                          "quota": a.get("quota", {}),
+                          "licence_gate": a["licence_gate"],
+                          "secret_ref": a.get("secret_ref")}
+                         for a in reg["accounts"]]}
+
+
 def hermes_config():
     """Serializable HERMES config (config/hermes.json mirror)."""
     return {"roles": HERMES_ROLES, "owner_gates": OWNER_GATES,
@@ -539,6 +557,7 @@ def hermes_config():
             "caption_templates": [list(t) for t in CAPTION_TEMPLATES],
             "default_caption": DEFAULT_CAPTION,
             "jarvis_account_state": JARVIS_ACCOUNT_STATE,
+            "connected_accounts": connected_accounts(),
             "auto_decision_policy": AUTO_DECISION_POLICY,
             "policy": "zero-cost; drafts only; owner approval before "
                       "publish/public reply/brand deal; no OAuth/spending "

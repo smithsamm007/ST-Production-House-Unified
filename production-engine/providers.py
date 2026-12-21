@@ -105,7 +105,10 @@ def stage_chain(stage, health=None, vram_gb=None, monetized=True, hindi=False,
         ok, reason = True, "ok"
         state = (health or {}).get(p["id"], {})
         status = state.get("status", "healthy") if isinstance(state, dict) else str(state)
-        if not p.get("enabled", True):
+        if p.get("account_status") in ("connected_credits_exhausted",
+                                       "unavailable_india", "signup_failed"):
+            ok, reason = False, f"account:{p['account_status']}"
+        elif not p.get("enabled", True):
             ok, reason = False, "disabled"
         elif status in UNHEALTHY:
             ok, reason = False, f"health:{status}"
@@ -184,3 +187,29 @@ def run_with_failover(stage, attempt_fn, ledger=None, max_attempts=None, **kw):
     if ledger:
         ledger.dlq.append(entry)
     raise RuntimeError(f"DLQ {stage}: {errors}")
+
+
+# ---- Connected accounts (owner signups 2026-12-21, config only) ----
+ACCOUNTS_CONFIG = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                               "config", "accounts.json")
+
+def load_accounts(path=ACCOUNTS_CONFIG):
+    """Signup registry: statuses/quotas/licence gates/vault placeholders.
+    Never contains credentials, tokens or connection strings."""
+    with open(path) as f:
+        return json.load(f)
+
+def account_status(account_id, registry=None):
+    reg = registry or load_accounts()
+    for a in reg["accounts"]:
+        if a["id"] == account_id:
+            return a
+    raise KeyError(f"account {account_id} not connected/registered")
+
+def seeded_quota_ledger(date="2026-12-21"):
+    """QuotaLedger seeded with observed 2026-12-21 balances: Flow hero
+    50/day 12/clip (38 left after proof), Firefly 0, Kling 6 left."""
+    ledger = QuotaLedger({"google-flow-veo": 50, "adobe-firefly-free": 0,
+                          "kling-free": 66})
+    ledger.used = {"google-flow-veo": 12, "kling-free": 60}
+    return ledger
