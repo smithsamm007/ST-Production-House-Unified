@@ -1,0 +1,89 @@
+{
+ "style_id": "indian-shinkai-horror",
+ "style_name": "Indian Shinkai Horror Style",
+ "palette": {
+  "midnight_blue": "#0A0A1F",
+  "fog_grey": "#8A93A6",
+  "diya_orange": "#FF6B00",
+  "blood_red": "#8B0000",
+  "moonlight_silver": "#C9D4E8"
+ },
+ "regions": [
+  "Mumbai",
+  "Delhi",
+  "Kolkata",
+  "Varanasi",
+  "Village",
+  "Hill"
+ ],
+ "location_policy": "Indian locations primary and default; other countries' locations allowed when script-driven, rendered in the same midnight fog/rain/palette/horror grammar. No hard location ban.",
+ "grading": {
+  "look": "dark cinematic teal + orange",
+  "contrast": "high",
+  "vignette_percent": 20,
+  "saturation": "muted except diya orange and blood red",
+  "ffmpeg": "eq=contrast=1.15:saturation=0.9,colorbalance=rs=-0.08:bs=0.12:rh=0.10:bh=-0.08,vignette=PI/5"
+ },
+ "bgm_prompt": "slow Indian horror score, original: bansuri flute, soft tabla, low drone, distant temple bell, rain sound, long silences before scares; sparse, NO repetitive beat, no doom-doom",
+ "thumbnail_formula": "dramatic night sky (dark blue/purple, blood-orange moon, monsoon clouds) + one Indian horror location + one scared original Indian character in foreground + glowing eyes in fog behind + bold Hindi title space, no readable gibberish text",
+ "camera": "slow zoom-in, low angle, POV from behind, lens flare from streetlight, film grain, punch-in reaction close-up, dutch tilt at the twist",
+ "originality": "inspired-by grammar only; original art/characters/music, no copied frames",
+ "locations": {
+  "Mumbai": [
+   "old chawl corridor at midnight",
+   "empty local train station at midnight",
+   "Marine Drive in fog",
+   "abandoned textile mill"
+  ],
+  "Delhi": [
+   "foggy winter night street",
+   "old haveli courtyard",
+   "empty metro station",
+   "Lodhi Garden at night"
+  ],
+  "Kolkata": [
+   "yellow tram at night in fog",
+   "Howrah Bridge in fog",
+   "old colonial house",
+   "Victoria Memorial in rain"
+  ],
+  "Varanasi": [
+   "ghats at 3 AM in Ganga fog",
+   "burning ghat diyas",
+   "narrow old galis at midnight"
+  ],
+  "Village": [
+   "banyan tree in fog",
+   "old village well",
+   "mustard fields in fog",
+   "village school at night",
+   "haunted kothi"
+  ],
+  "Hill": [
+   "Shimla misty road",
+   "Mussoorie pine forest road",
+   "old hill church in mist"
+  ]
+ },
+ "atmosphere": "always fog, mist, light rain or monsoon drizzle; wet roads and stone with mirror reflections in rain water; long shadows",
+ "sky": "dramatic night sky: deep dark blue and purple, blood-orange moon, heavy monsoon clouds, distant lightning",
+ "lighting": "beautiful midnight light: moonlight, streetlight glow, diya light, fog light rays, flickering tube-light",
+ "horror_elements": [
+  "long shadows",
+  "flickering tube-light",
+  "old ceiling fan turning slowly",
+  "hanging wires",
+  "crow on a wire",
+  "broken mirror",
+  "old TV static",
+  "empty swing moving alone"
+ ],
+ "characters": "original Indian characters, simple clean design, big expressive eyes, scared emotional expression, Indian clothes: kurta, saree, school uniform or hoodie; same face and outfit in every panel (locked continuity)",
+ "art_style": "Indian Shinkai Horror: hyper-detailed original anime backgrounds of Indian locations at midnight, beautiful moonlight/streetlight/diya light, dramatic dark-blue-purple night sky with blood-orange moon and monsoon clouds, fog and wet reflections, expressive original Indian characters",
+ "palette_str": "Midnight Blue #0A0A1F, Fog Grey, Diya Orange #FF6B00, Blood Red #8B0000, Moonlight Silver; no bright daylight",
+ "sample_prompts": {
+  "Mumbai chawl": "Indian Shinkai Horror: hyper-detailed original anime backgrounds of Indian locations at midnight, beautiful moonlight/streetlight/diya light, dramatic dark-blue-purple night sky with blood-orange moon and monsoon clouds, fog and wet reflections, expressive original Indian characters. Location: old chawl corridor at midnight, Mumbai, India (Indian locations preferred; international only when script needs it). Scene: a young woman in a kurta freezes in a rain-wet chawl corridor, one tube-light flickering, a shadow standing at the far end. dramatic night sky: deep dark blue and purple, blood-orange moon, heavy monsoon clouds, distant lightning. beautiful midnight light: moonlight, streetlight glow, diya light, fog light rays, flickering tube-light. Atmosphere: always fog, mist, light rain or monsoon drizzle; wet roads and stone with mirror reflections in rain water; long shadows. Palette: Midnight Blue #0A0A1F, Fog Grey, Diya Orange #FF6B00, Blood Red #8B0000, Moonlight Silver; no bright daylight. Horror details: long shadows, flickering tube-light, old ceiling fan turning slowly, hanging wires. Characters: original Indian characters, simple clean design, big expressive eyes, scared emotional expression, Indian clothes: kurta, saree, school uniform or hoodie; same face and outfit in every panel (locked continuity). Camera: slow zoom-in, low angle, POV from behind, lens flare from streetlight, film grain, punch-in reaction close-up, dutch tilt at the twist. Grading: dark cinematic teal + orange, high contrast, vignette 20%. Original art, no text, no watermark, no logo.",
+  "Varanasi ghat": "Indian Shinkai Horror: hyper-detailed original anime backgrounds of Indian locations at midnight, beautiful moonlight/streetlight/diya light, dramatic dark-blue-purple night sky with blood-orange moon and monsoon clouds, fog and wet reflections, expressive original Indian characters. Location: ghats at 3 AM in Ganga fog, Varanasi, India (Indian locations preferred; international only when script needs it). Scene: a boatman in a hoodie stares at a lone figure standing in Ganga fog beside floating diyas at 3 AM. dramatic night sky: deep dark blue and purple, blood-orange moon, heavy monsoon clouds, distant lightning. beautiful midnight light: moonlight, streetlight glow, diya light, fog light rays, flickering tube-light. Atmosphere: always fog, mist, light rain or monsoon drizzle; wet roads and stone with mirror reflections in rain water; long shadows. Palette: Midnight Blue #0A0A1F, Fog Grey, Diya Orange #FF6B00, Blood Red #8B0000, Moonlight Silver; no bright daylight. Horror details: long shadows, flickering tube-light, old ceiling fan turning slowly, hanging wires. Characters: original Indian characters, simple clean design, big expressive eyes, scared emotional expression, Indian clothes: kurta, saree, school uniform or hoodie; same face and outfit in every panel (locked continuity). Camera: slow zoom-in, low angle, POV from behind, lens flare from streetlight, film grain, punch-in reaction close-up, dutch tilt at the twist. Grading: dark cinematic teal + orange, high contrast, vignette 20%. Original art, no text, no watermark, no logo.",
+  "Village kothi": "Indian Shinkai Horror: hyper-detailed original anime backgrounds of Indian locations at midnight, beautiful moonlight/streetlight/diya light, dramatic dark-blue-purple night sky with blood-orange moon and monsoon clouds, fog and wet reflections, expressive original Indian characters. Location: haunted kothi, Village, India (Indian locations preferred; international only when script needs it). Scene: a school-uniform girl with a lantern before a haunted kothi, empty swing moving alone under a banyan tree. dramatic night sky: deep dark blue and purple, blood-orange moon, heavy monsoon clouds, distant lightning. beautiful midnight light: moonlight, streetlight glow, diya light, fog light rays, flickering tube-light. Atmosphere: always fog, mist, light rain or monsoon drizzle; wet roads and stone with mirror reflections in rain water; long shadows. Palette: Midnight Blue #0A0A1F, Fog Grey, Diya Orange #FF6B00, Blood Red #8B0000, Moonlight Silver; no bright daylight. Horror details: long shadows, flickering tube-light, old ceiling fan turning slowly, hanging wires. Characters: original Indian characters, simple clean design, big expressive eyes, scared emotional expression, Indian clothes: kurta, saree, school uniform or hoodie; same face and outfit in every panel (locked continuity). Camera: slow zoom-in, low angle, POV from behind, lens flare from streetlight, film grain, punch-in reaction close-up, dutch tilt at the twist. Grading: dark cinematic teal + orange, high contrast, vignette 20%. Original art, no text, no watermark, no logo."
+ }
+}
