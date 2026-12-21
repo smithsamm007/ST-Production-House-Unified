@@ -4,10 +4,12 @@ round-robin scheduler (JARVIS locked: 3 eps/week, Mon/Wed/Fri), pipeline runner 
 Local only. No publishing, no network."""
 import json, os, re, sqlite3, subprocess, sys, hashlib, datetime
 ROOT=os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0,ROOT)
+import style_config as STYLE  # Indian Shinkai Horror (JARVIS visuals, owner 2026-12-21)
 DB=os.environ.get("STPH_ENGINE_DB",os.path.join(ROOT,"jobs","queue.db"))
 # internal, public brand, niche/language, art, palette, camera, characters, voices, bgm/sfx
 BLUEPRINT=[
-("JARVIS","Midnight Horror Studios","Hindi/Hinglish horror thriller suspense","2D webtoon illustrated horror panels, animated","teal night + warm torch, blue fog","slow push-in, punch-in reaction, dutch tilt at twist, silence-before-scare","consistent original cast, expressive fear faces, ghost shadow/back only","deep Hindi narrator, trembling female lead, panicked male relief, ghost whisper echo","sparse drone/hum, bell audio logo, payal/ECG/creak, no repetitive beat"),
+("JARVIS","Midnight Horror Studios","Hindi/Hinglish horror thriller suspense",STYLE.ART_STYLE,STYLE.PALETTE_STR,STYLE.CAMERA_STR+", silence-before-scare",STYLE.CHARACTER_STR,"deep Hindi narrator, trembling female lead, panicked male relief, ghost whisper echo",STYLE.BGM_PROMPT+" + bell audio logo, payal/ECG/creak"),
 ("AI NEWS","AI News Daily","Hindi/English AI and technology news","clean motion-graphic newsroom, 3D product renders","electric blue/white","fast cuts, data zooms, lower-third explainers","anchor avatar + robot mascot","crisp bilingual anchor","synth pulse, notification chimes"),
 ("COSMOS","Cosmos","Hindi space science astronomy","photoreal CGI space, nebula vistas","deep black, violet, star white","slow orbital dolly, scale zooms","astronaut silhouette narrator","calm deep narrator","ambient pads, sub rumble"),
 ("NEWTON","Newton Bharat","Hindi Indian current affairs opportunities","documentary illustrated explainer","saffron/white/green muted","map zooms, street-level pans","citizen characters","energetic Hindi explainer","news strings, dholak light"),
@@ -42,7 +44,7 @@ def registry():
             bgm="BGM/SFX signature TBD at activation, sparse original score rule"
         dirs.append({"slot":i,"agent_id":f"agent-{i:02d}","internal_name":name,
           "public_brand":brand,"niche_language":niche,"status":"active" if i==1 else "reserved",
-          "visual_style":{"art_style":art,"palette":pal,"camera_grammar":cam,"character_design_rules":chars},
+          "visual_style":{"art_style":art,"palette":pal,"camera_grammar":cam,"character_design_rules":chars,"style_id":STYLE.STYLE_ID if i==1 else None,"grading":STYLE.GRADING if i==1 else None,"locations":STYLE.LOCATIONS if i==1 else None,"thumbnail_formula":STYLE.THUMBNAIL_FORMULA if i==1 else None},
           "voice_cast":voices,"bgm_sfx_signature":bgm,
           "pipeline":"jarvis-replica-v1 (shared workers; style is config, not code)",
           "schedule_slot":f"reserved; rotation TBD at activation" if i>1 else "Mon/Wed/Fri publish, 3 episodes/week (locked 2026-12-21)",

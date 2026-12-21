@@ -15,3 +15,11 @@ Run: python3 providers.py speaking_closeup|environment
 - LOCKED JARVIS FORMAT (Owner, 2026-12-21): 3 episodes/week, publish Mon/Wed/Fri, 15-30 min each (target ~20 avg), +2 Shorts/Reels +1 brand/affiliate Reel per episode, multi-model provider stack, JARVIS-only (slots 02-50 reserved), zero-cost, owner approval before publish. Supersedes earlier 6/week, 30-50 min JARVIS plan. Decision note: ~/workspace/your_files/JARVIS-Locked-Format-2026-12-21.md
 
 - Audit 2026-12-21: validation/state guards (reserved slots, episode-id, no job overwrite, chat approve transitions, commerce blocklist across all fields, failover reaches CPU fallback, HERMES fair rotation + single recovery, ECC height QC + tests discovered). Pipeline QC now technical_pass vs publishable=false for zoompan assembly. Tests: 40/40.
+
+## JARVIS visual style: Indian Shinkai Horror (owner-locked 2026-12-21)
+All JARVIS image/video/thumbnail prompts import `style_config.py` (JSON mirror: `config/style_config.json`).
+Palette Midnight Blue #0A0A1F / Fog Grey / Diya Orange #FF6B00 / Blood Red #8B0000 / Moonlight Silver;
+Indian locations only by default (Mumbai, Delhi, Kolkata, Varanasi, Village, Hill); fog/rain/wet reflections;
+grading dark cinematic teal+orange, high contrast, vignette 20%; BGM bansuri+tabla+drone+temple bell+rain, sparse, no repetitive beat.
+Inspired-by grammar only — original art/characters/music. Story/voice/upload logic unchanged.
+Test (no generation quota): `python main.py --test --style indian-shinkai-horror`

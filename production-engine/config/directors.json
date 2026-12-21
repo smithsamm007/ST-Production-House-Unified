@@ -8,13 +8,59 @@
    "niche_language": "Hindi/Hinglish horror thriller suspense",
    "status": "active",
    "visual_style": {
-    "art_style": "2D webtoon illustrated horror panels, animated",
-    "palette": "teal night + warm torch, blue fog",
-    "camera_grammar": "slow push-in, punch-in reaction, dutch tilt at twist, silence-before-scare",
-    "character_design_rules": "consistent original cast, expressive fear faces, ghost shadow/back only"
+    "art_style": "Indian Shinkai Horror: hyper-detailed original anime backgrounds of Indian locations at midnight, beautiful moonlight/streetlight/diya light, dramatic dark-blue-purple night sky with blood-orange moon and monsoon clouds, fog and wet reflections, expressive original Indian characters",
+    "palette": "Midnight Blue #0A0A1F, Fog Grey, Diya Orange #FF6B00, Blood Red #8B0000, Moonlight Silver; no bright daylight",
+    "camera_grammar": "slow zoom-in, low angle, POV from behind, lens flare from streetlight, film grain, punch-in reaction close-up, dutch tilt at the twist, silence-before-scare",
+    "character_design_rules": "original Indian characters, simple clean design, big expressive eyes, scared emotional expression, Indian clothes: kurta, saree, school uniform or hoodie; same face and outfit in every panel (locked continuity); ghost as shadow/back or hair-covered figure only",
+    "style_id": "indian-shinkai-horror",
+    "grading": {
+     "look": "dark cinematic teal + orange",
+     "contrast": "high",
+     "vignette_percent": 20,
+     "saturation": "muted except diya orange and blood red",
+     "ffmpeg": "eq=contrast=1.15:saturation=0.9,colorbalance=rs=-0.08:bs=0.12:rh=0.10:bh=-0.08,vignette=PI/5"
+    },
+    "locations": {
+     "Mumbai": [
+      "old chawl corridor at midnight",
+      "empty local train station at midnight",
+      "Marine Drive in fog",
+      "abandoned textile mill"
+     ],
+     "Delhi": [
+      "foggy winter night street",
+      "old haveli courtyard",
+      "empty metro station",
+      "Lodhi Garden at night"
+     ],
+     "Kolkata": [
+      "yellow tram at night in fog",
+      "Howrah Bridge in fog",
+      "old colonial house",
+      "Victoria Memorial in rain"
+     ],
+     "Varanasi": [
+      "ghats at 3 AM in Ganga fog",
+      "burning ghat diyas",
+      "narrow old galis at midnight"
+     ],
+     "Village": [
+      "banyan tree in fog",
+      "old village well",
+      "mustard fields in fog",
+      "village school at night",
+      "haunted kothi"
+     ],
+     "Hill": [
+      "Shimla misty road",
+      "Mussoorie pine forest road",
+      "old hill church in mist"
+     ]
+    },
+    "thumbnail_formula": "dramatic night sky (dark blue/purple, blood-orange moon, monsoon clouds) + one Indian horror location + one scared original Indian character in foreground + glowing eyes in fog behind + bold Hindi title space, no readable gibberish text"
    },
    "voice_cast": "deep Hindi narrator, trembling female lead, panicked male relief, ghost whisper echo",
-   "bgm_sfx_signature": "sparse drone/hum, bell audio logo, payal/ECG/creak, no repetitive beat",
+   "bgm_sfx_signature": "slow Indian horror score, original: bansuri flute, soft tabla, low drone, distant temple bell, rain sound, long silences before scares; sparse, NO repetitive beat, no doom-doom + bell audio logo, payal/ECG/creak",
    "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
    "schedule_slot": "Mon/Wed/Fri publish, 3 episodes/week (locked 2026-12-21)",
    "owner_approval_required": true,
@@ -64,7 +110,11 @@
     "art_style": "clean motion-graphic newsroom, 3D product renders",
     "palette": "electric blue/white",
     "camera_grammar": "fast cuts, data zooms, lower-third explainers",
-    "character_design_rules": "anchor avatar + robot mascot"
+    "character_design_rules": "anchor avatar + robot mascot",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "crisp bilingual anchor",
    "bgm_sfx_signature": "synth pulse, notification chimes",
@@ -98,7 +148,11 @@
     "art_style": "photoreal CGI space, nebula vistas",
     "palette": "deep black, violet, star white",
     "camera_grammar": "slow orbital dolly, scale zooms",
-    "character_design_rules": "astronaut silhouette narrator"
+    "character_design_rules": "astronaut silhouette narrator",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "calm deep narrator",
    "bgm_sfx_signature": "ambient pads, sub rumble",
@@ -132,7 +186,11 @@
     "art_style": "documentary illustrated explainer",
     "palette": "saffron/white/green muted",
     "camera_grammar": "map zooms, street-level pans",
-    "character_design_rules": "citizen characters"
+    "character_design_rules": "citizen characters",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "energetic Hindi explainer",
    "bgm_sfx_signature": "news strings, dholak light",
@@ -166,7 +224,11 @@
     "art_style": "cinematic nature/documentary illustration",
     "palette": "earth greens, ocean blue",
     "camera_grammar": "aerial sweeps, macro push-ins",
-    "character_design_rules": "explorer host"
+    "character_design_rules": "explorer host",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "curious narrator",
    "bgm_sfx_signature": "world percussion, nature ambience",
@@ -200,7 +262,11 @@
     "art_style": "isometric tech illustration, screen demos",
     "palette": "dark grey, cyan accents",
     "camera_grammar": "screen zoom, diagram builds",
-    "character_design_rules": "engineer host avatar"
+    "character_design_rules": "engineer host avatar",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "friendly teacher",
    "bgm_sfx_signature": "lo-fi tech beat, UI clicks",
@@ -234,7 +300,11 @@
     "art_style": "painterly epic illustration, miniature-art inspired",
     "palette": "gold, maroon, temple lamp",
     "camera_grammar": "epic wide, slow divine push-in",
-    "character_design_rules": "deity/hero consistent designs, respectful"
+    "character_design_rules": "deity/hero consistent designs, respectful",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "resonant katha narrator",
    "bgm_sfx_signature": "tanpura, conch, temple bell, veena motif",
@@ -268,7 +338,11 @@
     "art_style": "noir comic panels",
     "palette": "monochrome + red accent",
     "camera_grammar": "clue ECU, interrogation two-shot",
-    "character_design_rules": "detective + sidekick"
+    "character_design_rules": "detective + sidekick",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "dry detective, nervous witness",
    "bgm_sfx_signature": "jazz noir piano, rain, typewriter",
@@ -302,7 +376,11 @@
     "art_style": "sepia archival illustration, map animation",
     "palette": "sepia, parchment, ink",
     "camera_grammar": "timeline pans, battlefield wide",
-    "character_design_rules": "historical figures stylized"
+    "character_design_rules": "historical figures stylized",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "authoritative narrator",
    "bgm_sfx_signature": "orchestral strings, war drums sparse",
@@ -336,7 +414,11 @@
     "art_style": "soft shoujo/webtoon romance",
     "palette": "pastel pink, golden hour",
     "camera_grammar": "slow close-ups, bokeh pans",
-    "character_design_rules": "romantic leads consistent"
+    "character_design_rules": "romantic leads consistent",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "soft female + warm male",
    "bgm_sfx_signature": "piano, strings, rain ambience",
@@ -370,7 +452,11 @@
     "art_style": "watercolor storybook variant 1",
     "palette": "indigo/gold",
     "camera_grammar": "signature camera grammar TBD, preset 1: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation"
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "voice cast TBD at activation",
    "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
@@ -404,7 +490,11 @@
     "art_style": "flat vector explainer variant 1",
     "palette": "mint/cream",
     "camera_grammar": "signature camera grammar TBD, preset 2: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation"
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "voice cast TBD at activation",
    "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
@@ -438,7 +528,11 @@
     "art_style": "3D clay render variant 1",
     "palette": "coral/navy",
     "camera_grammar": "signature camera grammar TBD, preset 3: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation"
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "voice cast TBD at activation",
    "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
@@ -472,7 +566,11 @@
     "art_style": "retro comic halftone variant 1",
     "palette": "olive/rust",
     "camera_grammar": "signature camera grammar TBD, preset 4: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation"
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "voice cast TBD at activation",
    "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
@@ -506,7 +604,11 @@
     "art_style": "ink wash sumi-e variant 1",
     "palette": "lavender/silver",
     "camera_grammar": "signature camera grammar TBD, preset 5: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation"
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "voice cast TBD at activation",
    "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
@@ -540,7 +642,11 @@
     "art_style": "pixel-art adventure variant 1",
     "palette": "turquoise/sand",
     "camera_grammar": "signature camera grammar TBD, preset 1: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation"
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "voice cast TBD at activation",
    "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
@@ -574,7 +680,11 @@
     "art_style": "paper-cut collage variant 1",
     "palette": "crimson/charcoal",
     "camera_grammar": "signature camera grammar TBD, preset 2: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation"
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "voice cast TBD at activation",
    "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
@@ -608,7 +718,11 @@
     "art_style": "stained-glass illustration variant 1",
     "palette": "sky/white",
     "camera_grammar": "signature camera grammar TBD, preset 3: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation"
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "voice cast TBD at activation",
    "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
@@ -642,7 +756,11 @@
     "art_style": "chalkboard sketch variant 1",
     "palette": "amber/brown",
     "camera_grammar": "signature camera grammar TBD, preset 4: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation"
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "voice cast TBD at activation",
    "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
@@ -676,7 +794,11 @@
     "art_style": "neon cyberpunk anime variant 1",
     "palette": "magenta/teal",
     "camera_grammar": "signature camera grammar TBD, preset 5: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation"
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "voice cast TBD at activation",
    "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
@@ -710,7 +832,11 @@
     "art_style": "watercolor storybook variant 2",
     "palette": "indigo/gold",
     "camera_grammar": "signature camera grammar TBD, preset 1: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation"
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "voice cast TBD at activation",
    "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
@@ -744,7 +870,11 @@
     "art_style": "flat vector explainer variant 2",
     "palette": "mint/cream",
     "camera_grammar": "signature camera grammar TBD, preset 2: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation"
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "voice cast TBD at activation",
    "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
@@ -778,7 +908,11 @@
     "art_style": "3D clay render variant 2",
     "palette": "coral/navy",
     "camera_grammar": "signature camera grammar TBD, preset 3: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation"
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "voice cast TBD at activation",
    "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
@@ -812,7 +946,11 @@
     "art_style": "retro comic halftone variant 2",
     "palette": "olive/rust",
     "camera_grammar": "signature camera grammar TBD, preset 4: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation"
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "voice cast TBD at activation",
    "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
@@ -846,7 +984,11 @@
     "art_style": "ink wash sumi-e variant 2",
     "palette": "lavender/silver",
     "camera_grammar": "signature camera grammar TBD, preset 5: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation"
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "voice cast TBD at activation",
    "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
@@ -880,7 +1022,11 @@
     "art_style": "pixel-art adventure variant 2",
     "palette": "turquoise/sand",
     "camera_grammar": "signature camera grammar TBD, preset 1: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation"
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "voice cast TBD at activation",
    "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
@@ -914,7 +1060,11 @@
     "art_style": "paper-cut collage variant 2",
     "palette": "crimson/charcoal",
     "camera_grammar": "signature camera grammar TBD, preset 2: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation"
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "voice cast TBD at activation",
    "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
@@ -948,7 +1098,11 @@
     "art_style": "stained-glass illustration variant 2",
     "palette": "sky/white",
     "camera_grammar": "signature camera grammar TBD, preset 3: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation"
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "voice cast TBD at activation",
    "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
@@ -982,7 +1136,11 @@
     "art_style": "chalkboard sketch variant 2",
     "palette": "amber/brown",
     "camera_grammar": "signature camera grammar TBD, preset 4: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation"
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "voice cast TBD at activation",
    "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
@@ -1016,7 +1174,11 @@
     "art_style": "neon cyberpunk anime variant 2",
     "palette": "magenta/teal",
     "camera_grammar": "signature camera grammar TBD, preset 5: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation"
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "voice cast TBD at activation",
    "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
@@ -1050,7 +1212,11 @@
     "art_style": "watercolor storybook variant 3",
     "palette": "indigo/gold",
     "camera_grammar": "signature camera grammar TBD, preset 1: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation"
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "voice cast TBD at activation",
    "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
@@ -1084,7 +1250,11 @@
     "art_style": "flat vector explainer variant 3",
     "palette": "mint/cream",
     "camera_grammar": "signature camera grammar TBD, preset 2: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation"
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "voice cast TBD at activation",
    "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
@@ -1118,7 +1288,11 @@
     "art_style": "3D clay render variant 3",
     "palette": "coral/navy",
     "camera_grammar": "signature camera grammar TBD, preset 3: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation"
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "voice cast TBD at activation",
    "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
@@ -1152,7 +1326,11 @@
     "art_style": "retro comic halftone variant 3",
     "palette": "olive/rust",
     "camera_grammar": "signature camera grammar TBD, preset 4: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation"
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "voice cast TBD at activation",
    "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
@@ -1186,7 +1364,11 @@
     "art_style": "ink wash sumi-e variant 3",
     "palette": "lavender/silver",
     "camera_grammar": "signature camera grammar TBD, preset 5: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation"
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "voice cast TBD at activation",
    "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
@@ -1220,7 +1402,11 @@
     "art_style": "pixel-art adventure variant 3",
     "palette": "turquoise/sand",
     "camera_grammar": "signature camera grammar TBD, preset 1: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation"
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "voice cast TBD at activation",
    "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
@@ -1254,7 +1440,11 @@
     "art_style": "paper-cut collage variant 3",
     "palette": "crimson/charcoal",
     "camera_grammar": "signature camera grammar TBD, preset 2: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation"
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "voice cast TBD at activation",
    "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
@@ -1288,7 +1478,11 @@
     "art_style": "stained-glass illustration variant 3",
     "palette": "sky/white",
     "camera_grammar": "signature camera grammar TBD, preset 3: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation"
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "voice cast TBD at activation",
    "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
@@ -1322,7 +1516,11 @@
     "art_style": "chalkboard sketch variant 3",
     "palette": "amber/brown",
     "camera_grammar": "signature camera grammar TBD, preset 4: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation"
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "voice cast TBD at activation",
    "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
@@ -1356,7 +1554,11 @@
     "art_style": "neon cyberpunk anime variant 3",
     "palette": "magenta/teal",
     "camera_grammar": "signature camera grammar TBD, preset 5: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation"
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "voice cast TBD at activation",
    "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
@@ -1390,7 +1592,11 @@
     "art_style": "watercolor storybook variant 4",
     "palette": "indigo/gold",
     "camera_grammar": "signature camera grammar TBD, preset 1: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation"
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "voice cast TBD at activation",
    "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
@@ -1424,7 +1630,11 @@
     "art_style": "flat vector explainer variant 4",
     "palette": "mint/cream",
     "camera_grammar": "signature camera grammar TBD, preset 2: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation"
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "voice cast TBD at activation",
    "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
@@ -1458,7 +1668,11 @@
     "art_style": "3D clay render variant 4",
     "palette": "coral/navy",
     "camera_grammar": "signature camera grammar TBD, preset 3: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation"
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "voice cast TBD at activation",
    "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
@@ -1492,7 +1706,11 @@
     "art_style": "retro comic halftone variant 4",
     "palette": "olive/rust",
     "camera_grammar": "signature camera grammar TBD, preset 4: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation"
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "voice cast TBD at activation",
    "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
@@ -1526,7 +1744,11 @@
     "art_style": "ink wash sumi-e variant 4",
     "palette": "lavender/silver",
     "camera_grammar": "signature camera grammar TBD, preset 5: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation"
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "voice cast TBD at activation",
    "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
@@ -1560,7 +1782,11 @@
     "art_style": "pixel-art adventure variant 4",
     "palette": "turquoise/sand",
     "camera_grammar": "signature camera grammar TBD, preset 1: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation"
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "voice cast TBD at activation",
    "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
@@ -1594,7 +1820,11 @@
     "art_style": "paper-cut collage variant 4",
     "palette": "crimson/charcoal",
     "camera_grammar": "signature camera grammar TBD, preset 2: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation"
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "voice cast TBD at activation",
    "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
@@ -1628,7 +1858,11 @@
     "art_style": "stained-glass illustration variant 4",
     "palette": "sky/white",
     "camera_grammar": "signature camera grammar TBD, preset 3: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation"
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "voice cast TBD at activation",
    "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
@@ -1662,7 +1896,11 @@
     "art_style": "chalkboard sketch variant 4",
     "palette": "amber/brown",
     "camera_grammar": "signature camera grammar TBD, preset 4: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation"
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "voice cast TBD at activation",
    "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
@@ -1696,7 +1934,11 @@
     "art_style": "neon cyberpunk anime variant 4",
     "palette": "magenta/teal",
     "camera_grammar": "signature camera grammar TBD, preset 5: push-in/pan/ECU rotation",
-    "character_design_rules": "original consistent cast TBD at activation"
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
    },
    "voice_cast": "voice cast TBD at activation",
    "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",

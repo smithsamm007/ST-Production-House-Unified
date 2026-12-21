@@ -8,6 +8,9 @@ any I2V provider. Local 2D rig is the always-available last fallback.
 """
 import json
 import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import style_config as STYLE
 
 CONFIG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config", "providers.json")
 SHOT_TYPES = {"speaking_closeup", "environment", "action", "insert", "reaction"}
@@ -135,7 +138,8 @@ def director_style_prompt(director, base_prompt):
     art = director.get("art_style") or vs.get("art_style", "")
     pal = director.get("palette") or vs.get("palette", "")
     cam = director.get("camera") or vs.get("camera_grammar", "")
-    return (f"[{director.get('public_brand','')} | style: {art} | "
+    extra = f" | grading: {STYLE.GRADING['look']}, vignette 20%" if director.get("internal_name")=="JARVIS" or (vs.get("style_id")==STYLE.STYLE_ID) else ""
+    return (f"[{director.get('public_brand','')} | style: {art}{extra} | "
             f"palette: {pal} | camera: {cam}] {base_prompt}")
 
 class QuotaLedger:

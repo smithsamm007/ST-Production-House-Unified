@@ -55,7 +55,7 @@ class T(unittest.TestCase):
 
     def test_provider_style_none_and_failover_reaches_cpu(self):
         s = providers.director_style_prompt(engine.registry()["directors"][0], "Meera")
-        self.assertIn("webtoon", s); self.assertIn("teal", s)
+        self.assertIn("Indian Shinkai Horror", s); self.assertIn("teal", s)
         self.assertIsNotNone(providers.select_stage_provider("animation", territory=None, revenue_usd=None))
         tried = []
         def att(p):
