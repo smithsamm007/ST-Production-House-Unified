@@ -20,4 +20,14 @@ class T(unittest.TestCase):
   self.assertEqual((f["shorts_reels_per_episode"],f["brand_reels_per_episode"]),(2,1))
   self.assertTrue(f["owner_approval_before_publish"])
   self.assertTrue(all(d["status"]=="reserved" for d in engine.registry()["directors"][1:]))
+ def test_director_activation_plan(self):
+  r=engine.registry();plan=r["activation_plan"]
+  self.assertEqual(plan["order"],["AI NEWS","COSMOS","NEWTON","TECH MASTER","LAKME","SHERLOCK","CHRONOS","AADI","BUTTERFLY"])
+  self.assertEqual((plan["gap_weeks_min"],plan["gap_weeks_max"]),(1,3))
+  by_name={d["internal_name"]:d for d in r["directors"]}
+  self.assertEqual(by_name["AI NEWS"]["activation_rank"],1)
+  self.assertEqual(by_name["AADI"]["activation_rank"],8)
+  self.assertEqual(by_name["BUTTERFLY"]["activation_rank"],9)
+  ranks=[d["activation_rank"] for d in r["directors"][1:]]
+  self.assertEqual(sorted(ranks),list(range(1,50)))
 if __name__=="__main__":unittest.main()

@@ -290,6 +290,10 @@ def daily_report(date_str="2026-12-21"):
               "- 3 episodes/week, publish Mon/Wed/Fri; 15-30 min each (target ~20 avg)",
               "- Per episode: +2 Shorts/Reels +1 brand/affiliate Reel",
               "- Multi-model provider stack, JARVIS-only, zero-cost, owner approval before publish",
+              "", "## Director activation plan (Owner, 2026-12-21)",
+              "- Other Directors one by one, 1-3 weeks gap, only after JARVIS proof/earning; owner approves each activation",
+              "- Order: AI NEWS → COSMOS → NEWTON → TECH MASTER → LAKME → SHERLOCK → CHRONOS → AADI → BUTTERFLY → remaining slots",
+              "- Each: brand/style lock, owner-created accounts, OAuth, replica pipeline, HERMES schedule stagger, commerce enabled, proof episode + owner approval",
               "", "## Schedule — next 7 days (3 episodes/week, Mon/Wed/Fri publish)"]
     for p in plan:
         who = (f"slot {p['director_slot']:02d}" if p["director_slot"] else "—")

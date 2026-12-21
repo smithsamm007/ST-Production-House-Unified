@@ -97,7 +97,9 @@
     "cost_policy": "zero-cost",
     "owner_approval_before_publish": true,
     "locked_on": "2026-12-21"
-   }
+   },
+   "activation_rank": 0,
+   "activation_note": "active (JARVIS proof/earning gate before Director 2)"
   },
   {
    "slot": 2,
@@ -135,7 +137,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 1,
+   "activation_note": "reserved; activation #1 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 3,
@@ -173,7 +177,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 2,
+   "activation_note": "reserved; activation #2 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 4,
@@ -211,7 +217,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 3,
+   "activation_note": "reserved; activation #3 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 5,
@@ -249,7 +257,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 8,
+   "activation_note": "reserved; activation #8 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 6,
@@ -287,7 +297,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 4,
+   "activation_note": "reserved; activation #4 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 7,
@@ -325,7 +337,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 5,
+   "activation_note": "reserved; activation #5 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 8,
@@ -363,7 +377,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 6,
+   "activation_note": "reserved; activation #6 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 9,
@@ -401,7 +417,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 7,
+   "activation_note": "reserved; activation #7 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 10,
@@ -439,7 +457,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 9,
+   "activation_note": "reserved; activation #9 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 11,
@@ -477,7 +497,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 10,
+   "activation_note": "reserved; activation #10 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 12,
@@ -515,7 +537,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 11,
+   "activation_note": "reserved; activation #11 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 13,
@@ -553,7 +577,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 12,
+   "activation_note": "reserved; activation #12 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 14,
@@ -591,7 +617,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 13,
+   "activation_note": "reserved; activation #13 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 15,
@@ -629,7 +657,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 14,
+   "activation_note": "reserved; activation #14 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 16,
@@ -667,7 +697,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 15,
+   "activation_note": "reserved; activation #15 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 17,
@@ -705,7 +737,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 16,
+   "activation_note": "reserved; activation #16 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 18,
@@ -743,7 +777,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 17,
+   "activation_note": "reserved; activation #17 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 19,
@@ -781,7 +817,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 18,
+   "activation_note": "reserved; activation #18 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 20,
@@ -819,7 +857,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 19,
+   "activation_note": "reserved; activation #19 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 21,
@@ -857,7 +897,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 20,
+   "activation_note": "reserved; activation #20 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 22,
@@ -895,7 +937,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 21,
+   "activation_note": "reserved; activation #21 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 23,
@@ -933,7 +977,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 22,
+   "activation_note": "reserved; activation #22 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 24,
@@ -971,7 +1017,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 23,
+   "activation_note": "reserved; activation #23 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 25,
@@ -1009,7 +1057,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 24,
+   "activation_note": "reserved; activation #24 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 26,
@@ -1047,7 +1097,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 25,
+   "activation_note": "reserved; activation #25 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 27,
@@ -1085,7 +1137,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 26,
+   "activation_note": "reserved; activation #26 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 28,
@@ -1123,7 +1177,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 27,
+   "activation_note": "reserved; activation #27 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 29,
@@ -1161,7 +1217,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 28,
+   "activation_note": "reserved; activation #28 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 30,
@@ -1199,7 +1257,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 29,
+   "activation_note": "reserved; activation #29 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 31,
@@ -1237,7 +1297,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 30,
+   "activation_note": "reserved; activation #30 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 32,
@@ -1275,7 +1337,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 31,
+   "activation_note": "reserved; activation #31 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 33,
@@ -1313,7 +1377,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 32,
+   "activation_note": "reserved; activation #32 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 34,
@@ -1351,7 +1417,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 33,
+   "activation_note": "reserved; activation #33 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 35,
@@ -1389,7 +1457,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 34,
+   "activation_note": "reserved; activation #34 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 36,
@@ -1427,7 +1497,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 35,
+   "activation_note": "reserved; activation #35 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 37,
@@ -1465,7 +1537,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 36,
+   "activation_note": "reserved; activation #36 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 38,
@@ -1503,7 +1577,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 37,
+   "activation_note": "reserved; activation #37 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 39,
@@ -1541,7 +1617,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 38,
+   "activation_note": "reserved; activation #38 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 40,
@@ -1579,7 +1657,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 39,
+   "activation_note": "reserved; activation #39 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 41,
@@ -1617,7 +1697,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 40,
+   "activation_note": "reserved; activation #40 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 42,
@@ -1655,7 +1737,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 41,
+   "activation_note": "reserved; activation #41 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 43,
@@ -1693,7 +1777,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 42,
+   "activation_note": "reserved; activation #42 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 44,
@@ -1731,7 +1817,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 43,
+   "activation_note": "reserved; activation #43 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 45,
@@ -1769,7 +1857,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 44,
+   "activation_note": "reserved; activation #44 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 46,
@@ -1807,7 +1897,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 45,
+   "activation_note": "reserved; activation #45 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 47,
@@ -1845,7 +1937,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 46,
+   "activation_note": "reserved; activation #46 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 48,
@@ -1883,7 +1977,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 47,
+   "activation_note": "reserved; activation #47 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 49,
@@ -1921,7 +2017,9 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 48,
+   "activation_note": "reserved; activation #48 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   },
   {
    "slot": 50,
@@ -1959,10 +2057,41 @@
     50
    ],
    "package": "1 main + 2 shorts/reels + 1 brand reel",
-   "locked_format": null
+   "locked_format": null,
+   "activation_rank": 49,
+   "activation_note": "reserved; activation #49 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
   }
  ],
  "capacity": 50,
  "active": 1,
- "distinct_visual_styles": 50
+ "distinct_visual_styles": 50,
+ "activation_plan": {
+  "policy": "one Director at a time, 1-3 weeks gap between activations",
+  "precondition": "JARVIS proof (full episode at quality bar) and earning proof; owner approves each activation",
+  "order": [
+   "AI NEWS",
+   "COSMOS",
+   "NEWTON",
+   "TECH MASTER",
+   "LAKME",
+   "SHERLOCK",
+   "CHRONOS",
+   "AADI",
+   "BUTTERFLY"
+  ],
+  "then": "remaining reserved slots in slot order (owner renames placeholders)",
+  "gap_weeks_min": 1,
+  "gap_weeks_max": 3,
+  "recorded_on": "2026-12-21",
+  "per_director_checklist": [
+   "brand/style lock",
+   "accounts created by owner (YouTube/Instagram/Facebook)",
+   "OAuth approved by owner",
+   "JARVIS-replica pipeline config (niche/language/style/voices)",
+   "schedule stagger vs active Directors (HERMES)",
+   "commerce/affiliate service enabled",
+   "proof episode + owner approval before publish"
+  ],
+  "note": "No accounts/production for reserved Directors until their activation turn."
+ }
 }

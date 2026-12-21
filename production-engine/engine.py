@@ -30,6 +30,23 @@ LOCKED_FORMAT={"director":"JARVIS","episodes_per_week":3,"publish_weekdays":["Mo
  "scope":"JARVIS-only; slots 02-50 reserved","cost_policy":"zero-cost",
  "owner_approval_before_publish":True,"locked_on":"2026-12-21"}
 PAL=["indigo/gold","mint/cream","coral/navy","olive/rust","lavender/silver","turquoise/sand","crimson/charcoal","sky/white","amber/brown","magenta/teal"]
+# Owner activation plan (2026-12-21): other Directors one by one, 1-3 weeks gap,
+# only after JARVIS proof/earning. Order differs from slot numbers (AADI slot 5
+# activates after CHRONOS); remaining slots follow in slot order.
+ACTIVATION_ORDER=["AI NEWS","COSMOS","NEWTON","TECH MASTER","LAKME","SHERLOCK","CHRONOS","AADI","BUTTERFLY"]
+ACTIVATION_PLAN={"policy":"one Director at a time, 1-3 weeks gap between activations",
+ "precondition":"JARVIS proof (full episode at quality bar) and earning proof; owner approves each activation",
+ "order":ACTIVATION_ORDER,"then":"remaining reserved slots in slot order (owner renames placeholders)",
+ "gap_weeks_min":1,"gap_weeks_max":3,"recorded_on":"2026-12-21",
+ "per_director_checklist":["brand/style lock","accounts created by owner (YouTube/Instagram/Facebook)",
+  "OAuth approved by owner","JARVIS-replica pipeline config (niche/language/style/voices)",
+  "schedule stagger vs active Directors (HERMES)","commerce/affiliate service enabled",
+  "proof episode + owner approval before publish"],
+ "note":"No accounts/production for reserved Directors until their activation turn."}
+def activation_rank(name,slot):
+    if slot==1:return 0
+    if name in ACTIVATION_ORDER:return ACTIVATION_ORDER.index(name)+1
+    return len(ACTIVATION_ORDER)+(slot-10)
 
 def registry():
     dirs=[]
@@ -52,8 +69,12 @@ def registry():
           "destinations":["youtube","youtube_shorts","instagram","facebook","snapchat","bilibili"],
           "episode_minutes":[15,20,30] if i==1 else [30,40,50],
           "package":"1 main episode (15-30 min, ~20 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel" if i==1 else "1 main + 2 shorts/reels + 1 brand reel",
-          "locked_format":LOCKED_FORMAT if i==1 else None})
-    return {"directors":dirs,"capacity":50,"active":1,"distinct_visual_styles":len({d['visual_style']['art_style'] for d in dirs})}
+          "locked_format":LOCKED_FORMAT if i==1 else None,
+          "activation_rank":activation_rank(name,i),
+          "activation_note":"active (JARVIS proof/earning gate before Director 2)" if i==1 else
+            f"reserved; activation #{activation_rank(name,i)} in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"})
+    return {"directors":dirs,"capacity":50,"active":1,"distinct_visual_styles":len({d['visual_style']['art_style'] for d in dirs}),
+            "activation_plan":ACTIVATION_PLAN}
 
 def db():
     os.makedirs(os.path.dirname(DB),exist_ok=True)

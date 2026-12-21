@@ -23,3 +23,6 @@ Indian locations primary/default (Mumbai, Delhi, Kolkata, Varanasi, Village, Hil
 grading dark cinematic teal+orange, high contrast, vignette 20%; BGM bansuri+tabla+drone+temple bell+rain, sparse, no repetitive beat.
 Inspired-by grammar only — original art/characters/music. Story/voice/upload logic unchanged.
 Test (no generation quota): `python main.py --test --style indian-shinkai-horror`
+
+## Director activation plan (Owner, 2026-12-21)
+Other Directors activate **one by one with a 1–3 week gap**, only after JARVIS proof (full episode at quality bar) and earning proof; Owner approves each activation. Order: AI NEWS → COSMOS → NEWTON → TECH MASTER → LAKME → SHERLOCK → CHRONOS → AADI → BUTTERFLY → remaining reserved slots in slot order. Each activation: brand/style lock, Owner-created YouTube/Instagram/Facebook accounts, OAuth approval, JARVIS-replica pipeline config, HERMES schedule stagger vs active Directors, commerce/affiliate enabled, proof episode + Owner approval before publish. No accounts/production for reserved Directors until their turn. Encoded in `engine.ACTIVATION_PLAN` + `activation_rank` per Director in `config/directors.json`. Note: ~/workspace/your_files/Director-Activation-Plan-2026-12-21.md
