@@ -46,6 +46,25 @@ class TestConnectedAccounts(unittest.TestCase):
                          "connected_project_ready")
         self.assertEqual(providers.account_status("huggingface")["status"],
                          "connected_username_unknown")
+    def test_flow_daily_quota_resets_next_day(self):
+        self.assertEqual(providers.seeded_quota_ledger("2026-12-21")
+                         .remaining("google-flow-veo"), 38)
+        self.assertEqual(providers.seeded_quota_ledger("2026-12-22")
+                         .remaining("google-flow-veo"), 50)
+    def test_quota_affordability_and_cost_recording(self):
+        # 6 Flow credits left cannot afford a 12-credit clip
+        chain = {p["id"]: p for p in providers.stage_chain(
+            "animation", monetized=False,
+            health={"google-flow-veo": {"quota_remaining": 6}})}
+        self.assertFalse(chain["google-flow-veo"]["eligible"])
+        self.assertEqual(chain["google-flow-veo"]["reason"],
+                         "quota_insufficient_for_use")
+        # Failover records the real 12-credit cost, not 1
+        led = providers.seeded_quota_ledger("2026-12-22")
+        out = providers.run_with_failover(
+            "animation", lambda p: "clip", ledger=led, monetized=False)
+        self.assertEqual(out["provider"], "google-flow-veo")
+        self.assertEqual(led.remaining("google-flow-veo"), 38)
     def test_hermes_sees_accounts(self):
         cfg = hermes.hermes_config()
         statuses = {a["id"]: a["status"] for a in cfg["connected_accounts"]["accounts"]}

@@ -114,6 +114,10 @@ def stage_chain(stage, health=None, vram_gb=None, monetized=True, hindi=False,
             ok, reason = False, f"health:{status}"
         elif isinstance(state, dict) and state.get("quota_remaining") is not None and state["quota_remaining"] <= 0:
             ok, reason = False, "quota_exhausted"
+        elif (isinstance(state, dict) and state.get("quota_remaining") is not None
+              and state["quota_remaining"] < p.get("quota_cost_per_use", 1)):
+            # e.g. Flow 6 credits left cannot afford a 12-credit clip
+            ok, reason = False, "quota_insufficient_for_use"
         elif monetized and not p.get("commercial_ok"):
             ok, reason = False, "licence_noncommercial_free_tier"
         elif hindi and stage in ("voice", "subtitles", "script") and not p.get("hindi"):
@@ -161,6 +165,8 @@ class QuotaLedger:
     def record(self, pid, amount=1):
         if amount < 0: raise ValueError("quota record amount must be non-negative")
         self.used[pid] = self.used.get(pid, 0) + amount
+        if pid in self.caps and self.caps[pid] is not None:
+            self.used[pid] = min(self.used[pid], self.caps[pid])
     def alert_80(self):
         return [pid for pid, cap in self.caps.items() if cap and self.used.get(pid, 0) >= 0.8 * cap]
 
@@ -179,7 +185,9 @@ def run_with_failover(stage, attempt_fn, ledger=None, max_attempts=None, **kw):
         try:
             result = attempt_fn(p)
             if ledger:
-                ledger.record(p["id"])
+                # Record real credit cost (Flow 12/clip, Kling 60/clip),
+                # not 1 per use, or the ledger overstates remaining quota.
+                ledger.record(p["id"], p.get("quota_cost_per_use", 1))
             return {"provider": p["id"], "result": result, "attempts": errors}
         except Exception as e:  # quota/429/5xx/timeout -> next provider
             errors.append({"provider": p["id"], "error": str(e)[:200]})
@@ -207,9 +215,13 @@ def account_status(account_id, registry=None):
     raise KeyError(f"account {account_id} not connected/registered")
 
 def seeded_quota_ledger(date="2026-12-21"):
-    """QuotaLedger seeded with observed 2026-12-21 balances: Flow hero
-    50/day 12/clip (38 left after proof), Firefly 0, Kling 6 left."""
+    """QuotaLedger seeded with observed balances. Flow is 50 credits/DAY:
+    38 left on 2026-12-21 after the 12-credit proof clip, resetting to
+    the full 50 on any later date. Firefly 0 and Kling 6 left are
+    non-daily balances with no observed reset, kept until re-observed."""
     ledger = QuotaLedger({"google-flow-veo": 50, "adobe-firefly-free": 0,
                           "kling-free": 66})
-    ledger.used = {"google-flow-veo": 12, "kling-free": 60}
+    ledger.used = {"kling-free": 60}
+    if str(date) <= "2026-12-21":
+        ledger.used["google-flow-veo"] = 12
     return ledger
