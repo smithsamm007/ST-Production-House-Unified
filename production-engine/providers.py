@@ -1,0 +1,169 @@
+"""Image-to-video provider fallback chain for JARVIS/STPH.
+
+Selector is health/quota aware: callers pass provider health state
+(healthy / quota_exhausted / failed / disabled) and constraints
+(shot type, available VRAM, territory, revenue). Speaking close-ups
+require a lip-sync/audio-capable provider; environment shots accept
+any I2V provider. Local 2D rig is the always-available last fallback.
+"""
+import json
+import os
+
+CONFIG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config", "providers.json")
+SHOT_TYPES = {"speaking_closeup", "environment", "action", "insert", "reaction"}
+UNHEALTHY = {"quota_exhausted", "failed", "disabled", "unavailable"}
+
+
+def load_registry(path=CONFIG):
+    with open(path) as f:
+        return json.load(f)
+
+
+def _eligible(p, shot_type, health, vram_gb, territory, revenue_usd, allow_experimental):
+    if not p.get("enabled") and not (allow_experimental and p.get("experimental")):
+        return False, "disabled"
+    if p.get("experimental") and not allow_experimental:
+        return False, "experimental_not_allowed"
+    state = (health or {}).get(p["id"], {})
+    status = state.get("status", "healthy") if isinstance(state, dict) else str(state)
+    if status in UNHEALTHY:
+        return False, f"health:{status}"
+    if isinstance(state, dict) and state.get("quota_remaining") is not None and state["quota_remaining"] <= 0:
+        return False, "quota_exhausted"
+    if territory and territory.upper() in [t.upper() for t in p.get("excluded_territories", [])]:
+        return False, f"licence_territory_excluded:{territory}"
+    if p["id"].startswith("ltx") and revenue_usd is not None and revenue_usd >= 10_000_000:
+        return False, "licence_revenue_threshold"
+    if vram_gb is not None and p.get("vram_gb_min", 0) > vram_gb:
+        return False, "insufficient_vram"
+    if shot_type == "speaking_closeup":
+        if not (p.get("lip_sync") and p.get("audio")):
+            return False, "needs_lip_sync_audio"
+    elif shot_type not in p.get("shot_types", []):
+        return False, "shot_type_unsupported"
+    return True, "ok"
+
+
+def fallback_chain(shot_type="environment", health=None, vram_gb=None,
+                   territory="IN", revenue_usd=0, allow_experimental=False, registry=None):
+    """Ordered eligible providers for a shot, best first, rig last."""
+    if shot_type not in SHOT_TYPES:
+        raise ValueError(f"unknown shot_type {shot_type!r}; expected {sorted(SHOT_TYPES)}")
+    reg = registry or load_registry()
+    ranked = []
+    for p in sorted(reg["providers"], key=lambda x: x["priority"]):
+        ok, reason = _eligible(p, shot_type, health, vram_gb, territory, revenue_usd, allow_experimental)
+        ranked.append({**p, "eligible": ok, "reason": reason})
+    # Speaking close-ups: true lip-sync models before amplitude rig, but
+    # registry priority already encodes this; rig stays last by priority.
+    return ranked
+
+
+def select_provider(shot_type="environment", health=None, vram_gb=None,
+                    territory="IN", revenue_usd=0, allow_experimental=False, registry=None):
+    """First eligible provider, or None (should not happen: rig is CPU)."""
+    for p in fallback_chain(shot_type, health, vram_gb, territory, revenue_usd, allow_experimental, registry):
+        if p["eligible"]:
+            return p
+    return None
+
+
+if __name__ == "__main__":
+    import sys
+    shot = sys.argv[1] if len(sys.argv) > 1 else "environment"
+    health = {"muse-media": {"status": "quota_exhausted"}}  # observed 2026-12-20
+    for p in fallback_chain(shot, health=health):
+        print(f"{p['priority']}. {p['id']}: eligible={p['eligible']} ({p['reason']}) "
+              f"licence={p['licence']} vram>={p['vram_gb_min']}GB audio={p['audio']} lip_sync={p['lip_sync']}")
+    chosen = select_provider(shot, health=health)
+    print("SELECTED:", chosen["id"] if chosen else None)
+
+# ---- Multi-model router: every stage, 4-5 hosted free + 3 open-source ----
+MULTI_CONFIG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config", "multi_providers.json")
+STAGES = {"script", "image", "animation", "voice", "bgm", "sfx", "subtitles", "qc_upscale"}
+
+def load_multi(path=MULTI_CONFIG):
+    with open(path) as f:
+        return json.load(f)
+
+def stage_chain(stage, health=None, vram_gb=None, monetized=True, hindi=False,
+                territory="IN", revenue_usd=0, registry=None):
+    """Ordered eligible providers for a stage. Licence gate: monetized
+    episodes exclude commercial_ok=False (Kling/Suno/ElevenLabs-free etc).
+    Quota/health/VRAM/Hindi/revenue/territory aware. Director style is
+    injected by caller via director_style_prompt(), never by provider."""
+    if stage not in STAGES:
+        raise ValueError(f"unknown stage {stage!r}; expected {sorted(STAGES)}")
+    reg = registry or load_multi()
+    out = []
+    for p in sorted(reg["stages"][stage], key=lambda x: x["priority"]):
+        ok, reason = True, "ok"
+        state = (health or {}).get(p["id"], {})
+        status = state.get("status", "healthy") if isinstance(state, dict) else str(state)
+        if not p.get("enabled", True):
+            ok, reason = False, "disabled"
+        elif status in UNHEALTHY:
+            ok, reason = False, f"health:{status}"
+        elif isinstance(state, dict) and state.get("quota_remaining") is not None and state["quota_remaining"] <= 0:
+            ok, reason = False, "quota_exhausted"
+        elif monetized and not p.get("commercial_ok"):
+            ok, reason = False, "licence_noncommercial_free_tier"
+        elif hindi and stage in ("voice", "subtitles", "script") and not p.get("hindi"):
+            ok, reason = False, "no_hindi"
+        elif vram_gb is not None and p.get("vram_gb_min", 0) > vram_gb and p["kind"] == "open_source":
+            ok, reason = False, "insufficient_vram"
+        elif p["id"].startswith("ltx") and revenue_usd >= 10_000_000:
+            ok, reason = False, "licence_revenue_threshold"
+        elif p["id"] == "hunyuanvideo-1.5" and territory.upper() in ("EU", "UK", "GB", "KR"):
+            ok, reason = False, "licence_territory_excluded"
+        elif "stable-audio" in p["id"] and revenue_usd >= 1_000_000:
+            ok, reason = False, "licence_revenue_threshold"
+        out.append({**p, "eligible": ok, "reason": reason})
+    return out
+
+def select_stage_provider(stage, **kw):
+    for p in stage_chain(stage, **kw):
+        if p["eligible"]:
+            return p
+    return None
+
+def director_style_prompt(director, base_prompt):
+    """Preserve per-Director style across any provider failover."""
+    return (f"[{director.get('public_brand','')} | style: {director.get('art_style','')} | "
+            f"palette: {director.get('palette','')} | camera: {director.get('camera','')}] {base_prompt}")
+
+class QuotaLedger:
+    """In-memory quota ledger (HERMES persists to SQLite quota_ledger)."""
+    def __init__(self, caps=None):
+        self.caps = caps or {}
+        self.used = {}
+        self.dlq = []
+    def remaining(self, pid):
+        return None if pid not in self.caps else self.caps[pid] - self.used.get(pid, 0)
+    def health(self):
+        return {pid: {"quota_remaining": self.remaining(pid)} for pid in self.caps}
+    def record(self, pid, amount=1):
+        self.used[pid] = self.used.get(pid, 0) + amount
+    def alert_80(self):
+        return [pid for pid, cap in self.caps.items() if cap and self.used.get(pid, 0) >= 0.8 * cap]
+
+def run_with_failover(stage, attempt_fn, ledger=None, max_attempts=4, **kw):
+    """Try eligible providers in order; attempt_fn(provider)->result.
+    Quota/rate errors fail over; exhaust -> DLQ entry, raise RuntimeError."""
+    health = dict(kw.pop("health", {}) or {})
+    if ledger:
+        for pid, h in ledger.health().items():
+            health.setdefault(pid, h)
+    errors = []
+    for p in [x for x in stage_chain(stage, health=health, **kw) if x["eligible"]][:max_attempts]:
+        try:
+            result = attempt_fn(p)
+            if ledger:
+                ledger.record(p["id"])
+            return {"provider": p["id"], "result": result, "attempts": errors}
+        except Exception as e:  # quota/429/5xx/timeout -> next provider
+            errors.append({"provider": p["id"], "error": str(e)[:200]})
+    entry = {"stage": stage, "errors": errors, "reason": "all_providers_failed_or_gated"}
+    if ledger:
+        ledger.dlq.append(entry)
+    raise RuntimeError(f"DLQ {stage}: {errors}")

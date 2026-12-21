@@ -13,11 +13,12 @@ class T(unittest.TestCase):
         self.assertEqual(fleet[0]["internal_name"], "JARVIS")
         self.assertEqual(hermes.active_slots(fleet), [1])
 
-    def test_schedule_6_per_week_sunday_buffer(self):
+    def test_schedule_3_per_week_mon_wed_fri(self):
         plan = hermes.schedule_next_7_days(datetime.date(2026, 12, 21), slots=[1, 2, 3])
         eps = [p for p in plan if p["kind"] == "episode"]
-        self.assertEqual(len(eps), 6)
-        self.assertEqual([p["director_slot"] for p in eps], [1, 2, 3, 1, 2, 3])
+        self.assertEqual(len(eps), 3)
+        self.assertEqual([p["director_slot"] for p in eps], [1, 2, 3])
+        self.assertEqual([p["weekday"] for p in eps], ["Monday", "Wednesday", "Friday"])
         self.assertEqual(plan[-1]["weekday"], "Sunday")
         self.assertIsNone(plan[-1]["director_slot"])
 
@@ -55,11 +56,11 @@ class T(unittest.TestCase):
         c.commit(); c.close()
         init = hermes.init_hermes()
         self.assertEqual(init["fleet"], 50)
-        self.assertEqual(len([p for p in init["schedule"] if p["director_slot"]]), 6)
+        self.assertEqual(len([p for p in init["schedule"] if p["director_slot"]]), 3)
         report = hermes.daily_report()
         for needle in ["HERMES Daily Ops Report", "Directors registered: 50",
                        "awaiting owner approval", "Quota ledger", "Revenue",
-                       "Escalations", "Sunday"]:
+                       "Escalations", "Sunday", "Locked JARVIS format", "3 episodes/week"]:
             self.assertIn(needle, report)
 
 if __name__ == "__main__":

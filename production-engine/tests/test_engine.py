@@ -5,10 +5,19 @@ class T(unittest.TestCase):
  def test_registry_50(self):
   r=engine.registry();self.assertEqual(len(r["directors"]),50)
   self.assertEqual(r["directors"][0]["internal_name"],"JARVIS");self.assertEqual(r["active"],1)
- def test_rotation_6_week(self):
-  p=engine.rotation([1,2,3]);self.assertEqual(len(p),6)
-  self.assertEqual([x["director_slot"] for x in p],[1,2,3,1,2,3])
+ def test_rotation_3_week_locked(self):
+  p=engine.rotation([1,2,3]);self.assertEqual(len(p),3)
+  self.assertEqual([x["director_slot"] for x in p],[1,2,3])
  def test_rotation_fair_50(self):
   p=engine.rotation(list(range(1,51)),6,weeks=9);self.assertEqual(len(p),54)
   slots={x["director_slot"] for x in p};self.assertEqual(len(slots),50)
+ def test_jarvis_locked_format(self):
+  j=engine.registry()["directors"][0];f=j["locked_format"]
+  self.assertEqual(f["episodes_per_week"],3)
+  self.assertEqual(f["publish_weekdays"],["Monday","Wednesday","Friday"])
+  self.assertEqual((f["episode_minutes_min"],f["episode_minutes_max"],f["episode_minutes_target_avg"]),(15,30,20))
+  self.assertEqual(j["episode_minutes"],[15,20,30])
+  self.assertEqual((f["shorts_reels_per_episode"],f["brand_reels_per_episode"]),(2,1))
+  self.assertTrue(f["owner_approval_before_publish"])
+  self.assertTrue(all(d["status"]=="reserved" for d in engine.registry()["directors"][1:]))
 if __name__=="__main__":unittest.main()

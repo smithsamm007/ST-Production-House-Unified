@@ -1,6 +1,8 @@
 import sys,os,unittest
 sys.path.insert(0,os.path.join(os.path.dirname(__file__),".."))
-import chat,commerce,engine
+import chat,commerce,engine,tempfile
+_tmp=tempfile.mkdtemp();_db=os.path.join(_tmp,"queue.db")
+chat.DB=commerce.DB=engine.DB=_db  # isolate tests from production queue.db
 class T(unittest.TestCase):
  def test_threads_isolated(self):
   self.assertEqual(chat.ensure_threads(),50)
