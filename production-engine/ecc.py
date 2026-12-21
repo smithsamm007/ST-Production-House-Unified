@@ -2,8 +2,10 @@
 Architecture, infrastructure, security, reliability, media pipeline quality.
 Local checks only; no push/cloud/publishing/spending."""
 import json, subprocess, pathlib, datetime
-ROOT=pathlib.Path.home()/"workspace/stph"
-ENGINE=ROOT/"production-engine"; REPO=ROOT/"ST-Production-House-Unified"
+ENGINE=pathlib.Path(__file__).resolve().parent
+# Works in both layouts: ~/workspace/stph/production-engine (repo sibling)
+# and <repo>/production-engine (repo is parent).
+REPO=(ENGINE.parent/"ST-Production-House-Unified") if (ENGINE.parent/"ST-Production-House-Unified").exists() else ENGINE.parent
 
 SECURITY_HIGHS={
  "H1 MFA server-side":"fixed in-repo (local diff)",
@@ -42,7 +44,7 @@ def health_audit():
  audit["repo_branch"]=sh(["git","branch","--show-current"],REPO)
  audit["repo_head"]=sh(["git","log","-1","--oneline"],REPO)
  audit["repo_changed_files"]=len([l for l in sh(["git","status","--porcelain"],REPO).splitlines() if l])
- audit["engine_modules"]={m:(ENGINE/m).exists() for m in ["engine.py","chat.py","commerce.py","ecc.py"]}
+ audit["engine_modules"]={m:(ENGINE/m).exists() for m in ["engine.py","chat.py","commerce.py","ecc.py","hermes.py","providers.py"]}
  try:
   d=json.load(open(ENGINE/"config/directors.json"))["directors"]
   audit["directors"]=len(d)
@@ -56,7 +58,7 @@ def health_audit():
 def qc_gate(meta):
  """meta: width,height,duration,target_duration,audio_mean_db,audio_max_db,subtitles,motion_score,flags"""
  fails=[]
- if meta.get("width",0)<QC_THRESHOLDS["min_width"]: fails.append("resolution")
+ if meta.get("width",0)<QC_THRESHOLDS["min_width"] or meta.get("height",0)<QC_THRESHOLDS["min_height"]: fails.append("resolution")
  if abs(meta.get("duration",0)-meta.get("target_duration",0))>0.5: fails.append("duration")
  lo,hi=QC_THRESHOLDS["audio_mean_db_range"]
  if not lo<=meta.get("audio_mean_db",-99)<=hi: fails.append("audio level")
@@ -83,7 +85,7 @@ def daily_report(path=None):
  f"- Repo branch: `{a['repo_branch']}` HEAD `{a['repo_head']}` changed files: {a['repo_changed_files']} (uncommitted, push gated)",
  f"- Engine modules: {a['engine_modules']}",
  f"- Directors registry: {a.get('directors')} Directors, {a.get('distinct_styles')} distinct styles, active: {a.get('active')}",
- "- Repo tests: 1,845/1,845 at last full run (2026-12-20); engine tests run separately","",
+ "- Repo/engine test counts: see latest audit run (not hardcoded here)","",
  "## Security High fixes"]+[f"- {k}: {v}" for k,v in SECURITY_HIGHS.items()]+[
  "","## Pipeline quality gates (owner feedback encoded)",
  f"- Thresholds: {QC_THRESHOLDS}","",
@@ -96,5 +98,5 @@ def daily_report(path=None):
  return text
 
 if __name__=="__main__":
- out=pathlib.Path.home()/"workspace/your_files/ECC-Daily-Report-2026-12-21.md"
+ out=pathlib.Path.home()/f"workspace/your_files/ECC-Daily-Report-{datetime.date.today().isoformat()}.md"
  print(daily_report(out)); print("WROTE",out)

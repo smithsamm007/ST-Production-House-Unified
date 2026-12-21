@@ -2,7 +2,7 @@
 """STPH production engine prototype: 50-director registry, job queue (SQLite),
 round-robin scheduler (JARVIS locked: 3 eps/week, Mon/Wed/Fri), pipeline runner (panels manifest -> voice -> ffmpeg assembly -> QC).
 Local only. No publishing, no network."""
-import json, os, sqlite3, subprocess, sys, hashlib, datetime
+import json, os, re, sqlite3, subprocess, sys, hashlib, datetime
 ROOT=os.path.dirname(os.path.abspath(__file__))
 DB=os.environ.get("STPH_ENGINE_DB",os.path.join(ROOT,"jobs","queue.db"))
 # internal, public brand, niche/language, art, palette, camera, characters, voices, bgm/sfx
@@ -60,10 +60,27 @@ def db():
       director_slot INT,title TEXT,state TEXT,script_path TEXT,output_path TEXT,qc TEXT,retries INT DEFAULT 0,
       created TEXT,updated TEXT)""");c.commit();return c
 
-def enqueue(episode_id,slot,title,script_path):
+EPISODE_ID_RE=re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+def validate_episode_id(episode_id):
+    if not EPISODE_ID_RE.match(str(episode_id)) or ".." in str(episode_id):
+        raise ValueError(f"invalid episode_id {episode_id!r}")
+    return str(episode_id)
+def validate_slot(slot,allow_reserved=False):
+    if not isinstance(slot,int) or isinstance(slot,bool) or not 1<=slot<=50:
+        raise ValueError(f"director_slot must be 1..50, got {slot!r}")
+    if not allow_reserved and registry()["directors"][slot-1]["status"]!="active":
+        raise ValueError(f"Director slot {slot} is reserved (JARVIS-only locked scope)")
+    return slot
+def enqueue(episode_id,slot,title,script_path,allow_reserved=False):
+    validate_episode_id(episode_id);validate_slot(slot,allow_reserved)
+    if not str(title).strip(): raise ValueError("title required")
     c=db();now=datetime.datetime.now(datetime.timezone.utc).isoformat()
-    c.execute("INSERT OR REPLACE INTO jobs(episode_id,director_slot,title,state,script_path,created,updated) VALUES(?,?,?,?,?,?,?)",
-      (episode_id,slot,title,"queued",script_path,now,now));c.commit();c.close()
+    try:
+        c.execute("INSERT INTO jobs(episode_id,director_slot,title,state,script_path,created,updated) VALUES(?,?,?,?,?,?,?)",
+          (episode_id,slot,title,"queued",script_path,now,now));c.commit()
+    except sqlite3.IntegrityError:
+        c.close();raise ValueError(f"episode_id {episode_id!r} already exists; refusing to overwrite job state")
+    c.close()
 
 def rotation(active_slots,episodes_per_week=3,weeks=1):
     """Fair round-robin: each active director gets floor/ceil share; JARVIS first."""
@@ -79,9 +96,20 @@ def probe(path):
     return json.loads(out)
 
 def run_job(episode_id):
+    validate_episode_id(episode_id)
     c=db();row=c.execute("SELECT * FROM jobs WHERE episode_id=?",(episode_id,)).fetchone()
-    if not row:raise SystemExit(f"job {episode_id} not found")
+    if not row:c.close();raise SystemExit(f"job {episode_id} not found")
+    if row["state"] not in ("queued","failed"):
+        c.close();raise ValueError(f"job {episode_id} state {row['state']!r} is not runnable (queued/failed only)")
+    try:
+        return _run_job_inner(c,row,episode_id)
+    except Exception as e:
+        c.execute("UPDATE jobs SET state='failed',retries=COALESCE(retries,0)+1,qc=?,updated=? WHERE episode_id=?",
+          (json.dumps({"pass":False,"publishable":False,"error":str(e)[:500]}),
+           datetime.datetime.now(datetime.timezone.utc).isoformat(),episode_id));c.commit();c.close();raise
+def _run_job_inner(c,row,episode_id):
     script=json.load(open(row["script_path"]));lines=script["lines"]
+    if not lines: raise ValueError("script has no lines")
     outdir=os.path.join(ROOT,"out",episode_id);os.makedirs(outdir,exist_ok=True)
     # panels manifest
     manifest={"episode_id":episode_id,"panels":[{"line":i,"panel":l["panel"],"speaker":l["speaker"],"text":l["text"]} for i,l in enumerate(lines)]}
@@ -103,10 +131,24 @@ def run_job(episode_id):
     a=[s for s in p["streams"] if s["codec_type"]=="audio"]
     vol=subprocess.run(["ffmpeg","-i",master,"-af","volumedetect","-f","null","-"],capture_output=True,text=True).stderr
     mean=[x for x in vol.splitlines() if "mean_volume" in x]
+    mean_db=None
+    if mean:
+        try: mean_db=float(mean[0].split(":")[-1].replace("dB","").strip())
+        except ValueError: pass
+    target=script.get("target_duration_s",60)
+    technical=bool(abs(dur-target)<=max(15,0.1*target) and v["width"]==1280 and v["height"]==720
+                   and a and mean_db is not None and -26<=mean_db<=-12)
+    # This assembly path is zoompan over still panels: technical pass only.
+    # It must never be reported publishable (owner rejects slideshow feel,
+    # requires lip-sync/subtitles/emotional voices verified separately).
+    quality_fails=["slideshow_zoompan_only","lip_sync_not_verified","subtitles_missing"]
+    if dur<15*60: quality_fails.append("below_locked_15min_episode_floor_or_mini_sample")
     qc={"duration_s":round(dur,2),"width":v["width"],"height":v["height"],"audio_streams":len(a),
-        "mean_volume":mean[0].split(":")[-1].strip() if mean else None,
+        "mean_volume":mean[0].split(":")[-1].strip() if mean else None,"mean_volume_db":mean_db,
         "sha256":hashlib.sha256(open(master,"rb").read()).hexdigest(),
-        "pass":bool(abs(dur-script.get("target_duration_s",60))<=15 and v["width"]==1280 and a)}
+        "pass":technical,"technical_pass":technical,"publishable":False,
+        "quality_fails":quality_fails,
+        "note":"awaiting_approval = owner quality gate, NOT publish-ready"}
     json.dump(qc,open(os.path.join(outdir,"qc.json"),"w"),indent=1)
     state="awaiting_approval" if qc["pass"] else "failed"
     c.execute("UPDATE jobs SET state=?,output_path=?,qc=?,updated=? WHERE episode_id=?",
