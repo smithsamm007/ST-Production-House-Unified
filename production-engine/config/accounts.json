@@ -103,11 +103,14 @@
    "id": "huggingface",
    "service": "Hugging Face",
    "role": "open_models_cpu_spaces",
-   "status": "connected_username_unknown",
+   "status": "connected",
+   "username": "SamSmiith007",
+   "display_name": "Mid Night Studio",
+   "profile_url": "https://huggingface.co/SamSmiith007",
    "quota": {
     "plan": "free"
    },
-   "licence_gate": "Per-model/Space licence + ToS check before commercial; username to confirm",
+   "licence_gate": "Per-model/Space licence + ToS check before commercial; username confirmed by owner 2026-12-21",
    "secret_ref": "vault:huggingface/HF_TOKEN"
   }
  ]

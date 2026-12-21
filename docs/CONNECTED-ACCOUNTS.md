@@ -10,6 +10,6 @@ Config-only connection (`production-engine/config/accounts.json`); no credential
 | Neon Postgres | Project ready, Singapore | Free plan | Postgres only, extras declined |
 | Cloudflare | Account connected, R2 skipped | Workers AI 10k neurons/day | R2 card-for-overage skipped; storage GitHub/Drive/local + Neon metadata |
 | Oracle Cloud | Signup failed | — | Replaced by HF Spaces + GitHub Actions + Cloudflare Workers |
-| Hugging Face | Connected, username TBC | Free plan | Per-model/Space licence check |
+| Hugging Face | Connected, SamSmiith007 (Mid Night Studio) | Free plan | Per-model/Space licence check |
 
-HERMES manages quotas/research/publishing drafts against this registry (`connected_accounts()`); quota ledger seeded with observed balances. Next: HF username, vault secret entry, Flow hero-shot bank, OAuth YouTube/Instagram/Facebook.
+HERMES manages quotas/research/publishing drafts against this registry (`connected_accounts()`); quota ledger seeded with observed balances. Next: vault secret entry, Flow hero-shot bank, OAuth YouTube/Instagram/Facebook.

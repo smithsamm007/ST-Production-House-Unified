@@ -44,8 +44,10 @@ class TestConnectedAccounts(unittest.TestCase):
         self.assertEqual(providers.account_status("oracle-cloud")["status"], "signup_failed")
         self.assertEqual(providers.account_status("neon-postgres")["status"],
                          "connected_project_ready")
-        self.assertEqual(providers.account_status("huggingface")["status"],
-                         "connected_username_unknown")
+        hf = providers.account_status("huggingface")
+        self.assertEqual(hf["status"], "connected")
+        self.assertEqual(hf["username"], "SamSmiith007")
+        self.assertEqual(hf["display_name"], "Mid Night Studio")
     def test_flow_daily_quota_resets_next_day(self):
         self.assertEqual(providers.seeded_quota_ledger("2026-12-21")
                          .remaining("google-flow-veo"), 38)
