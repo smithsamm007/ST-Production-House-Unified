@@ -1,0 +1,1657 @@
+{
+ "directors": [
+  {
+   "slot": 1,
+   "agent_id": "agent-01",
+   "internal_name": "JARVIS",
+   "public_brand": "Midnight Horror Studios",
+   "niche_language": "Hindi/Hinglish horror thriller suspense",
+   "status": "active",
+   "visual_style": {
+    "art_style": "2D webtoon illustrated horror panels, animated",
+    "palette": "teal night + warm torch, blue fog",
+    "camera_grammar": "slow push-in, punch-in reaction, dutch tilt at twist, silence-before-scare",
+    "character_design_rules": "consistent original cast, expressive fear faces, ghost shadow/back only"
+   },
+   "voice_cast": "deep Hindi narrator, trembling female lead, panicked male relief, ghost whisper echo",
+   "bgm_sfx_signature": "sparse drone/hum, bell audio logo, payal/ECG/creak, no repetitive beat",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "paused/manual, Episode 1 first",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 2,
+   "agent_id": "agent-02",
+   "internal_name": "AI NEWS",
+   "public_brand": "AI News Daily",
+   "niche_language": "Hindi/English AI and technology news",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "clean motion-graphic newsroom, 3D product renders",
+    "palette": "electric blue/white",
+    "camera_grammar": "fast cuts, data zooms, lower-third explainers",
+    "character_design_rules": "anchor avatar + robot mascot"
+   },
+   "voice_cast": "crisp bilingual anchor",
+   "bgm_sfx_signature": "synth pulse, notification chimes",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 2 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 3,
+   "agent_id": "agent-03",
+   "internal_name": "COSMOS",
+   "public_brand": "Cosmos",
+   "niche_language": "Hindi space science astronomy",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "photoreal CGI space, nebula vistas",
+    "palette": "deep black, violet, star white",
+    "camera_grammar": "slow orbital dolly, scale zooms",
+    "character_design_rules": "astronaut silhouette narrator"
+   },
+   "voice_cast": "calm deep narrator",
+   "bgm_sfx_signature": "ambient pads, sub rumble",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 3 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 4,
+   "agent_id": "agent-04",
+   "internal_name": "NEWTON",
+   "public_brand": "Newton Bharat",
+   "niche_language": "Hindi Indian current affairs opportunities",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "documentary illustrated explainer",
+    "palette": "saffron/white/green muted",
+    "camera_grammar": "map zooms, street-level pans",
+    "character_design_rules": "citizen characters"
+   },
+   "voice_cast": "energetic Hindi explainer",
+   "bgm_sfx_signature": "news strings, dholak light",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 4 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 5,
+   "agent_id": "agent-05",
+   "internal_name": "AADI",
+   "public_brand": "Aadi Discoveries",
+   "niche_language": "Hindi global research discoveries",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "cinematic nature/documentary illustration",
+    "palette": "earth greens, ocean blue",
+    "camera_grammar": "aerial sweeps, macro push-ins",
+    "character_design_rules": "explorer host"
+   },
+   "voice_cast": "curious narrator",
+   "bgm_sfx_signature": "world percussion, nature ambience",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 5 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 6,
+   "agent_id": "agent-06",
+   "internal_name": "TECH MASTER",
+   "public_brand": "Tech Master",
+   "niche_language": "Hindi technology education",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "isometric tech illustration, screen demos",
+    "palette": "dark grey, cyan accents",
+    "camera_grammar": "screen zoom, diagram builds",
+    "character_design_rules": "engineer host avatar"
+   },
+   "voice_cast": "friendly teacher",
+   "bgm_sfx_signature": "lo-fi tech beat, UI clicks",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 6 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 7,
+   "agent_id": "agent-07",
+   "internal_name": "LAKME",
+   "public_brand": "Lakme Katha",
+   "niche_language": "Hindi Indian mythology",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "painterly epic illustration, miniature-art inspired",
+    "palette": "gold, maroon, temple lamp",
+    "camera_grammar": "epic wide, slow divine push-in",
+    "character_design_rules": "deity/hero consistent designs, respectful"
+   },
+   "voice_cast": "resonant katha narrator",
+   "bgm_sfx_signature": "tanpura, conch, temple bell, veena motif",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 1 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 8,
+   "agent_id": "agent-08",
+   "internal_name": "SHERLOCK",
+   "public_brand": "Sherlock Files",
+   "niche_language": "Hindi crime mystery investigation",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "noir comic panels",
+    "palette": "monochrome + red accent",
+    "camera_grammar": "clue ECU, interrogation two-shot",
+    "character_design_rules": "detective + sidekick"
+   },
+   "voice_cast": "dry detective, nervous witness",
+   "bgm_sfx_signature": "jazz noir piano, rain, typewriter",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 2 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 9,
+   "agent_id": "agent-09",
+   "internal_name": "CHRONOS",
+   "public_brand": "Chronos History",
+   "niche_language": "Hindi history",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "sepia archival illustration, map animation",
+    "palette": "sepia, parchment, ink",
+    "camera_grammar": "timeline pans, battlefield wide",
+    "character_design_rules": "historical figures stylized"
+   },
+   "voice_cast": "authoritative narrator",
+   "bgm_sfx_signature": "orchestral strings, war drums sparse",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 3 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 10,
+   "agent_id": "agent-10",
+   "internal_name": "BUTTERFLY",
+   "public_brand": "Butterfly Love",
+   "niche_language": "Hindi romance emotional",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "soft shoujo/webtoon romance",
+    "palette": "pastel pink, golden hour",
+    "camera_grammar": "slow close-ups, bokeh pans",
+    "character_design_rules": "romantic leads consistent"
+   },
+   "voice_cast": "soft female + warm male",
+   "bgm_sfx_signature": "piano, strings, rain ambience",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 4 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 11,
+   "agent_id": "agent-11",
+   "internal_name": "ORION",
+   "public_brand": "Orion Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "watercolor storybook variant 1",
+    "palette": "indigo/gold",
+    "camera_grammar": "signature camera grammar TBD, preset 1: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation"
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 5 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 12,
+   "agent_id": "agent-12",
+   "internal_name": "VEGA",
+   "public_brand": "Vega Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "flat vector explainer variant 1",
+    "palette": "mint/cream",
+    "camera_grammar": "signature camera grammar TBD, preset 2: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation"
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 6 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 13,
+   "agent_id": "agent-13",
+   "internal_name": "ATLAS",
+   "public_brand": "Atlas Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "3D clay render variant 1",
+    "palette": "coral/navy",
+    "camera_grammar": "signature camera grammar TBD, preset 3: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation"
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 1 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 14,
+   "agent_id": "agent-14",
+   "internal_name": "NOVA",
+   "public_brand": "Nova Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "retro comic halftone variant 1",
+    "palette": "olive/rust",
+    "camera_grammar": "signature camera grammar TBD, preset 4: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation"
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 2 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 15,
+   "agent_id": "agent-15",
+   "internal_name": "ECHO",
+   "public_brand": "Echo Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "ink wash sumi-e variant 1",
+    "palette": "lavender/silver",
+    "camera_grammar": "signature camera grammar TBD, preset 5: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation"
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 3 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 16,
+   "agent_id": "agent-16",
+   "internal_name": "ONYX",
+   "public_brand": "Onyx Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "pixel-art adventure variant 1",
+    "palette": "turquoise/sand",
+    "camera_grammar": "signature camera grammar TBD, preset 1: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation"
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 4 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 17,
+   "agent_id": "agent-17",
+   "internal_name": "ZEPHYR",
+   "public_brand": "Zephyr Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "paper-cut collage variant 1",
+    "palette": "crimson/charcoal",
+    "camera_grammar": "signature camera grammar TBD, preset 2: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation"
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 5 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 18,
+   "agent_id": "agent-18",
+   "internal_name": "QUARTZ",
+   "public_brand": "Quartz Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "stained-glass illustration variant 1",
+    "palette": "sky/white",
+    "camera_grammar": "signature camera grammar TBD, preset 3: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation"
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 6 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 19,
+   "agent_id": "agent-19",
+   "internal_name": "LOTUS",
+   "public_brand": "Lotus Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "chalkboard sketch variant 1",
+    "palette": "amber/brown",
+    "camera_grammar": "signature camera grammar TBD, preset 4: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation"
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 1 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 20,
+   "agent_id": "agent-20",
+   "internal_name": "PEACOCK",
+   "public_brand": "Peacock Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "neon cyberpunk anime variant 1",
+    "palette": "magenta/teal",
+    "camera_grammar": "signature camera grammar TBD, preset 5: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation"
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 2 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 21,
+   "agent_id": "agent-21",
+   "internal_name": "TIGER",
+   "public_brand": "Tiger Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "watercolor storybook variant 2",
+    "palette": "indigo/gold",
+    "camera_grammar": "signature camera grammar TBD, preset 1: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation"
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 3 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 22,
+   "agent_id": "agent-22",
+   "internal_name": "MONSOON",
+   "public_brand": "Monsoon Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "flat vector explainer variant 2",
+    "palette": "mint/cream",
+    "camera_grammar": "signature camera grammar TBD, preset 2: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation"
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 4 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 23,
+   "agent_id": "agent-23",
+   "internal_name": "SAHARA",
+   "public_brand": "Sahara Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "3D clay render variant 2",
+    "palette": "coral/navy",
+    "camera_grammar": "signature camera grammar TBD, preset 3: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation"
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 5 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 24,
+   "agent_id": "agent-24",
+   "internal_name": "HIMALAYA",
+   "public_brand": "Himalaya Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "retro comic halftone variant 2",
+    "palette": "olive/rust",
+    "camera_grammar": "signature camera grammar TBD, preset 4: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation"
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 6 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 25,
+   "agent_id": "agent-25",
+   "internal_name": "GANGA",
+   "public_brand": "Ganga Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "ink wash sumi-e variant 2",
+    "palette": "lavender/silver",
+    "camera_grammar": "signature camera grammar TBD, preset 5: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation"
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 1 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 26,
+   "agent_id": "agent-26",
+   "internal_name": "YAMUNA",
+   "public_brand": "Yamuna Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "pixel-art adventure variant 2",
+    "palette": "turquoise/sand",
+    "camera_grammar": "signature camera grammar TBD, preset 1: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation"
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 2 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 27,
+   "agent_id": "agent-27",
+   "internal_name": "KAVERI",
+   "public_brand": "Kaveri Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "paper-cut collage variant 2",
+    "palette": "crimson/charcoal",
+    "camera_grammar": "signature camera grammar TBD, preset 2: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation"
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 3 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 28,
+   "agent_id": "agent-28",
+   "internal_name": "NARMADA",
+   "public_brand": "Narmada Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "stained-glass illustration variant 2",
+    "palette": "sky/white",
+    "camera_grammar": "signature camera grammar TBD, preset 3: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation"
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 4 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 29,
+   "agent_id": "agent-29",
+   "internal_name": "BRAHMAPUTRA",
+   "public_brand": "Brahmaputra Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "chalkboard sketch variant 2",
+    "palette": "amber/brown",
+    "camera_grammar": "signature camera grammar TBD, preset 4: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation"
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 5 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 30,
+   "agent_id": "agent-30",
+   "internal_name": "INDUS",
+   "public_brand": "Indus Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "neon cyberpunk anime variant 2",
+    "palette": "magenta/teal",
+    "camera_grammar": "signature camera grammar TBD, preset 5: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation"
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 6 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 31,
+   "agent_id": "agent-31",
+   "internal_name": "ARYA",
+   "public_brand": "Arya Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "watercolor storybook variant 3",
+    "palette": "indigo/gold",
+    "camera_grammar": "signature camera grammar TBD, preset 1: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation"
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 1 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 32,
+   "agent_id": "agent-32",
+   "internal_name": "KARMA",
+   "public_brand": "Karma Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "flat vector explainer variant 3",
+    "palette": "mint/cream",
+    "camera_grammar": "signature camera grammar TBD, preset 2: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation"
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 2 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 33,
+   "agent_id": "agent-33",
+   "internal_name": "DHARMA",
+   "public_brand": "Dharma Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "3D clay render variant 3",
+    "palette": "coral/navy",
+    "camera_grammar": "signature camera grammar TBD, preset 3: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation"
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 3 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 34,
+   "agent_id": "agent-34",
+   "internal_name": "MOKSHA",
+   "public_brand": "Moksha Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "retro comic halftone variant 3",
+    "palette": "olive/rust",
+    "camera_grammar": "signature camera grammar TBD, preset 4: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation"
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 4 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 35,
+   "agent_id": "agent-35",
+   "internal_name": "SHAKTI",
+   "public_brand": "Shakti Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "ink wash sumi-e variant 3",
+    "palette": "lavender/silver",
+    "camera_grammar": "signature camera grammar TBD, preset 5: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation"
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 5 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 36,
+   "agent_id": "agent-36",
+   "internal_name": "RUDRA",
+   "public_brand": "Rudra Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "pixel-art adventure variant 3",
+    "palette": "turquoise/sand",
+    "camera_grammar": "signature camera grammar TBD, preset 1: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation"
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 6 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 37,
+   "agent_id": "agent-37",
+   "internal_name": "AGNI",
+   "public_brand": "Agni Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "paper-cut collage variant 3",
+    "palette": "crimson/charcoal",
+    "camera_grammar": "signature camera grammar TBD, preset 2: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation"
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 1 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 38,
+   "agent_id": "agent-38",
+   "internal_name": "VAYU",
+   "public_brand": "Vayu Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "stained-glass illustration variant 3",
+    "palette": "sky/white",
+    "camera_grammar": "signature camera grammar TBD, preset 3: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation"
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 2 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 39,
+   "agent_id": "agent-39",
+   "internal_name": "VARUN",
+   "public_brand": "Varun Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "chalkboard sketch variant 3",
+    "palette": "amber/brown",
+    "camera_grammar": "signature camera grammar TBD, preset 4: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation"
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 3 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 40,
+   "agent_id": "agent-40",
+   "internal_name": "SURYA",
+   "public_brand": "Surya Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "neon cyberpunk anime variant 3",
+    "palette": "magenta/teal",
+    "camera_grammar": "signature camera grammar TBD, preset 5: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation"
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 4 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 41,
+   "agent_id": "agent-41",
+   "internal_name": "CHANDRA",
+   "public_brand": "Chandra Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "watercolor storybook variant 4",
+    "palette": "indigo/gold",
+    "camera_grammar": "signature camera grammar TBD, preset 1: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation"
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 5 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 42,
+   "agent_id": "agent-42",
+   "internal_name": "TARA",
+   "public_brand": "Tara Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "flat vector explainer variant 4",
+    "palette": "mint/cream",
+    "camera_grammar": "signature camera grammar TBD, preset 2: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation"
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 6 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 43,
+   "agent_id": "agent-43",
+   "internal_name": "NAKSHATRA",
+   "public_brand": "Nakshatra Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "3D clay render variant 4",
+    "palette": "coral/navy",
+    "camera_grammar": "signature camera grammar TBD, preset 3: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation"
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 1 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 44,
+   "agent_id": "agent-44",
+   "internal_name": "GRAHA",
+   "public_brand": "Graha Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "retro comic halftone variant 4",
+    "palette": "olive/rust",
+    "camera_grammar": "signature camera grammar TBD, preset 4: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation"
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 2 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 45,
+   "agent_id": "agent-45",
+   "internal_name": "KETU",
+   "public_brand": "Ketu Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "ink wash sumi-e variant 4",
+    "palette": "lavender/silver",
+    "camera_grammar": "signature camera grammar TBD, preset 5: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation"
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 3 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 46,
+   "agent_id": "agent-46",
+   "internal_name": "RAHU",
+   "public_brand": "Rahu Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "pixel-art adventure variant 4",
+    "palette": "turquoise/sand",
+    "camera_grammar": "signature camera grammar TBD, preset 1: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation"
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 4 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 47,
+   "agent_id": "agent-47",
+   "internal_name": "SHANI",
+   "public_brand": "Shani Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "paper-cut collage variant 4",
+    "palette": "crimson/charcoal",
+    "camera_grammar": "signature camera grammar TBD, preset 2: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation"
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 5 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 48,
+   "agent_id": "agent-48",
+   "internal_name": "MANGAL",
+   "public_brand": "Mangal Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "stained-glass illustration variant 4",
+    "palette": "sky/white",
+    "camera_grammar": "signature camera grammar TBD, preset 3: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation"
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 6 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 49,
+   "agent_id": "agent-49",
+   "internal_name": "BUDH",
+   "public_brand": "Budh Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "chalkboard sketch variant 4",
+    "palette": "amber/brown",
+    "camera_grammar": "signature camera grammar TBD, preset 4: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation"
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 1 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  },
+  {
+   "slot": 50,
+   "agent_id": "agent-50",
+   "internal_name": "GURU",
+   "public_brand": "Guru Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "neon cyberpunk anime variant 4",
+    "palette": "magenta/teal",
+    "camera_grammar": "signature camera grammar TBD, preset 5: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation"
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "rotation day 2 of 6/week cycle",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel"
+  }
+ ],
+ "capacity": 50,
+ "active": 1,
+ "distinct_visual_styles": 50
+}

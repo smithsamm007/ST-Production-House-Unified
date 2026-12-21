@@ -19,8 +19,7 @@ interface LoginScreenProps {
  *
  * Credentials go straight to POST /api/auth/login (or POST /api/auth/register
  * on initial bootstrap); the server sets the HttpOnly session cookie and returns
- * the per-session CSRF token (plus an in-memory Bearer fallback for sandboxed
- * iframes), held in memory only by the API client.
+ * only the per-session CSRF token, held in memory only by the API client.
  */
 export const LoginScreen: React.FC<LoginScreenProps> = ({
   onLogin,

@@ -12,12 +12,12 @@ ST Production House strictly separates nine progressive lifecycle states. No gat
 
 | State Label | Meaning | Current Status |
 |---|---|---|
-| `IMPLEMENTED` | Code, active migrations (`sql/001..049`) + deferred telemetry/watchdog SQL (`docs/deferred-migrations/`), separated entrypoints, Docker/Compose topology (including `--profile vault`), S3 adapter, and G12 verifier CLI exist in the repo. | **ACHIEVED** |
+| `IMPLEMENTED` | Code, active migrations (`sql/001..050`) + deferred telemetry/watchdog SQL (`docs/deferred-migrations/`), separated entrypoints, Docker/Compose topology (including `--profile vault`), S3 adapter, and G12 verifier CLI exist in the repo. | **ACHIEVED** |
 | `OFFLINE VERIFIED` | Offline lint, TypeScript check, certifier, unit tests, `env:check`, and placeholder media smoke pass in the workspace. | **ACHIEVED** |
 | `OWNER READY` | Cloud architectures compared against official docs, **Option A** selected, Owner vs ECC checklist & 14-step copy-paste runbook prepared. | **ACHIEVED** |
 | `OWNER PROVISIONED` | Owner has created the OCI Ampere A1 host + private Backblaze B2 bucket and placed credentials securely on the host or Vault (never in Git/chat). | **PENDING OWNER** |
 | `DEPLOYED` | Containers built and running on persistent cloud infrastructure; `/api/health` and `/api/ready` pass remotely over HTTPS. | **NOT YET MET** |
-| `INTEGRATED` | Live PostgreSQL 15+ (`npm run migrate` 001–053 + `npm run test:integration`), backup/restore drill, and `npm run verify:storage` S3 SHA-256 round-trip pass on cloud. | **NOT YET MET** |
+| `INTEGRATED` | Live PostgreSQL 15+ (`npm run migrate` 001–050 + `npm run test:integration`), backup/restore drill, and `npm run verify:storage` S3 SHA-256 round-trip pass on cloud. | **NOT YET MET** |
 | `RECOVERY VERIFIED` | Live worker `SIGKILL` + restart drill passes without lost jobs, corrupted checkpoints, or duplicate logical Reels; recorded in `cloud_watchdog_heartbeats`. | **NOT YET MET** |
 | `AUTONOMOUS` | Persistent `control-plane`, `scheduler`, `media-worker`, and `watchdog` operate cleanly across 24+ hours while the Owner's PC/Chromebook is turned off. | **NOT YET MET** |
 | `OWNER ACCEPTED` | Owner signs off after inspecting live endpoints, evidence records, bandwidth/cost telemetry, and disaster recovery verification. | **NOT YET MET** |
@@ -167,7 +167,7 @@ If Owner **declines credit-card verification** on OCI **or** OCI reports regiona
 ## 5. Database, Backup, Storage & Process Design
 
 ### 5.1 Database & Backup Design (PG 15+)
-- **Migrations:** `npm run migrate` executes active contiguous checksummed migrations `sql/001` through `sql/049` (49 files on current `main`). Rule R1 forbids editing existing migrations. When promoting `production_cost_telemetry` and `cloud_watchdog_heartbeats` from `docs/deferred-migrations/` in Stage 3, copy `production_cost_telemetry.sql` + `telemetry_bandwidth_and_cloud_watchdog.sql` sequentially (`050`, `051`) with their matching rollbacks.
+- **Migrations:** `npm run migrate` executes active contiguous checksummed migrations `sql/001` through `sql/050` (50 files on current `main`). Rule R1 forbids editing existing migrations. When promoting `production_cost_telemetry` and `cloud_watchdog_heartbeats` from `docs/deferred-migrations/` in Stage 3, copy `production_cost_telemetry.sql` + `telemetry_bandwidth_and_cloud_watchdog.sql` sequentially (`051`, `052`) — `050` is the least-privilege app role (audit H8) with their matching rollbacks.
 - **Pooling & SSL:** Default `PGMAXPOOL=10`, `PGSTATEMENTTIMEOUT=30000`, `PGIDLETIMEOUT=30000`. Use `PGSSLMODE=disable` *only* over Docker's private loopback `postgres` service network on single-VM Compose; use `PGSSLMODE=require` (`PGSSL_REJECT_UNAUTHORIZED=true`) whenever PostgreSQL crosses any host/cloud network boundary.
 - **Automated Backups & Clean-Schema Restore Drill:**
   - Nightly cron on the host runs `docker compose exec -T postgres pg_dump -U stph -d stph --format=custom` piped to encrypted local/B2 object backup (`owners/system/backups/pg-YYYYMMDD.dump`) keeping the last 14 daily + 4 weekly backups.
@@ -301,7 +301,9 @@ chmod 600 .env
 ```
 Validate env contract offline before starting containers (secrets stay redacted):
 ```bash
-set -a && source .env && set +a
+# NEVER `source .env` (executes the file as shell). Validate inside Compose,
+# where env is injected without shell evaluation:
+docker compose run --rm --no-deps control-plane npm run env:check -- control-plane
 npm run env:check -- control-plane
 npm run env:check -- scheduler
 npm run env:check -- worker
@@ -309,22 +311,39 @@ npm run env:check -- watchdog
 ```
 *Expected output:* Every role returns `"ok": true, "databaseConfigured": true, "objectStorageConfigured": true` (note: if running via `postgres` service inside Compose and `DATABASE_URL` is left empty in `.env`, `docker-compose.yml` injects `postgres://...` automatically; wait until Step 6/9 to inspect DB inside Compose).
 
-### Step 6 — Start PostgreSQL 15+, Run Migrations (`sql/001..049`), and Boot Control Plane (`[CLOUD VPS SSH]`)
+### Step 6 — Start PostgreSQL 15+, Run Migrations (`sql/001..050`), and Boot Control Plane (`[CLOUD VPS SSH]`)
 ```bash
 cd /opt/stph
 docker compose up -d --build postgres migrate control-plane
 docker compose logs migrate
 ```
-*Expected output:* `migrate` exits `0` with `{"code":"MIGRATIONS_COMPLETE","appliedCount":49}` (or higher after promoting deferred telemetry/watchdog migrations in Stage 3); `control-plane` shows `(healthy)` in `docker compose ps`.
+*Expected output:* `migrate` exits `0` with `{"code":"MIGRATIONS_COMPLETE","appliedCount":50}` (or higher after promoting deferred telemetry/watchdog migrations in Stage 3); `control-plane` shows `(healthy)` in `docker compose ps`. First install only: set the least-privilege app role password (`ALTER ROLE stph_app WITH LOGIN PASSWORD '<from password manager>';` via `docker compose exec postgres psql`) and put the same value in `STPH_APP_DB_PASSWORD` in `.env` before starting app planes — they no longer connect as the superuser (sql/050).
 
 *(Optional — Secret Custody Vault Profile before OAuth enrollment)*:
 ```bash
 docker compose --profile vault up -d vault
 docker compose exec -T -e VAULT_ADDR=http://127.0.0.1:8200 vault vault operator init -key-shares=1 -key-threshold=1
-# Store the printed unseal key and root token offline in your password manager (NEVER in Git/chat),
-# unseal Vault (`vault operator unseal`), enable KV v2 (`vault secrets enable -path=secret kv-v2`),
-# then set STPH_SECRET_MANAGER_ADAPTER=vault-http, STPH_SECRET_MANAGER_VAULT_ADDRESS=http://vault:8200,
-# STPH_ALLOW_INTERNAL_HTTP=1, and STPH_SECRET_MANAGER_VAULT_TOKEN=... in .env and restart control-plane & worker.
+# Store the printed unseal key(s) and root token OFFLINE in your password manager
+# (NEVER in Git/chat/.env). Unseal (`vault operator unseal`), enable KV v2
+# (`vault secrets enable -path=secret kv-v2`), then create a LEAST-PRIVILEGE
+# policy + AppRole for the app (never run the app with the root token):
+#   vault policy write stph-app - <<'EOF'
+#   path "secret/data/stph/*" { capabilities = ["create","read","update","delete"] }
+#   path "secret/metadata/stph/*" { capabilities = ["read","list","delete"] }
+#   EOF
+#   vault auth enable approle
+#   vault write auth/approle/role/stph-app token_policies=stph-app token_ttl=1h token_max_ttl=24h
+# Issue a short-TTL token from that role and put ONLY that scoped token in
+# STPH_SECRET_MANAGER_VAULT_TOKEN (or a token file), with
+# STPH_SECRET_MANAGER_ADAPTER=vault-http, STPH_SECRET_MANAGER_VAULT_ADDRESS=http://vault:8200,
+# STPH_ALLOW_INTERNAL_HTTP=1 (loopback/internal only; use TLS otherwise).
+# UNSEAL ON BOOT: Vault seals on every restart and the Compose healthcheck now
+# reports sealed as UNHEALTHY. After any reboot: `vault operator unseal` with
+# the offline key before starting control-plane/worker. No auto-unseal is
+# configured; do not store the unseal key on the same host.
+# BACKUP: back up the stph_vault_data volume AND the unseal key separately,
+# both encrypted, off-host; rehearse restore+unseal on a scratch host.
+# Lost volume or lost key = permanent loss of stored OAuth tokens.
 ```
 
 ### Step 7 — Start Independent Scheduler (`[CLOUD VPS SSH]`)
@@ -373,18 +392,18 @@ sudo systemctl reload caddy
 Option 2 — No public domain (keep ports 80/443 closed via Cloudflare Tunnel or Tailscale Serve pointing to `http://127.0.0.1:3000`).
 *Expected output:* `{"status":"ready","postgres":true,...}` and `objectStorage.configured: true` (HTTP `200`). Never expose raw HTTP port `3000` publicly!
 
-### Step 11 — Run Full Live PostgreSQL Integration Suite Against Cloud DB (`[CLOUD VPS SSH]`)
+### Step 11 — Run Full Live PostgreSQL Integration Suite Against a THROWAWAY DB (never production: tests create/drop schemas and delete owner rows) (`[CLOUD VPS SSH]`)
 ```bash
 cd /opt/stph
 docker compose run --rm --no-deps \
   -e NODE_ENV=test \
-  -e POSTGRES_TEST_URL="postgres://stph:${PGPASSWORD}@postgres:5432/stph" \
+  -e POSTGRES_TEST_URL="postgres://stph:${PGPASSWORD}@postgres:5432/stph_test_throwaway" # create this DB first; NEVER the production stph DB \
   control-plane npm run test:integration
 ```
 *Expected output:* All 30 integration files (`49 tests` on baseline) pass with **`0` failures** against live PostgreSQL 15+. Also verify backup/restore drill against live PG15+:
 ```bash
 docker compose run --rm --no-deps \
-  -e POSTGRES_TEST_URL="postgres://stph:${PGPASSWORD}@postgres:5432/stph" \
+  -e POSTGRES_TEST_URL="postgres://stph:${PGPASSWORD}@postgres:5432/stph_test_throwaway" # create this DB first; NEVER the production stph DB \
   control-plane npm run drill:backup-restore
 ```
 
@@ -448,7 +467,7 @@ docker compose exec -T postgres psql -U stph -d stph -c \
 
 | Gate | Objective | Pass Criteria | Current Status |
 |---|---|---|---|
-| **G12-A (Provision & DB Integration)** | Provision cloud host + PG 15+, run active migrations (`001..049`) + `test:integration` + `drill:backup-restore`. | `0` failed integration tests; backup/restore drill passes with `0` pending migrations and `0` residue. | `NOT YET MET (OWNER-GATE-01)` |
+| **G12-A (Provision & DB Integration)** | Provision cloud host + PG 15+, run active migrations (`001..050`) + `test:integration` + `drill:backup-restore`. | `0` failed integration tests; backup/restore drill passes with `0` pending migrations and `0` residue. | `NOT YET MET (OWNER-GATE-01)` |
 | **G12-B (Multi-Plane Boot & Health)** | Boot `control-plane`, `scheduler`, `worker`, `watchdog` independently; remove plaintext bootstrap password after MFA login. | `GET /api/ready` HTTP `200`, `objectStorage.configured: true`, all 4 planes running under memory/log limits. | `NOT YET MET (OWNER-GATE-01)` |
 | **G12-C (S3 Round-Trip & Persistence / M6)** | Upload probe to private bucket, compute SHA-256, restart worker, re-fetch and verify exact SHA-256 digest. | `OBJECT_STORAGE_ROUNDTRIP_PASS` + `OBJECT_STORAGE_PERSISTENCE_VERIFIED` (`verified: true`). | `NOT YET MET (OWNER-GATE-01)` |
 | **G12-D (Worker Kill & Lease Recovery / M7)** | Send `SIGKILL` mid-lease to `worker`, verify `watchdog` lease reclamation and clean resume on restart without duplicate artifacts. | Expired lease reclaimed cleanly in PostgreSQL; checkpoint resumed; `0` duplicate logical outputs. | `NOT YET MET (OWNER-GATE-01)` |

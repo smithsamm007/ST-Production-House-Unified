@@ -230,7 +230,6 @@ export function useProductionStore() {
     if (sessionExpiredRef.current) return;
     sessionExpiredRef.current = true;
     hadActiveSessionRef.current = false;
-    apiClientRef.current?.clearBearerToken();
     apiClientRef.current?.clearCsrfToken();
     setCurrentOwner(null);
     setSessionStatus("anonymous");
@@ -798,7 +797,6 @@ export function useProductionStore() {
       // the server session expires on its own schedule.
     } finally {
       apiClientRef.current?.clearCsrfToken();
-      apiClientRef.current?.clearBearerToken();
       hadActiveSessionRef.current = false;
       sessionExpiredRef.current = true;
       setCurrentOwner(null);

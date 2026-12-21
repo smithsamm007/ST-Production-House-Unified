@@ -1,0 +1,85 @@
+{
+ "episode_id": "jarvis-s01e01-mini",
+ "title": "Nightfall Ward 7 mini",
+ "target_duration_s": 60,
+ "lines": [
+  {
+   "speaker": "narrator",
+   "text": "Sample line 1",
+   "panel": "/home/hatch/workspace/stph/proof-v7/panels/p01.webp",
+   "voice": "/home/hatch/workspace/stph/proof-v6/voices/line00.mp3"
+  },
+  {
+   "speaker": "meera",
+   "text": "Sample line 2",
+   "panel": "/home/hatch/workspace/stph/proof-v7/panels/p02.webp",
+   "voice": "/home/hatch/workspace/stph/proof-v6/voices/line01.mp3"
+  },
+  {
+   "speaker": "ramesh",
+   "text": "Sample line 3",
+   "panel": "/home/hatch/workspace/stph/proof-v7/panels/p03.webp",
+   "voice": "/home/hatch/workspace/stph/proof-v6/voices/line02.mp3"
+  },
+  {
+   "speaker": "narrator",
+   "text": "Sample line 4",
+   "panel": "/home/hatch/workspace/stph/proof-v7/panels/p04.webp",
+   "voice": "/home/hatch/workspace/stph/proof-v6/voices/line03.mp3"
+  },
+  {
+   "speaker": "meera",
+   "text": "Sample line 5",
+   "panel": "/home/hatch/workspace/stph/proof-v7/panels/p05.webp",
+   "voice": "/home/hatch/workspace/stph/proof-v6/voices/line04.mp3"
+  },
+  {
+   "speaker": "ramesh",
+   "text": "Sample line 6",
+   "panel": "/home/hatch/workspace/stph/proof-v7/panels/p06.webp",
+   "voice": "/home/hatch/workspace/stph/proof-v6/voices/line05.mp3"
+  },
+  {
+   "speaker": "narrator",
+   "text": "Sample line 7",
+   "panel": "/home/hatch/workspace/stph/proof-v7/panels/p07.webp",
+   "voice": "/home/hatch/workspace/stph/proof-v6/voices/line06.mp3"
+  },
+  {
+   "speaker": "meera",
+   "text": "Sample line 8",
+   "panel": "/home/hatch/workspace/stph/proof-v7/panels/p08.webp",
+   "voice": "/home/hatch/workspace/stph/proof-v6/voices/line07.mp3"
+  },
+  {
+   "speaker": "ramesh",
+   "text": "Sample line 9",
+   "panel": "/home/hatch/workspace/stph/proof-v7/panels/p09.webp",
+   "voice": "/home/hatch/workspace/stph/proof-v6/voices/line08.mp3"
+  },
+  {
+   "speaker": "narrator",
+   "text": "Sample line 10",
+   "panel": "/home/hatch/workspace/stph/proof-v7/panels/p10.webp",
+   "voice": "/home/hatch/workspace/stph/proof-v6/voices/line09.mp3"
+  },
+  {
+   "speaker": "meera",
+   "text": "Sample line 11",
+   "panel": "/home/hatch/workspace/stph/proof-v7/panels/p11.webp",
+   "voice": "/home/hatch/workspace/stph/proof-v6/voices/line10.mp3"
+  },
+  {
+   "speaker": "ramesh",
+   "text": "Sample line 12",
+   "panel": "/home/hatch/workspace/stph/proof-v7/panels/p12.webp",
+   "voice": "/home/hatch/workspace/stph/proof-v6/voices/line11.mp3"
+  },
+  {
+   "speaker": "narrator",
+   "text": "Sample line 13",
+   "panel": "/home/hatch/workspace/stph/proof-v7/panels/p01.webp",
+   "voice": "/home/hatch/workspace/stph/proof-v6/voices/line12.mp3"
+  }
+ ]
+}
