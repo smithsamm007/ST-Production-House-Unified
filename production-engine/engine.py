@@ -29,6 +29,39 @@ LOCKED_FORMAT={"director":"JARVIS","episodes_per_week":3,"publish_weekdays":["Mo
  "provider_stack":"multi-model (4-5 free-tier + 3 open-source per stage, auto-failover)",
  "scope":"JARVIS-only; slots 02-50 reserved","cost_policy":"zero-cost",
  "owner_approval_before_publish":True,"locked_on":"2026-12-21"}
+# Per-Director format defaults (owner check 2026-12-21): every Director has
+# own niche/style/duration/frequency/publish days/package. JARVIS is locked;
+# named Directors have niche-sensible defaults, placeholders provisional
+# defaults owner confirms/renames at activation (1-3 wk gap, after JARVIS
+# proof). Zero-cost: frequency/duration capped so free-tier+open-source
+# multi-model pipeline can complete episodes; news is shorter/more frequent
+# (motion graphics), epic/mythology longer/less frequent (animation load).
+def _fmt(per_week,days,lo,target,hi,shorts=2,brand=1,status="default (owner confirms at activation)"):
+    return {"episodes_per_week":per_week,"publish_weekdays":days,
+     "episode_minutes_min":lo,"episode_minutes_target_avg":target,"episode_minutes_max":hi,
+     "shorts_reels_per_episode":shorts,"brand_reels_per_episode":brand,
+     "package":f"1 main episode ({lo}-{hi} min, ~{target} avg) + {shorts} Shorts/Reels + {brand} brand/affiliate Reel",
+     "status":status,"cost_policy":"zero-cost","owner_approval_before_publish":True}
+DIRECTOR_FORMATS={
+ "JARVIS":_fmt(3,["Monday","Wednesday","Friday"],15,20,30,status="locked 2026-12-21"),
+ "AI NEWS":_fmt(5,["Monday","Tuesday","Wednesday","Thursday","Friday"],5,8,10,shorts=3),
+ "COSMOS":_fmt(2,["Tuesday","Saturday"],12,15,20),
+ "NEWTON":_fmt(3,["Tuesday","Thursday","Saturday"],8,12,15),
+ "AADI":_fmt(2,["Wednesday","Sunday"],12,18,25),
+ "TECH MASTER":_fmt(3,["Tuesday","Thursday","Saturday"],10,14,18,shorts=3),
+ "LAKME":_fmt(2,["Saturday","Sunday"],15,20,30),
+ "SHERLOCK":_fmt(2,["Friday","Sunday"],15,20,25),
+ "CHRONOS":_fmt(2,["Tuesday","Friday"],12,16,22),
+ "BUTTERFLY":_fmt(3,["Wednesday","Friday","Sunday"],10,15,20)}
+_PLACEHOLDER_FORMATS=[_fmt(2,["Monday","Thursday"],10,15,20),_fmt(3,["Tuesday","Thursday","Saturday"],8,12,18),
+ _fmt(2,["Wednesday","Saturday"],15,20,30),_fmt(1,["Sunday"],20,30,40),_fmt(3,["Monday","Wednesday","Friday"],10,14,20)]
+_PLACEHOLDER_NICHES=["space exploration","astronomy wonders","geography and maps","science experiments","audio stories","dark mystery","travel India","puzzles and logic","nature and gardens","birds and wildlife","wildlife India","weather and monsoon","desert cultures","mountain life","river Ganga stories","river cities","South India culture","central India heritage","Northeast India","ancient trade routes","Indian heroes","karma and life lessons","dharma stories","spiritual journeys","women achievers","devotional stories","fire and festivals","wind and sky","oceans and sailors","sun and seasons","moon and tides","stars and constellations","astrology basics","planets explained","comets and eclipses","eclipses and omens","Saturday special stories","Mars missions","Mercury and inner planets","wisdom and gurus"]
+_VOICE_PRESETS=["warm narrator + young co-host","deep narrator + female explainer","energetic host + expert guest voice","calm storyteller + child-question voice","documentary narrator + field reporter"]
+_BGM_PRESETS=["sparse piano + ambient pad","light tabla + synth motif","orchestral strings sparse","folk flute + soft percussion","lo-fi beat + nature ambience"]
+def director_format(name,slot):
+    if name in DIRECTOR_FORMATS:return dict(DIRECTOR_FORMATS[name])
+    f=dict(_PLACEHOLDER_FORMATS[(slot-11)%len(_PLACEHOLDER_FORMATS)])
+    f["status"]="provisional default (owner confirms niche/format at activation)";return f
 PAL=["indigo/gold","mint/cream","coral/navy","olive/rust","lavender/silver","turquoise/sand","crimson/charcoal","sky/white","amber/brown","magenta/teal"]
 # Owner activation plan (2026-12-21): other Directors one by one, 1-3 weeks gap,
 # only after JARVIS proof/earning. Order differs from slot numbers (AADI slot 5
@@ -68,21 +101,23 @@ def registry():
             name,brand,niche,art,pal,cam,chars,voices,bgm=BLUEPRINT[i-1]
         else:
             j=i-11;name=EXTRA_NAMES[j];brand=f"{name.title()} Studios (placeholder, owner to rename)"
-            niche="reserved niche TBD by owner";art=ART[j%len(ART)]+f" variant {j//len(ART)+1}"
-            pal=PAL[j%len(PAL)];cam=f"signature camera grammar TBD, preset {j%5+1}: push-in/pan/ECU rotation"
-            chars="original consistent cast TBD at activation";voices="voice cast TBD at activation"
-            bgm="BGM/SFX signature TBD at activation, sparse original score rule"
+            niche=f"Hindi {_PLACEHOLDER_NICHES[j]} (provisional, owner to confirm)";art=ART[j%len(ART)]+f" variant {j//len(ART)+1}"
+            pal=PAL[j%len(PAL)]+f" / accent shade {j//len(PAL)+1}";cam=f"signature camera grammar preset {j+1}: "+["push-in","pan","ECU","tracking","aerial","dolly"][j%6]+"-led rotation"
+            chars=f"original consistent cast, design preset {j+1} TBD at activation";voices=_VOICE_PRESETS[j%len(_VOICE_PRESETS)]+f" (cast preset {j+1})"
+            bgm=_BGM_PRESETS[j%len(_BGM_PRESETS)]+f", signature motif {j+1}, sparse original score rule"
+        fmt=director_format(name,i)
         dirs.append({"slot":i,"agent_id":f"agent-{i:02d}","internal_name":name,
           "public_brand":brand,"niche_language":niche,"status":"active" if i==1 else "reserved",
           "visual_style":{"art_style":art,"palette":pal,"camera_grammar":cam,"character_design_rules":chars,"style_id":STYLE.STYLE_ID if i==1 else None,"grading":STYLE.GRADING if i==1 else None,"locations":STYLE.LOCATIONS if i==1 else None,"thumbnail_formula":STYLE.THUMBNAIL_FORMULA if i==1 else None},
           "voice_cast":voices,"bgm_sfx_signature":bgm,
           "pipeline":"jarvis-replica-v1 (shared workers; style is config, not code)",
           "departments":REPLICA_DEPARTMENTS,"worker_roles":WORKER_ROLES,"isolation":ISOLATION,
-          "schedule_slot":f"reserved; rotation TBD at activation" if i>1 else "Mon/Wed/Fri publish, 3 episodes/week (locked 2026-12-21)",
+          "schedule_slot":("/".join(d[:3] for d in fmt["publish_weekdays"])+f" publish, {fmt['episodes_per_week']} episodes/week"+(" (locked 2026-12-21)" if i==1 else f" (default, activation #{activation_rank(name,i)})")),
+          "format":fmt,
           "owner_approval_required":True,
           "destinations":["youtube","youtube_shorts","instagram","facebook","snapchat","bilibili"],
-          "episode_minutes":[15,20,30] if i==1 else [30,40,50],
-          "package":"1 main episode (15-30 min, ~20 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel" if i==1 else "1 main + 2 shorts/reels + 1 brand reel",
+          "episode_minutes":[fmt["episode_minutes_min"],fmt["episode_minutes_target_avg"],fmt["episode_minutes_max"]],
+          "package":fmt["package"],
           "locked_format":LOCKED_FORMAT if i==1 else None,
           "activation_rank":activation_rank(name,i),
           "activation_note":"active (JARVIS proof/earning gate before Director 2)" if i==1 else
