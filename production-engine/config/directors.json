@@ -158,7 +158,77 @@
     "locked_on": "2026-12-21"
    },
    "activation_rank": 0,
-   "activation_note": "active (JARVIS proof/earning gate before Director 2)"
+   "activation_note": "active (JARVIS proof/earning gate before Director 2)",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi/Hinglish horror thriller suspense",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "account_exists_oauth_pending",
+     "youtube_shorts": "account_exists_oauth_pending",
+     "instagram": "account_exists_oauth_pending",
+     "facebook": "account_exists_oauth_pending",
+     "snapchat": "not_created",
+     "bilibili": "not_created"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 2,
@@ -259,7 +329,77 @@
    "package": "1 main episode (5-10 min, ~8 avg) + 3 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 1,
-   "activation_note": "reserved; activation #1 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #1 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi/English AI and technology news",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 3,
@@ -357,7 +497,77 @@
    "package": "1 main episode (12-20 min, ~15 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 2,
-   "activation_note": "reserved; activation #2 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #2 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi space science astronomy",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 4,
@@ -456,7 +666,77 @@
    "package": "1 main episode (8-15 min, ~12 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 3,
-   "activation_note": "reserved; activation #3 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #3 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi Indian current affairs opportunities",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 5,
@@ -554,7 +834,77 @@
    "package": "1 main episode (12-25 min, ~18 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 8,
-   "activation_note": "reserved; activation #8 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #8 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi global research discoveries",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 6,
@@ -653,7 +1003,77 @@
    "package": "1 main episode (10-18 min, ~14 avg) + 3 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 4,
-   "activation_note": "reserved; activation #4 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #4 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi technology education",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 7,
@@ -751,7 +1171,77 @@
    "package": "1 main episode (15-30 min, ~20 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 5,
-   "activation_note": "reserved; activation #5 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #5 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi Indian mythology",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 8,
@@ -849,7 +1339,77 @@
    "package": "1 main episode (15-25 min, ~20 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 6,
-   "activation_note": "reserved; activation #6 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #6 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi crime mystery investigation",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 9,
@@ -947,7 +1507,77 @@
    "package": "1 main episode (12-22 min, ~16 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 7,
-   "activation_note": "reserved; activation #7 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #7 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi history",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 10,
@@ -1046,7 +1676,77 @@
    "package": "1 main episode (10-20 min, ~15 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 9,
-   "activation_note": "reserved; activation #9 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #9 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi romance emotional",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 11,
@@ -1144,7 +1844,77 @@
    "package": "1 main episode (10-20 min, ~15 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 10,
-   "activation_note": "reserved; activation #10 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #10 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi space exploration (provisional, owner to confirm)",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 12,
@@ -1243,7 +2013,77 @@
    "package": "1 main episode (8-18 min, ~12 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 11,
-   "activation_note": "reserved; activation #11 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #11 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi astronomy wonders (provisional, owner to confirm)",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 13,
@@ -1341,7 +2181,77 @@
    "package": "1 main episode (15-30 min, ~20 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 12,
-   "activation_note": "reserved; activation #12 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #12 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi geography and maps (provisional, owner to confirm)",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 14,
@@ -1438,7 +2348,77 @@
    "package": "1 main episode (20-40 min, ~30 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 13,
-   "activation_note": "reserved; activation #13 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #13 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi science experiments (provisional, owner to confirm)",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 15,
@@ -1537,7 +2517,77 @@
    "package": "1 main episode (10-20 min, ~14 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 14,
-   "activation_note": "reserved; activation #14 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #14 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi audio stories (provisional, owner to confirm)",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 16,
@@ -1635,7 +2685,77 @@
    "package": "1 main episode (10-20 min, ~15 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 15,
-   "activation_note": "reserved; activation #15 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #15 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi dark mystery (provisional, owner to confirm)",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 17,
@@ -1734,7 +2854,77 @@
    "package": "1 main episode (8-18 min, ~12 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 16,
-   "activation_note": "reserved; activation #16 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #16 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi travel India (provisional, owner to confirm)",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 18,
@@ -1832,7 +3022,77 @@
    "package": "1 main episode (15-30 min, ~20 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 17,
-   "activation_note": "reserved; activation #17 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #17 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi puzzles and logic (provisional, owner to confirm)",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 19,
@@ -1929,7 +3189,77 @@
    "package": "1 main episode (20-40 min, ~30 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 18,
-   "activation_note": "reserved; activation #18 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #18 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi nature and gardens (provisional, owner to confirm)",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 20,
@@ -2028,7 +3358,77 @@
    "package": "1 main episode (10-20 min, ~14 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 19,
-   "activation_note": "reserved; activation #19 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #19 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi birds and wildlife (provisional, owner to confirm)",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 21,
@@ -2126,7 +3526,77 @@
    "package": "1 main episode (10-20 min, ~15 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 20,
-   "activation_note": "reserved; activation #20 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #20 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi wildlife India (provisional, owner to confirm)",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 22,
@@ -2225,7 +3695,77 @@
    "package": "1 main episode (8-18 min, ~12 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 21,
-   "activation_note": "reserved; activation #21 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #21 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi weather and monsoon (provisional, owner to confirm)",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 23,
@@ -2323,7 +3863,77 @@
    "package": "1 main episode (15-30 min, ~20 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 22,
-   "activation_note": "reserved; activation #22 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #22 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi desert cultures (provisional, owner to confirm)",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 24,
@@ -2420,7 +4030,77 @@
    "package": "1 main episode (20-40 min, ~30 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 23,
-   "activation_note": "reserved; activation #23 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #23 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi mountain life (provisional, owner to confirm)",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 25,
@@ -2519,7 +4199,77 @@
    "package": "1 main episode (10-20 min, ~14 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 24,
-   "activation_note": "reserved; activation #24 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #24 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi river Ganga stories (provisional, owner to confirm)",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 26,
@@ -2617,7 +4367,77 @@
    "package": "1 main episode (10-20 min, ~15 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 25,
-   "activation_note": "reserved; activation #25 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #25 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi river cities (provisional, owner to confirm)",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 27,
@@ -2716,7 +4536,77 @@
    "package": "1 main episode (8-18 min, ~12 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 26,
-   "activation_note": "reserved; activation #26 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #26 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi South India culture (provisional, owner to confirm)",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 28,
@@ -2814,7 +4704,77 @@
    "package": "1 main episode (15-30 min, ~20 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 27,
-   "activation_note": "reserved; activation #27 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #27 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi central India heritage (provisional, owner to confirm)",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 29,
@@ -2911,7 +4871,77 @@
    "package": "1 main episode (20-40 min, ~30 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 28,
-   "activation_note": "reserved; activation #28 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #28 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi Northeast India (provisional, owner to confirm)",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 30,
@@ -3010,7 +5040,77 @@
    "package": "1 main episode (10-20 min, ~14 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 29,
-   "activation_note": "reserved; activation #29 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #29 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi ancient trade routes (provisional, owner to confirm)",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 31,
@@ -3108,7 +5208,77 @@
    "package": "1 main episode (10-20 min, ~15 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 30,
-   "activation_note": "reserved; activation #30 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #30 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi Indian heroes (provisional, owner to confirm)",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 32,
@@ -3207,7 +5377,77 @@
    "package": "1 main episode (8-18 min, ~12 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 31,
-   "activation_note": "reserved; activation #31 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #31 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi karma and life lessons (provisional, owner to confirm)",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 33,
@@ -3305,7 +5545,77 @@
    "package": "1 main episode (15-30 min, ~20 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 32,
-   "activation_note": "reserved; activation #32 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #32 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi dharma stories (provisional, owner to confirm)",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 34,
@@ -3402,7 +5712,77 @@
    "package": "1 main episode (20-40 min, ~30 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 33,
-   "activation_note": "reserved; activation #33 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #33 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi spiritual journeys (provisional, owner to confirm)",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 35,
@@ -3501,7 +5881,77 @@
    "package": "1 main episode (10-20 min, ~14 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 34,
-   "activation_note": "reserved; activation #34 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #34 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi women achievers (provisional, owner to confirm)",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 36,
@@ -3599,7 +6049,77 @@
    "package": "1 main episode (10-20 min, ~15 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 35,
-   "activation_note": "reserved; activation #35 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #35 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi devotional stories (provisional, owner to confirm)",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 37,
@@ -3698,7 +6218,77 @@
    "package": "1 main episode (8-18 min, ~12 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 36,
-   "activation_note": "reserved; activation #36 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #36 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi fire and festivals (provisional, owner to confirm)",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 38,
@@ -3796,7 +6386,77 @@
    "package": "1 main episode (15-30 min, ~20 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 37,
-   "activation_note": "reserved; activation #37 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #37 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi wind and sky (provisional, owner to confirm)",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 39,
@@ -3893,7 +6553,77 @@
    "package": "1 main episode (20-40 min, ~30 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 38,
-   "activation_note": "reserved; activation #38 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #38 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi oceans and sailors (provisional, owner to confirm)",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 40,
@@ -3992,7 +6722,77 @@
    "package": "1 main episode (10-20 min, ~14 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 39,
-   "activation_note": "reserved; activation #39 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #39 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi sun and seasons (provisional, owner to confirm)",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 41,
@@ -4090,7 +6890,77 @@
    "package": "1 main episode (10-20 min, ~15 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 40,
-   "activation_note": "reserved; activation #40 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #40 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi moon and tides (provisional, owner to confirm)",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 42,
@@ -4189,7 +7059,77 @@
    "package": "1 main episode (8-18 min, ~12 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 41,
-   "activation_note": "reserved; activation #41 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #41 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi stars and constellations (provisional, owner to confirm)",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 43,
@@ -4287,7 +7227,77 @@
    "package": "1 main episode (15-30 min, ~20 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 42,
-   "activation_note": "reserved; activation #42 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #42 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi astrology basics (provisional, owner to confirm)",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 44,
@@ -4384,7 +7394,77 @@
    "package": "1 main episode (20-40 min, ~30 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 43,
-   "activation_note": "reserved; activation #43 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #43 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi planets explained (provisional, owner to confirm)",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 45,
@@ -4483,7 +7563,77 @@
    "package": "1 main episode (10-20 min, ~14 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 44,
-   "activation_note": "reserved; activation #44 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #44 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi comets and eclipses (provisional, owner to confirm)",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 46,
@@ -4581,7 +7731,77 @@
    "package": "1 main episode (10-20 min, ~15 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 45,
-   "activation_note": "reserved; activation #45 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #45 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi eclipses and omens (provisional, owner to confirm)",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 47,
@@ -4680,7 +7900,77 @@
    "package": "1 main episode (8-18 min, ~12 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 46,
-   "activation_note": "reserved; activation #46 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #46 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi Saturday special stories (provisional, owner to confirm)",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 48,
@@ -4778,7 +8068,77 @@
    "package": "1 main episode (15-30 min, ~20 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 47,
-   "activation_note": "reserved; activation #47 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #47 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi Mars missions (provisional, owner to confirm)",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 49,
@@ -4875,7 +8235,77 @@
    "package": "1 main episode (20-40 min, ~30 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 48,
-   "activation_note": "reserved; activation #48 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #48 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi Mercury and inner planets (provisional, owner to confirm)",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   },
   {
    "slot": 50,
@@ -4974,7 +8404,77 @@
    "package": "1 main episode (10-20 min, ~14 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
    "locked_format": null,
    "activation_rank": 49,
-   "activation_note": "reserved; activation #49 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+   "activation_note": "reserved; activation #49 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning",
+   "hermes": {
+    "managed_by": "HERMES",
+    "roles": {
+     "researcher": {
+      "title": "Researcher (per Director)",
+      "duties": [
+       "niche research",
+       "trend scanning",
+       "story idea bank",
+       "competitor/audience insights",
+       "fact-check queue",
+       "episode research brief before script stage"
+      ]
+     },
+     "manager": {
+      "title": "Manager (per Director + fleet)",
+      "duties": [
+       "Director fleet management",
+       "schedule stagger",
+       "production queue/retry/DLQ",
+       "worker heartbeat/recovery",
+       "provider quota ledger",
+       "Director activation checklist",
+       "daily report + gate escalations"
+      ]
+     },
+     "publishing_platform_manager": {
+      "title": "Publishing Platform Manager (all platforms)",
+      "duties": [
+       "upload scheduling private->owner approval->publish",
+       "titles/descriptions/tags",
+       "captions/subtitles",
+       "thumbnail packaging",
+       "pinned comments",
+       "comment moderation + reply drafts",
+       "community posts",
+       "analytics snapshots",
+       "brand/affiliate disclosure",
+       "revenue ledger reporting"
+      ]
+     }
+    },
+    "research_focus": "Hindi wisdom and gurus (provisional, owner to confirm)",
+    "platforms": [
+     "youtube",
+     "youtube_shorts",
+     "instagram",
+     "facebook",
+     "snapchat",
+     "bilibili"
+    ],
+    "platform_account_state": {
+     "youtube": "not_created_reserved",
+     "youtube_shorts": "not_created_reserved",
+     "instagram": "not_created_reserved",
+     "facebook": "not_created_reserved",
+     "snapchat": "not_created_reserved",
+     "bilibili": "not_created_reserved"
+    },
+    "owner_gates": [
+     "publish",
+     "public_comment_reply",
+     "brand_deal",
+     "director_activation",
+     "oauth",
+     "spending"
+    ],
+    "oauth_connected": false,
+    "note": "drafts/packages only until owner OAuth + approval; HERMES never publishes or replies publicly on its own"
+   }
   }
  ],
  "capacity": 50,
@@ -5008,5 +8508,31 @@
    "proof episode + owner approval before publish"
   ],
   "note": "No accounts/production for reserved Directors until their activation turn."
+ },
+ "hermes": {
+  "roles": [
+   "researcher",
+   "manager",
+   "publishing_platform_manager"
+  ],
+  "owner_gates": [
+   "publish",
+   "public_comment_reply",
+   "brand_deal",
+   "director_activation",
+   "oauth",
+   "spending"
+  ],
+  "platforms": [
+   "youtube",
+   "youtube_shorts",
+   "instagram",
+   "facebook",
+   "snapchat",
+   "bilibili"
+  ],
+  "platform_destinations": 300,
+  "oauth_connected": 0,
+  "policy": "HERMES researcher+manager per Director, publishing platform manager all platforms; drafts only, owner approval before publish/public reply/brand deal"
  }
 }

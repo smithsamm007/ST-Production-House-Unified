@@ -1,0 +1,248 @@
+{
+ "roles": {
+  "researcher": {
+   "title": "Researcher (per Director)",
+   "duties": [
+    "niche research",
+    "trend scanning",
+    "story idea bank",
+    "competitor/audience insights",
+    "fact-check queue",
+    "episode research brief before script stage"
+   ]
+  },
+  "manager": {
+   "title": "Manager (per Director + fleet)",
+   "duties": [
+    "Director fleet management",
+    "schedule stagger",
+    "production queue/retry/DLQ",
+    "worker heartbeat/recovery",
+    "provider quota ledger",
+    "Director activation checklist",
+    "daily report + gate escalations"
+   ]
+  },
+  "publishing_platform_manager": {
+   "title": "Publishing Platform Manager (all platforms)",
+   "duties": [
+    "upload scheduling private->owner approval->publish",
+    "titles/descriptions/tags",
+    "captions/subtitles",
+    "thumbnail packaging",
+    "pinned comments",
+    "comment moderation + reply drafts",
+    "community posts",
+    "analytics snapshots",
+    "brand/affiliate disclosure",
+    "revenue ledger reporting"
+   ]
+  }
+ },
+ "owner_gates": [
+  "publish",
+  "public_comment_reply",
+  "brand_deal",
+  "director_activation",
+  "oauth",
+  "spending"
+ ],
+ "platforms": {
+  "youtube": {
+   "label": "YouTube",
+   "formats": [
+    "main episode"
+   ],
+   "caption_style": "title + description + chapters + tags",
+   "max_hashtags": 15,
+   "community_posts": true
+  },
+  "youtube_shorts": {
+   "label": "YouTube Shorts",
+   "formats": [
+    "vertical Short"
+   ],
+   "caption_style": "hook title + #Shorts",
+   "max_hashtags": 5,
+   "community_posts": false
+  },
+  "instagram": {
+   "label": "Instagram",
+   "formats": [
+    "Reel",
+    "carousel",
+    "story"
+   ],
+   "caption_style": "hook line + Hinglish caption + hashtags",
+   "max_hashtags": 20,
+   "community_posts": false
+  },
+  "facebook": {
+   "label": "Facebook Page",
+   "formats": [
+    "video",
+    "Reel",
+    "post"
+   ],
+   "caption_style": "Hinglish caption + watch CTA",
+   "max_hashtags": 10,
+   "community_posts": true
+  },
+  "snapchat": {
+   "label": "Snapchat",
+   "formats": [
+    "Spotlight vertical"
+   ],
+   "caption_style": "short hook caption",
+   "max_hashtags": 5,
+   "community_posts": false
+  },
+  "bilibili": {
+   "label": "Bilibili",
+   "formats": [
+    "main episode"
+   ],
+   "caption_style": "title + description, subtitles required",
+   "max_hashtags": 10,
+   "community_posts": false
+  }
+ },
+ "moderation_rules": {
+  "spam": {
+   "signals": [
+    "http://",
+    "https://",
+    "t.me/",
+    "whatsapp me",
+    "earn money",
+    "free followers",
+    "crypto"
+   ],
+   "action": "hold_for_owner_removal"
+  },
+  "abuse": {
+   "signals": [
+    "abuse",
+    "hate",
+    "kill yourself",
+    "suicide"
+   ],
+   "action": "hold_for_owner_removal"
+  },
+  "copyright_claim": {
+   "signals": [
+    "copyright",
+    "stolen",
+    "copy kiya",
+    "my video",
+    "dmca"
+   ],
+   "action": "escalate_owner_legal_ip"
+  },
+  "personal_data": {
+   "signals": [
+    "phone number",
+    "otp",
+    "password",
+    "address batao"
+   ],
+   "action": "hold_for_owner_removal"
+  },
+  "question": {
+   "signals": [
+    "?",
+    "kab",
+    "when",
+    "next episode",
+    "part 2"
+   ],
+   "action": "draft_reply_awaiting_owner_approval"
+  }
+ },
+ "research_kinds": [
+  "niche_trends",
+  "story_ideas",
+  "competitor_insights",
+  "audience_insights",
+  "fact_check"
+ ],
+ "caption_templates": [
+  [
+   "horror",
+   "Ghanti baje, to jawab mat dena... {title} | {brand} ka naya episode aa gaya. Raat ko akele mat dekhna. #Horror #HindiHorror #MidnightHorror"
+  ],
+  [
+   "news",
+   "Aaj ki sabse badi khabar: {title} | {brand} par simple Hindi mein samjhaya. #AINews #TechNews #Hindi"
+  ],
+  [
+   "space",
+   "Brahmand ka rahasya: {title} | {brand} ke saath taaron ki duniya. #Space #Cosmos #ScienceHindi"
+  ],
+  [
+   "mythology",
+   "Katha suno, mann ko shanti milegi: {title} | {brand}. #Mythology #Katha #Bharat"
+  ],
+  [
+   "romance",
+   "Dil ki baat, dil tak: {title} | {brand} ki nayi kahani. #LoveStory #Romance #Hindi"
+  ],
+  [
+   "crime",
+   "Har suraag ek kahani kehta hai: {title} | {brand}. #Crime #Mystery #Thriller"
+  ],
+  [
+   "history",
+   "Itihaas ke panne se: {title} | {brand}. #History #Itihaas #Bharat"
+  ],
+  [
+   "tech",
+   "Tech seekho asaan Hindi mein: {title} | {brand}. #Tech #Education #Hindi"
+  ],
+  [
+   "current affairs",
+   "Bharat ki baat, seedhi baat: {title} | {brand}. #CurrentAffairs #India #Hindi"
+  ]
+ ],
+ "default_caption": "{title} | {brand} ka naya episode. Dekho, share karo, comment mein batao kaisa laga. #Hindi #Animation",
+ "jarvis_account_state": {
+  "youtube": "account_exists_oauth_pending",
+  "youtube_shorts": "account_exists_oauth_pending",
+  "instagram": "account_exists_oauth_pending",
+  "facebook": "account_exists_oauth_pending",
+  "snapchat": "not_created",
+  "bilibili": "not_created"
+ },
+ "auto_decision_policy": {
+  "wait_hours": 4,
+  "auto_decidable_after_wait": [
+   "schedule",
+   "captions",
+   "comment_moderation",
+   "comment_reply",
+   "research",
+   "queue_retry",
+   "thumbnail_choice",
+   "title_choice",
+   "shorts_timing"
+  ],
+  "never_auto_decide": [
+   "spending",
+   "signups",
+   "oauth",
+   "publish_main_episode_first_time",
+   "brand_deal_acceptance",
+   "director_activation",
+   "delete_content",
+   "delete_account",
+   "legal_ip_dispute"
+  ],
+  "rules": [
+   "every auto-decision logged with reason",
+   "owner notified of every auto-decision",
+   "reversible where possible; owner can override after",
+   "hard-limit items wait for owner regardless of time"
+  ]
+ },
+ "policy": "zero-cost; drafts only; owner approval before publish/public reply/brand deal; no OAuth/spending without owner"
+}
