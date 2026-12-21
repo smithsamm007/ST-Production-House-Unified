@@ -20,17 +20,21 @@ on:
           - "test-fix"
           - "reverify"
 
+# H3: plan/verify jobs check out and run PR code; nothing in this
+# workflow writes, so the token is read-only throughout.
 permissions:
-  actions: write
-  contents: write
-  pull-requests: write
-  issues: write
+  contents: read
+  pull-requests: read
+  actions: read
 
 jobs:
   plan:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
@@ -40,8 +44,11 @@ jobs:
 
   verify-and-test:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
@@ -60,8 +67,11 @@ jobs:
       pull-requests: read
       actions: read
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '20'

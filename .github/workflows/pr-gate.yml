@@ -41,6 +41,7 @@ jobs:
         with:
           ref: ${{ github.event_name == 'workflow_dispatch' && inputs.expected_head || github.event.pull_request.head.sha }}
           fetch-depth: 0
+          persist-credentials: false
       - name: Integrate current main for dispatched verification
         if: github.event_name == 'workflow_dispatch'
         run: git merge --no-commit --no-ff origin/main

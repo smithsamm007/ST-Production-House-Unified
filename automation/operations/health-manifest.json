@@ -97,9 +97,9 @@
     {
       "workflowId": "autodev",
       "path": ".github/workflows/autodev.yml",
-      "requiredSecrets": ["AUTODEV_TOKEN", "OPENROUTER_API_KEY"],
+      "requiredSecrets": ["OPENROUTER_API_KEY"],
       "critical": false,
-      "description": "Autonomous development bridge; requires its own token and an OpenRouter key."
+      "description": "Owner-dispatched development bridge; requires an OpenRouter key and uses the runner-provided github.token."
     },
     {
       "workflowId": "jules-api-bridge",

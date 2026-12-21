@@ -28,6 +28,8 @@ jobs:
       JULES_API_BASE: https://jules.googleapis.com/v1alpha
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Dispatch pending authorized commands
         shell: bash
         run: |

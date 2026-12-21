@@ -184,7 +184,7 @@ test("repository manifest secret requirements match the workflows' actual secret
   const samples = [
     ["ci", []],
     ["night-shift", ["JULES_API_KEY", "GEMINI_API_KEY"]],
-    ["autodev", ["AUTODEV_TOKEN", "OPENROUTER_API_KEY"]],
+    ["autodev", ["OPENROUTER_API_KEY"]],
     ["jules-pr-command", ["JULES_API_KEY"]],
   ];
   for (const [workflowId, expected] of samples) {

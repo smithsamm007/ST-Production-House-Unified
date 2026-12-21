@@ -12,7 +12,7 @@ recorded only with a run id and result.
 | Path | Workflow | Trigger | Role |
 |---|---|---|---|
 | Referee | `.github/workflows/autonomous-merge.yml` | `pull_request` → `main`; `workflow_dispatch` | Runs the exact-head suite (roadmap, verify, unit/policy, PostgreSQL integration), refuses duplicate claims, re-reads the head, and reports `REFEREE_VERIFIED`. **Never merges.** |
-| Controller | `.github/workflows/exact-head-merge.yml` | `workflow_run: completed` of ST Production House CI, PR Gate or Autonomous Merge Referee | Evaluates `merge-eligibility.mjs` against the live runs at the exact head, re-evaluates again immediately before merging, re-reads the head, merges with `--match-head-commit`, then confirms GitHub's merged state and merge commit |
+| Controller | `.github/workflows/exact-head-merge.yml` | `workflow_run: completed` of ST Production House CI, PR Gate or Autonomous Merge Referee; `pull_request_review: submitted` (approved) | Evaluates `merge-eligibility.mjs` against the live runs at the exact head, re-evaluates again immediately before merging, checks the owner gate, re-reads the head, merges with `--match-head-commit`, then confirms GitHub's merged state and merge commit |
 
 Why the referee must not merge: GitHub's native auto-merge (`gh pr merge --auto`) obeys the
 **branch-protection required status checks**, not this repository's eligibility controller.
@@ -40,10 +40,25 @@ surfaces as a red step — or, if the step masks its own failure, not at all.
 | Referee | `contents: read`, `pull-requests: read`, `checks: read`, `statuses: read` | read pull requests and run state; **no merge rights by design** |
 | Controller | `contents: write`, `pull-requests: write`, `actions: write` | the merge, the pull-request reads, and the post-merge `ci.yml` dispatch |
 
+Workflows that check out and execute pull-request code (`ci.yml`,
+`continuous-development.yml`, `continuous-pipeline.yml`) run with a read-only token and
+`persist-credentials: false`. The only write scope in `ci.yml` is on the `ci-summary` job,
+which does not check out the repository.
+
 `tests/mergeWorkflowContract.test.js` asserts this statically: exactly one workflow file may
 contain `gh pr merge` (the controller), and it must declare `contents: write` and
 `pull-requests: write`; the referee must contain neither `gh pr merge` nor `--auto` and must
 not hold `contents: write`.
+
+## 2.1 Owner gate
+
+Green checks alone do not merge a pull request. Before merging, the controller requires that
+the PR author is the repository owner, or that the owner's latest review on the PR is an
+approval. A PR that touches a sensitive path always needs owner approval, even when the
+author is the owner. Sensitive paths match `.github/`, `sql/`, `docker-compose*`,
+`Dockerfile*`, `.env*`, `ownerAuthentication`, `src/catalog/bootstrap.js` and
+`src/catalog/server.js`. When the gate fails, the controller exits non-zero and the owner's
+approval triggers it again through `pull_request_review`.
 
 ## 3. Exact-head contract
 
@@ -86,6 +101,9 @@ GitHub rejects a merge if the head moved between the last read and the merge.
 | `MAIN_BASELINE_GREEN` | the current `main` has a successful CI run (informational) |
 | `MAIN_BASELINE_MISSING` | no CI run is recorded for the current `main` (advisory) |
 | `MAIN_BASELINE_RED` | the current `main` has no successful CI run (advisory) |
+| `OWNER_GATE_PASSED` | the owner-author or owner-approval gate passed |
+| `OWNER_REVIEW_REQUIRED` | the PR author is not the owner and the owner has not approved |
+| `OWNER_REVIEW_REQUIRED_SENSITIVE_PATHS` | the PR touches a sensitive path and the owner has not approved |
 
 A failed merge request must exit non-zero. Masking it with `|| true` or `|| echo` is a policy
 violation: it turns "the merge never happened" into a green check.

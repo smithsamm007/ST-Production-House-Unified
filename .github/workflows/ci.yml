@@ -16,19 +16,27 @@ on:
         required: false
         type: string
 
+# H3 (audit 2026-12-20): jobs below check out and execute PR code
+# (npm ci / npm test), so the workflow token is read-only. The only
+# write scope in this workflow is the ci-summary PR comment, granted
+# per-job to a job that does not check out or run PR code.
 permissions:
-  contents: write
-  pull-requests: write
-  issues: write
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   territory-guard:
     name: Repository Territory Guard
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          persist-credentials: false
           ref: ${{ inputs.expected_head || github.sha }}
           fetch-depth: 0
 
@@ -47,10 +55,12 @@ jobs:
     name: Lint & Security Audit
     needs: [territory-guard]
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          persist-credentials: false
           ref: ${{ inputs.expected_head || github.sha }}
 
       - name: Set up Node.js
@@ -74,10 +84,12 @@ jobs:
     name: Unit & Policy Tests
     needs: [territory-guard, lint-and-validate]
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          persist-credentials: false
           ref: ${{ inputs.expected_head || github.sha }}
 
       - name: Set up Node.js
@@ -107,6 +119,7 @@ jobs:
     name: PostgreSQL Integration Tests
     needs: [lint-and-validate]
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     env:
       DATABASE_URL: postgresql://st_app:st_test_password@localhost:5432/st_production_test
       POSTGRES_TEST_URL: postgresql://st_app:st_test_password@localhost:5432/st_production_test
@@ -147,6 +160,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          persist-credentials: false
           ref: ${{ inputs.expected_head || github.sha }}
           fetch-depth: 0
 
@@ -179,10 +193,14 @@ jobs:
     needs: [lint-and-validate, unit-and-policy-tests, integration-tests]
     if: always()
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Sole write scope in this workflow, for the failure comment below.
+    # This job deliberately does not check out the repository, so no
+    # PR code ever runs with this token.
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
       - name: Generate Consolidated CI Status Report
         run: |
           echo "### 🏁 CI Workflow Complete" >> $GITHUB_STEP_SUMMARY
@@ -193,7 +211,7 @@ jobs:
           echo "| PostgreSQL Integration Tests | ${{ needs.integration-tests.result == 'success' && '✅ PASSED' || '❌ FAILED' }} |" >> $GITHUB_STEP_SUMMARY
 
       - name: Post PR Comment on Failure or Status Change
-        if: github.event_name == 'pull_request' && failure()
+        if: github.event_name == 'pull_request' && (needs.lint-and-validate.result == 'failure' || needs.unit-and-policy-tests.result == 'failure' || needs.integration-tests.result == 'failure')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
