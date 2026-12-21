@@ -105,3 +105,14 @@ The two paths that can merge into `main` are contracts, not conveniences:
 
 Stable codes, required scopes, prerequisites and the verification procedure are
 recorded in `docs/MERGE_PATH_CONTRACT.md`.
+
+## Repository integrity manifest
+
+`MANIFEST.sha256` is a sha256 snapshot of every tracked file (excluding
+itself). `tests/manifestIntegrity.test.js` fails when it drifts from the
+tree. After changing tracked files, refresh it in the same PR:
+
+```bash
+node scripts/refresh_manifest.mjs
+sha256sum -c MANIFEST.sha256
+```

@@ -8,10 +8,10 @@ ENGINE=pathlib.Path(__file__).resolve().parent
 REPO=(ENGINE.parent/"ST-Production-House-Unified") if (ENGINE.parent/"ST-Production-House-Unified").exists() else ENGINE.parent
 
 SECURITY_HIGHS={
- "H1 MFA server-side":"fixed in-repo (local diff)",
- "H2 bootstrap window":"fixed in-repo (local diff)",
- "H3 CI supply-chain":"fixed in-repo; branch protection owner setting pending",
- "H4 AutoDev PAT":"fixed in-repo (owner-dispatch only); AUTODEV_TOKEN deletion pending",
+ "H1 MFA server-side":"fixed, merged PR #331",
+ "H2 bootstrap window":"fixed, merged PR #331",
+ "H3 CI supply-chain":"fixed, merged PR #337; branch protection owner setting pending",
+ "H4 AutoDev PAT":"fixed, merged PR #337 (owner-dispatch only); AUTODEV_TOKEN secret deletion pending",
  "H5 cookie SameSite":"fixed in-repo",
  "H6 bearer in JSON":"fixed in-repo",
  "H7 Vault root/TLS":"partial config/docs; live rehearsal pending",
