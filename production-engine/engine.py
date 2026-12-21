@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """STPH production engine prototype: 50-director registry, job queue (SQLite),
-round-robin scheduler (6 eps/week), pipeline runner (panels manifest -> voice -> ffmpeg assembly -> QC).
+round-robin scheduler (JARVIS locked: 3 eps/week, Mon/Wed/Fri), pipeline runner (panels manifest -> voice -> ffmpeg assembly -> QC).
 Local only. No publishing, no network."""
 import json, os, sqlite3, subprocess, sys, hashlib, datetime
 ROOT=os.path.dirname(os.path.abspath(__file__))
-DB=os.path.join(ROOT,"jobs","queue.db")
+DB=os.environ.get("STPH_ENGINE_DB",os.path.join(ROOT,"jobs","queue.db"))
 # internal, public brand, niche/language, art, palette, camera, characters, voices, bgm/sfx
 BLUEPRINT=[
 ("JARVIS","Midnight Horror Studios","Hindi/Hinglish horror thriller suspense","2D webtoon illustrated horror panels, animated","teal night + warm torch, blue fog","slow push-in, punch-in reaction, dutch tilt at twist, silence-before-scare","consistent original cast, expressive fear faces, ghost shadow/back only","deep Hindi narrator, trembling female lead, panicked male relief, ghost whisper echo","sparse drone/hum, bell audio logo, payal/ECG/creak, no repetitive beat"),
@@ -19,6 +19,14 @@ BLUEPRINT=[
 ("BUTTERFLY","Butterfly Love","Hindi romance emotional","soft shoujo/webtoon romance","pastel pink, golden hour","slow close-ups, bokeh pans","romantic leads consistent","soft female + warm male","piano, strings, rain ambience")]
 EXTRA_NAMES=["ORION","VEGA","ATLAS","NOVA","ECHO","ONYX","ZEPHYR","QUARTZ","LOTUS","PEACOCK","TIGER","MONSOON","SAHARA","HIMALAYA","GANGA","YAMUNA","KAVERI","NARMADA","BRAHMAPUTRA","INDUS","ARYA","KARMA","DHARMA","MOKSHA","SHAKTI","RUDRA","AGNI","VAYU","VARUN","SURYA","CHANDRA","TARA","NAKSHATRA","GRAHA","KETU","RAHU","SHANI","MANGAL","BUDH","GURU"]
 ART=["watercolor storybook","flat vector explainer","3D clay render","retro comic halftone","ink wash sumi-e","pixel-art adventure","paper-cut collage","stained-glass illustration","chalkboard sketch","neon cyberpunk anime"]
+# Owner-locked JARVIS format (2026-12-21). Supersedes 6/week, 30-50 min for JARVIS.
+LOCKED_FORMAT={"director":"JARVIS","episodes_per_week":3,"publish_weekdays":["Monday","Wednesday","Friday"],
+ "episode_minutes_min":15,"episode_minutes_max":30,"episode_minutes_target_avg":20,
+ "package":"1 main episode + 2 Shorts/Reels + 1 brand/affiliate Reel",
+ "shorts_reels_per_episode":2,"brand_reels_per_episode":1,
+ "provider_stack":"multi-model (4-5 free-tier + 3 open-source per stage, auto-failover)",
+ "scope":"JARVIS-only; slots 02-50 reserved","cost_policy":"zero-cost",
+ "owner_approval_before_publish":True,"locked_on":"2026-12-21"}
 PAL=["indigo/gold","mint/cream","coral/navy","olive/rust","lavender/silver","turquoise/sand","crimson/charcoal","sky/white","amber/brown","magenta/teal"]
 
 def registry():
@@ -37,10 +45,12 @@ def registry():
           "visual_style":{"art_style":art,"palette":pal,"camera_grammar":cam,"character_design_rules":chars},
           "voice_cast":voices,"bgm_sfx_signature":bgm,
           "pipeline":"jarvis-replica-v1 (shared workers; style is config, not code)",
-          "schedule_slot":f"rotation day {((i-1)%6)+1} of 6/week cycle" if i>1 else "paused/manual, Episode 1 first",
+          "schedule_slot":f"reserved; rotation TBD at activation" if i>1 else "Mon/Wed/Fri publish, 3 episodes/week (locked 2026-12-21)",
           "owner_approval_required":True,
           "destinations":["youtube","youtube_shorts","instagram","facebook","snapchat","bilibili"],
-          "episode_minutes":[30,40,50],"package":"1 main + 2 shorts/reels + 1 brand reel"})
+          "episode_minutes":[15,20,30] if i==1 else [30,40,50],
+          "package":"1 main episode (15-30 min, ~20 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel" if i==1 else "1 main + 2 shorts/reels + 1 brand reel",
+          "locked_format":LOCKED_FORMAT if i==1 else None})
     return {"directors":dirs,"capacity":50,"active":1,"distinct_visual_styles":len({d['visual_style']['art_style'] for d in dirs})}
 
 def db():
@@ -55,7 +65,7 @@ def enqueue(episode_id,slot,title,script_path):
     c.execute("INSERT OR REPLACE INTO jobs(episode_id,director_slot,title,state,script_path,created,updated) VALUES(?,?,?,?,?,?,?)",
       (episode_id,slot,title,"queued",script_path,now,now));c.commit();c.close()
 
-def rotation(active_slots,episodes_per_week=6,weeks=1):
+def rotation(active_slots,episodes_per_week=3,weeks=1):
     """Fair round-robin: each active director gets floor/ceil share; JARVIS first."""
     if not active_slots:return []
     plan=[];idx=0
@@ -107,7 +117,7 @@ def status():
     c=db();rows=[dict(r) for r in c.execute("SELECT episode_id,director_slot,title,state,output_path FROM jobs")];c.close()
     reg=registry()
     return {"directors_capacity":50,"active_directors":reg["active"],"jobs":rows,
-            "rotation_6_per_week_active_only":rotation([1]),"rotation_if_10_active":rotation(list(range(1,11)))}
+            "locked_format":LOCKED_FORMAT,"rotation_3_per_week_active_only":rotation([1]),"rotation_if_10_active":rotation(list(range(1,11)))}
 
 if __name__=="__main__":
     cmd=sys.argv[1] if len(sys.argv)>1 else "status"

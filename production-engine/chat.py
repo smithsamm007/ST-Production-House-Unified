@@ -2,7 +2,7 @@
 """Per-Director chat threads: isolated context/memory per Director, command routing to queue.
 Maps to repo Owner Console (thread UI per agent-01..50) + Muse side chats (one side chat per Director)."""
 import json,os,sqlite3,datetime,sys
-ROOT=os.path.dirname(os.path.abspath(__file__));DB=os.path.join(ROOT,"jobs","queue.db")
+ROOT=os.path.dirname(os.path.abspath(__file__));DB=os.environ.get("STPH_ENGINE_DB",os.path.join(ROOT,"jobs","queue.db"))
 COMMANDS={"status","new episode","style change","approve","reject","schedule","help"}
 def db():
  c=sqlite3.connect(DB);c.row_factory=sqlite3.Row
@@ -39,7 +39,7 @@ def send(slot,role,body):
  elif cmd in ("approve","reject"):
   reply=f"{cmd.title()} recorded for Director slot {slot}; bound to latest awaiting_approval job hash at publish gate."
  elif cmd=="schedule":
-  reply=f"Director slot {slot} schedule: rotation in 6 episodes/week cycle (see registry schedule_slot)."
+  reply=("JARVIS locked format: 3 episodes/week, publish Mon/Wed/Fri, 15-30 min (~20 avg), +2 Shorts/Reels +1 brand/affiliate Reel per episode, owner approval before publish." if slot==1 else f"Director slot {slot} is reserved (JARVIS-only for now); schedule set at activation.")
  elif cmd=="help":
   reply="Commands: status | new episode: <title> | style change: <...> | approve | reject | schedule"
  if reply:

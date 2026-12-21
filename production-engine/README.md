@@ -1,10 +1,15 @@
 # STPH Production Engine (local prototype)
-- engine.py: 50-director registry (distinct styles), SQLite job queue, 6/week rotation scheduler, pipeline runner (panels manifest -> ffmpeg assembly -> QC), status report
+- engine.py: 50-director registry (distinct styles), SQLite job queue, locked JARVIS scheduler (3/week, Mon/Wed/Fri), pipeline runner (panels manifest -> ffmpeg assembly -> QC), status report
 - chat.py: per-Director threads, isolated memory, commands status/new episode/style change/approve/reject/schedule
 - commerce.py: affiliate/brand campaigns, disclosure, promo script generator, revenue ledger
 Run: python3 engine.py registry|enqueue|run|status ; python3 chat.py init|send <slot> <msg>|thread <slot> ; python3 commerce.py demo|ledger
 Tests: python3 -m unittest discover -s tests -v
 Local only: no publishing/push/cloud. Cloud mapping in ~/workspace/your_files/STPH-24x7-Production-Architecture-2026-12-21.md
 
-- hermes.py: HERMES operations executive — fleet, 6/week scheduler, worker heartbeat/health, failure retry/DLQ, quota ledger, daily ops report, gate escalations
+- hermes.py: HERMES operations executive — fleet, locked 3/week Mon/Wed/Fri scheduler, worker heartbeat/health, failure retry/DLQ, quota ledger, daily ops report, gate escalations
 Run HERMES: python3 hermes.py init|schedule|health|quota|report [path]|status
+- providers.py + config/providers.json: image-to-video fallback chain (Muse primary -> Wan2.2 TI2V-5B -> LTX-2.3/2.5 synced-audio -> HunyuanVideo 1.5 -> CogVideoX1.5-5B -> Kandinsky 6 experimental/disabled -> SVD/Wan2.1-1.3B -> local 2D rig CPU). Health/quota/VRAM/territory/revenue-aware selector; speaking close-ups require lip-sync+audio provider.
+Run: python3 providers.py speaking_closeup|environment
+- Multi-model router (2026-12-21): config/multi_providers.json + providers.stage_chain/select_stage_provider/run_with_failover/QuotaLedger — EVERY stage (script/image/animation/voice/bgm/sfx/subtitles/qc_upscale) has 4-5 hosted free-tier + 3+ open-source options. Licence gate excludes non-commercial free tiers (Kling/Suno/Udio/ElevenLabs-free) from monetized episodes; quota/health/VRAM/Hindi/revenue/territory aware; failover + DLQ; per-Director style injected across providers. Report: ~/workspace/your_files/STPH-Multi-Model-Provider-Stack-2026-12-21.md. No signups/spending/weight downloads without owner approval.
+
+- LOCKED JARVIS FORMAT (Owner, 2026-12-21): 3 episodes/week, publish Mon/Wed/Fri, 15-30 min each (target ~20 avg), +2 Shorts/Reels +1 brand/affiliate Reel per episode, multi-model provider stack, JARVIS-only (slots 02-50 reserved), zero-cost, owner approval before publish. Supersedes earlier 6/week, 30-50 min JARVIS plan. Decision note: ~/workspace/your_files/JARVIS-Locked-Format-2026-12-21.md

@@ -3,7 +3,10 @@
 Owner inputs product -> promo segment in Director voice/style + mandatory disclosure
 + approval gate + revenue ledger per Director/brand. No misleading claims."""
 import json,os,sqlite3,datetime,sys,re
-ROOT=os.path.dirname(os.path.abspath(__file__));DB=os.path.join(ROOT,"jobs","queue.db")
+ROOT=os.path.dirname(os.path.abspath(__file__));DB=os.environ.get("STPH_ENGINE_DB",os.path.join(ROOT,"jobs","queue.db"))
+# Locked JARVIS package: 1 brand/affiliate Reel per episode (+2 Shorts/Reels)
+BRAND_REELS_PER_EPISODE=1
+SHORTS_REELS_PER_EPISODE=2
 PLACEMENTS={"in-episode mention","dedicated brand reel","pinned comment/description","short"}
 BANNED_CLAIMS=["guaranteed","100% cure","miracle","risk-free profit","double your money"]
 def db():

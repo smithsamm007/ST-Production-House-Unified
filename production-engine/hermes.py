@@ -13,7 +13,7 @@ and commerce.py tables.
 import datetime, json, os, sqlite3, sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-DB = os.path.join(ROOT, "jobs", "queue.db")
+DB = os.environ.get("STPH_ENGINE_DB", os.path.join(ROOT, "jobs", "queue.db"))
 REGISTRY = os.path.join(ROOT, "config", "directors.json")
 
 # Planning caps for free tiers (configurable; verify against provider
@@ -26,7 +26,13 @@ QUOTA_CAPS = {
 }
 MAX_RETRIES = 3
 HEARTBEAT_STALE_S = 300          # worker silent >5 min => unhealthy
-EPISODES_PER_WEEK = 6            # Mon-Sat, Sunday buffer/recovery
+EPISODES_PER_WEEK = 3            # JARVIS locked 2026-12-21: Mon/Wed/Fri publish
+PUBLISH_WEEKDAYS = {0, 2, 4}     # Monday, Wednesday, Friday
+LOCKED_FORMAT = {"episodes_per_week": 3, "publish_weekdays": ["Monday", "Wednesday", "Friday"],
+                 "episode_minutes": "15-30 (target ~20 avg)",
+                 "package": "1 main + 2 Shorts/Reels + 1 brand/affiliate Reel",
+                 "provider_stack": "multi-model failover", "scope": "JARVIS-only",
+                 "cost_policy": "zero-cost", "owner_approval_before_publish": True}
 
 
 def _now():
@@ -76,16 +82,18 @@ def active_slots(directors=None):
 
 # ------------------------------------------------------------ scheduling
 def schedule_next_7_days(start=None, slots=None):
-    """6 episodes/week rotation: Mon-Sat production, Sunday buffer.
+    """JARVIS locked format: 3 episodes/week, publish Mon/Wed/Fri.
+    Tue/Thu/Sat = production/QC, Sunday = buffer/recovery.
     Fair round-robin across active Directors, JARVIS (slot 1) first."""
     start = start or datetime.date(2026, 12, 21)
     slots = slots or active_slots()
     plan, idx = [], 0
     for offset in range(7):
         day = start + datetime.timedelta(days=offset)
-        if day.weekday() == 6:  # Sunday
-            plan.append({"date": day.isoformat(), "weekday": "Sunday",
-                         "director_slot": None, "kind": "buffer/recovery"})
+        if day.weekday() not in PUBLISH_WEEKDAYS:
+            kind = "buffer/recovery" if day.weekday() == 6 else "production/QC"
+            plan.append({"date": day.isoformat(), "weekday": day.strftime("%A"),
+                         "director_slot": None, "kind": kind})
             continue
         slot = slots[idx % len(slots)]; idx += 1
         plan.append({"date": day.isoformat(),
@@ -263,7 +271,11 @@ def daily_report(date_str="2026-12-21"):
     for j in q["jobs"]:
         lines.append(f"  - slot {j['director_slot']:02d} `{j['episode_id']}` "
                      f"{j['title']} — {j['state']} (retries {j['retries'] or 0})")
-    lines += ["", "## Schedule — next 7 days (6 episodes/week, Sunday buffer)"]
+    lines += ["", "## Locked JARVIS format (Owner, 2026-12-21)",
+              "- 3 episodes/week, publish Mon/Wed/Fri; 15-30 min each (target ~20 avg)",
+              "- Per episode: +2 Shorts/Reels +1 brand/affiliate Reel",
+              "- Multi-model provider stack, JARVIS-only, zero-cost, owner approval before publish",
+              "", "## Schedule — next 7 days (3 episodes/week, Mon/Wed/Fri publish)"]
     for p in plan:
         who = (f"slot {p['director_slot']:02d}" if p["director_slot"] else "—")
         lines.append(f"- {p['date']} {p['weekday']}: {who} ({p['kind']})")
