@@ -1,0 +1,114 @@
+{
+ "version": 1,
+ "updated": "2026-12-21",
+ "policy": "Accounts connected to JARVIS by config only. NO credentials/tokens/passwords/OTP/connection strings in repo or chat; secrets live in secure vault / VM .env placeholders named secret_ref. Zero-cost: never enable paid plan/credits. Licence gates enforced in providers.stage_chain.",
+ "storage": {
+  "primary": "github+drive+local",
+  "metadata_db": "neon-postgres",
+  "r2": "skipped_card_required",
+  "note": "Owner skipped Cloudflare R2 2026-12-21 ($0 due but card for overage). Media masters local/Drive, code/config GitHub, metadata/queue Neon."
+ },
+ "deploy": {
+  "control_plane": "huggingface-spaces-cpu + github-actions + cloudflare-workers",
+  "oracle": "signup_failed_2026-12-21",
+  "note": "Oracle Always Free replaced: HF Spaces CPU workers/open models, GitHub Actions render overflow, Cloudflare Workers light API/cron. No 24x7 claim until live rehearsal/soak."
+ },
+ "accounts": [
+  {
+   "id": "google-flow-veo",
+   "service": "Google Flow (Veo)",
+   "role": "hero_animation",
+   "status": "connected_proof_pass",
+   "proof": "Owner confirmed lip sync 2026-12-21; clip workspace/user/media_library/video/3a/3a9f5eecce2973dca8f58633ba05429738c420006a39806b122bdad7f7782a16.mp4; Indian Shinkai Horror Meera Ward 7",
+   "quota": {
+    "credits_per_day": 50,
+    "credits_per_clip": 12,
+    "remaining_2026-12-21": 38,
+    "clips_per_day": 4
+   },
+   "licence_gate": "commercial_ok=false: visible watermark forced India free + commercial not explicitly granted; hero/proof + private review until terms verified; SynthID",
+   "secret_ref": "vault:google-flow/session (owner browser login; no token in repo)"
+  },
+  {
+   "id": "adobe-firefly-free",
+   "service": "Adobe Firefly Video",
+   "role": "reserve_animation",
+   "status": "connected_credits_exhausted",
+   "proof": "1 realistic 8s clip, natural motion, NO dialogue so lip sync unproven, daylight not horror style",
+   "quota": {
+    "remaining_2026-12-21": 0,
+    "cost_540p_per_sec": 20,
+    "cost_720p_per_sec": 50,
+    "cost_1080p_per_sec": 100
+   },
+   "licence_gate": "Firefly-model commercial ok, Content Credentials stay; partner models own terms; premium features paid-plan only - do not use",
+   "secret_ref": "vault:adobe-firefly/session"
+  },
+  {
+   "id": "kling-free",
+   "service": "Kling",
+   "role": "test_only_animation",
+   "status": "connected_test_only",
+   "quota": {
+    "total": 66,
+    "credits_per_clip": 60,
+    "remaining_2026-12-21": 6,
+    "wait_hours": 2
+   },
+   "licence_gate": "commercial_ok=false free: watermark, no commercial use; quality test only",
+   "secret_ref": "vault:kling/session"
+  },
+  {
+   "id": "dreamina-seedance-free",
+   "service": "Dreamina/CapCut Seedance",
+   "role": "unavailable",
+   "status": "unavailable_india",
+   "quota": {},
+   "licence_gate": "Not available in India 2026-12-21; disabled, do not route",
+   "secret_ref": null
+  },
+  {
+   "id": "neon-postgres",
+   "service": "Neon Postgres",
+   "role": "metadata_database",
+   "status": "connected_project_ready",
+   "region": "AWS Asia Pacific 1 (Singapore)",
+   "quota": {
+    "plan": "free"
+   },
+   "licence_gate": "Postgres only; Better Auth/Object storage/Functions/AI Gateway/Realtime declined",
+   "secret_ref": "vault:neon/DATABASE_URL"
+  },
+  {
+   "id": "cloudflare",
+   "service": "Cloudflare",
+   "role": "workers_light_control_plane",
+   "status": "connected_r2_skipped",
+   "quota": {
+    "workers_ai_neurons_per_day": 10000
+   },
+   "licence_gate": "R2 skipped: card required for overage, zero-spending rule; Workers free only",
+   "secret_ref": "vault:cloudflare/API_TOKEN"
+  },
+  {
+   "id": "oracle-cloud",
+   "service": "Oracle Cloud Always Free",
+   "role": "former_control_plane",
+   "status": "signup_failed",
+   "quota": {},
+   "licence_gate": "Signup unable 2026-12-21; replaced by HF+GitHub Actions+Cloudflare Workers",
+   "secret_ref": null
+  },
+  {
+   "id": "huggingface",
+   "service": "Hugging Face",
+   "role": "open_models_cpu_spaces",
+   "status": "connected_username_unknown",
+   "quota": {
+    "plan": "free"
+   },
+   "licence_gate": "Per-model/Space licence + ToS check before commercial; username to confirm",
+   "secret_ref": "vault:huggingface/HF_TOKEN"
+  }
+ ]
+}

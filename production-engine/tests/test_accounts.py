@@ -1,0 +1,57 @@
+import json, os, sys, unittest
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+import providers, hermes
+
+class TestConnectedAccounts(unittest.TestCase):
+    def test_registry_no_secrets(self):
+        raw = open(providers.ACCOUNTS_CONFIG).read()
+        for bad in ("access_"+"token", "pass"+"word=", "postgres"+":/", "ey"+"J"):
+            self.assertNotIn(bad, raw)
+        reg = providers.load_accounts()
+        ids = {a["id"] for a in reg["accounts"]}
+        self.assertTrue({"google-flow-veo","adobe-firefly-free","kling-free",
+            "dreamina-seedance-free","neon-postgres","cloudflare",
+            "oracle-cloud","huggingface"} <= ids)
+        for a in reg["accounts"]:
+            if a.get("secret_ref"):
+                self.assertTrue(a["secret_ref"].startswith("vault:"))
+    def test_flow_hero_proof_and_quota(self):
+        a = providers.account_status("google-flow-veo")
+        self.assertEqual(a["status"], "connected_proof_pass")
+        self.assertEqual(a["quota"]["credits_per_day"], 50)
+        self.assertEqual(a["quota"]["credits_per_clip"], 12)
+        self.assertEqual(a["quota"]["remaining_2026-12-21"], 38)
+        led = providers.seeded_quota_ledger()
+        self.assertEqual(led.remaining("google-flow-veo"), 38)
+        self.assertEqual(led.remaining("adobe-firefly-free"), 0)
+        self.assertEqual(led.remaining("kling-free"), 6)
+    def test_licence_and_account_gates(self):
+        chain = {p["id"]: p for p in providers.stage_chain("animation", monetized=True)}
+        self.assertFalse(chain["google-flow-veo"]["eligible"])  # watermark/commercial unclear
+        self.assertIn("licence", chain["google-flow-veo"]["reason"])
+        self.assertFalse(chain["kling-free"]["eligible"])
+        self.assertEqual(chain["adobe-firefly-free"]["reason"],
+                         "account:connected_credits_exhausted")
+        self.assertEqual(chain["dreamina-seedance-free"]["reason"],
+                         "account:unavailable_india")
+        test = {p["id"]: p for p in providers.stage_chain("animation", monetized=False)}
+        self.assertTrue(test["google-flow-veo"]["eligible"])  # hero for proof/private
+        self.assertEqual(test["google-flow-veo"]["priority"], 1)
+    def test_deploy_and_storage_plan(self):
+        reg = providers.load_accounts()
+        self.assertEqual(reg["storage"]["r2"], "skipped_card_required")
+        self.assertIn("huggingface", reg["deploy"]["control_plane"])
+        self.assertEqual(providers.account_status("oracle-cloud")["status"], "signup_failed")
+        self.assertEqual(providers.account_status("neon-postgres")["status"],
+                         "connected_project_ready")
+        self.assertEqual(providers.account_status("huggingface")["status"],
+                         "connected_username_unknown")
+    def test_hermes_sees_accounts(self):
+        cfg = hermes.hermes_config()
+        statuses = {a["id"]: a["status"] for a in cfg["connected_accounts"]["accounts"]}
+        self.assertEqual(statuses["google-flow-veo"], "connected_proof_pass")
+        self.assertEqual(hermes.QUOTA_CAPS["flow_credits_day"], 50)
+        self.assertEqual(hermes.QUOTA_CAPS["storage_gb"], 0)
+
+if __name__ == "__main__":
+    unittest.main()

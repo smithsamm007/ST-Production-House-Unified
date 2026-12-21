@@ -265,13 +265,13 @@
     "requires_signup": true,
     "enabled": true,
     "vram_gb_min": 0,
-    "priority": 1
+    "priority": 2
    },
    {
     "id": "google-flow-veo",
     "name": "Google Flow Veo Lite",
     "kind": "hosted_free",
-    "quota": "50 credits/day no rollover ~5x8s Veo3.1 Lite 720p; peak block possible",
+    "quota": "50 credits/day, 12/clip observed 2026-12-21, 38 left that day, ~4 clips/day",
     "commercial_ok": false,
     "licence": "Commercial NOT explicitly granted free; visible watermark forced in India free, SynthID always - verify terms before monetized use",
     "quality": 9,
@@ -279,14 +279,15 @@
     "requires_signup": true,
     "enabled": true,
     "vram_gb_min": 0,
-    "priority": 2,
-    "notes": "I2V first+last frame, native audio/lip-sync; signup Google account"
+    "priority": 1,
+    "notes": "HERO provider: owner-confirmed lip sync proof PASS 2026-12-21 Meera Ward7. Licence gate: watermark India free + commercial unclear - proof/private until terms verified",
+    "account_status": "connected_proof_pass"
    },
    {
     "id": "kling-free",
     "name": "Kling free",
     "kind": "hosted_free",
-    "quota": "Monthly free credits on login (amount unpublished, 31d), 720p watermark",
+    "quota": "66 total, 60/clip, 6 left 2026-12-21, 2h wait",
     "commercial_ok": false,
     "licence": "NO commercial free; paid Standard commercial+no watermark",
     "quality": 9,
@@ -295,7 +296,8 @@
     "enabled": true,
     "vram_gb_min": 0,
     "priority": 3,
-    "notes": "I2V, native audio; TEST-ONLY free"
+    "notes": "TEST-ONLY free watermark/no commercial; 1 clip burns nearly all credits, not production viable",
+    "account_status": "connected_test_only"
    },
    {
     "id": "ltx-2.3",
@@ -391,22 +393,23 @@
     "id": "adobe-firefly-free",
     "name": "Adobe Firefly Video free",
     "kind": "hosted_free",
-    "quota": "Limited free daily generations (number unpublished), ~5s clips",
+    "quota": "0 generations left 2026-12-21 after 1x8s realistic clip (no dialogue); 540p20/720p50/1080p100 credits per sec",
     "commercial_ok": true,
     "licence": "Commercial allowed Firefly-model output, no visible watermark, Content Credentials must stay; partner models own terms; no IP indemnity free",
     "quality": 7,
     "hindi": false,
     "requires_signup": true,
-    "enabled": true,
+    "enabled": false,
     "vram_gb_min": 0,
-    "notes": "I2V; MONETIZED-OK Firefly model only, verify beta label",
-    "priority": 3
+    "notes": "Reserve only when credits reset; Firefly-model commercial ok, premium paid-plan features banned zero-cost",
+    "priority": 3,
+    "account_status": "connected_credits_exhausted"
    },
    {
     "id": "dreamina-seedance-free",
     "name": "Dreamina/CapCut Seedance free",
     "kind": "hosted_reserve",
-    "quota": "Daily credits region-varies (US120, some225), watermark",
+    "quota": "Unavailable in India 2026-12-21",
     "commercial_ok": false,
     "licence": "Terms default private non-commercial free; paid watermark removal",
     "quality": 9,
@@ -414,8 +417,9 @@
     "requires_signup": true,
     "enabled": false,
     "vram_gb_min": 0,
-    "notes": "I2V, dialogue lip-sync; TEST-ONLY free; RESERVE pool - enable after owner signup (router primary hosted cap 5)",
-    "priority": 10
+    "notes": "Disabled: region unavailable, do not route",
+    "priority": 10,
+    "account_status": "unavailable_india"
    },
    {
     "id": "hailuo-free",
