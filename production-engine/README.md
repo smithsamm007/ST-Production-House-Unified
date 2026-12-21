@@ -8,7 +8,7 @@ Local only: no publishing/push/cloud. Cloud mapping in ~/workspace/your_files/ST
 
 - hermes.py: HERMES operations executive — fleet, locked 3/week Mon/Wed/Fri scheduler, worker heartbeat/health, failure retry/DLQ, quota ledger, daily ops report, gate escalations
 Run HERMES: python3 hermes.py init|schedule|health|quota|report [path]|status
-- providers.py + config/providers.json: image-to-video fallback chain (Muse primary -> Wan2.2 TI2V-5B -> LTX-2.3/2.5 synced-audio -> HunyuanVideo 1.5 -> CogVideoX1.5-5B -> Kandinsky 6 experimental/disabled -> SVD/Wan2.1-1.3B -> local 2D rig CPU). Health/quota/VRAM/territory/revenue-aware selector; speaking close-ups require lip-sync+audio provider.
+- providers.py + config/providers.json: image-to-video fallback chain (Muse primary -> Wan2.2 TI2V-5B -> LTX-2.3/2.5 synced-audio -> HunyuanVideo 1.5 -> CogVideoX1.5-5B -> Kandinsky 6 experimental/disabled -> SVD/Wan2.1-1.3B; local 2D rig CLOSED owner-rejected 2026-12-21, disabled). Health/quota/VRAM/territory/revenue-aware selector; speaking close-ups require lip-sync+audio provider.
 Run: python3 providers.py speaking_closeup|environment
 - Multi-model router (2026-12-21): config/multi_providers.json + providers.stage_chain/select_stage_provider/run_with_failover/QuotaLedger — EVERY stage (script/image/animation/voice/bgm/sfx/subtitles/qc_upscale) has 4-5 hosted free-tier + 3+ open-source options. Licence gate excludes non-commercial free tiers (Kling/Suno/Udio/ElevenLabs-free) from monetized episodes; quota/health/VRAM/Hindi/revenue/territory aware; failover + DLQ; per-Director style injected across providers. Report: ~/workspace/your_files/STPH-Multi-Model-Provider-Stack-2026-12-21.md. No signups/spending/weight downloads without owner approval.
 

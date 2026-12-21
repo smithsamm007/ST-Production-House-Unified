@@ -4,7 +4,9 @@ Selector is health/quota aware: callers pass provider health state
 (healthy / quota_exhausted / failed / disabled) and constraints
 (shot type, available VRAM, territory, revenue). Speaking close-ups
 require a lip-sync/audio-capable provider; environment shots accept
-any I2V provider. Local 2D rig is the always-available last fallback.
+any I2V provider. Local 2D rig route is CLOSED: owner rejected rig
+test clip 2026-12-21 ('very very bad'); rig provider disabled in config
+and must not be selected for episodes unless owner reopens it.
 """
 import json
 import os
@@ -49,7 +51,7 @@ def _eligible(p, shot_type, health, vram_gb, territory, revenue_usd, allow_exper
 
 def fallback_chain(shot_type="environment", health=None, vram_gb=None,
                    territory="IN", revenue_usd=0, allow_experimental=False, registry=None):
-    """Ordered eligible providers for a shot, best first, rig last."""
+    """Ordered eligible providers for a shot, best first. Rig disabled/closed."""
     if shot_type not in SHOT_TYPES:
         raise ValueError(f"unknown shot_type {shot_type!r}; expected {sorted(SHOT_TYPES)}")
     reg = registry or load_registry()
@@ -57,14 +59,13 @@ def fallback_chain(shot_type="environment", health=None, vram_gb=None,
     for p in sorted(reg["providers"], key=lambda x: x["priority"]):
         ok, reason = _eligible(p, shot_type, health, vram_gb, territory, revenue_usd, allow_experimental)
         ranked.append({**p, "eligible": ok, "reason": reason})
-    # Speaking close-ups: true lip-sync models before amplitude rig, but
-    # registry priority already encodes this; rig stays last by priority.
+    # Speaking close-ups: true lip-sync models only; rig route closed.
     return ranked
 
 
 def select_provider(shot_type="environment", health=None, vram_gb=None,
                     territory="IN", revenue_usd=0, allow_experimental=False, registry=None):
-    """First eligible provider, or None (should not happen: rig is CPU)."""
+    """First eligible provider, or None when quota/GPU unavailable (honest DLQ)."""
     for p in fallback_chain(shot_type, health, vram_gb, territory, revenue_usd, allow_experimental, registry):
         if p["eligible"]:
             return p

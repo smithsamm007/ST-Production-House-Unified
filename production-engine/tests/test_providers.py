@@ -30,20 +30,23 @@ class TestProviders(unittest.TestCase):
         # Wan/Hunyuan/CogVideoX have no audio/lip-sync -> LTX selected
         self.assertEqual(select_provider("speaking_closeup", health=h)["id"], "ltx-2.3")
 
-    def test_speaking_falls_to_rig(self):
+    def test_rig_route_closed_owner_rejected(self):
+        # Owner rejected rig clip 2026-12-21; rig disabled, never selected.
+        chain = {p["id"]: p for p in fallback_chain("speaking_closeup")}
+        self.assertFalse(chain["local-2d-rig"]["eligible"])
         h = {pid: {"status": "failed"} for pid in
              ("muse-media", "wan2.2-ti2v-5b", "ltx-2.3", "hunyuanvideo-1.5",
               "cogvideox1.5-5b-i2v", "svd-wan2.1-1.3b")}
-        self.assertEqual(select_provider("speaking_closeup", health=h)["id"], "local-2d-rig")
-        self.assertEqual(select_provider("environment", health=h)["id"], "local-2d-rig")
+        self.assertIsNone(select_provider("speaking_closeup", health=h))
+        self.assertIsNone(select_provider("environment", health=h))
 
     def test_vram_filter(self):
         h = {"muse-media": {"quota_remaining": 0}}
-        # 8GB: Wan(8) ok for environment; LTX(16) skipped for speaking -> rig
+        # 8GB: Wan(8) ok for environment; LTX(16) skipped, rig closed -> None
         self.assertEqual(select_provider("environment", health=h, vram_gb=8)["id"], "wan2.2-ti2v-5b")
-        self.assertEqual(select_provider("speaking_closeup", health=h, vram_gb=8)["id"], "local-2d-rig")
-        # 0GB (Oracle Always Free): only CPU rig
-        self.assertEqual(select_provider("environment", health=h, vram_gb=0)["id"], "local-2d-rig")
+        self.assertIsNone(select_provider("speaking_closeup", health=h, vram_gb=8))
+        # 0GB (Oracle Always Free): no GPU, rig closed -> honest None
+        self.assertIsNone(select_provider("environment", health=h, vram_gb=0))
 
     def test_territory_and_revenue_licence(self):
         chain = {p["id"]: p for p in fallback_chain("environment", territory="EU")}
@@ -51,8 +54,8 @@ class TestProviders(unittest.TestCase):
         chain_in = {p["id"]: p for p in fallback_chain("environment", territory="IN")}
         self.assertTrue(chain_in["hunyuanvideo-1.5"]["eligible"])
         h = {"muse-media": {"status": "quota_exhausted"}}
-        self.assertNotEqual(
-            select_provider("speaking_closeup", health=h, revenue_usd=20_000_000)["id"], "ltx-2.3")
+        sel = select_provider("speaking_closeup", health=h, revenue_usd=20_000_000)
+        self.assertTrue(sel is None or sel["id"] != "ltx-2.3")  # rig closed -> may be None
 
     def test_kandinsky_experimental_gated(self):
         chain = {p["id"]: p for p in fallback_chain("speaking_closeup")}

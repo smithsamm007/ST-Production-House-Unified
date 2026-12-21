@@ -27,12 +27,16 @@ class TestRouter(unittest.TestCase):
         h = {"gemini-api": {"quota_remaining": 0}, "groq-llm": {"status": "failed"}}
         self.assertNotIn(select_stage_provider("script", health=h)["id"], ("gemini-api", "groq-llm"))
     def test_cpu_only_still_completes(self):
-        # Oracle Always Free 0 VRAM + all hosted quota-exhausted: OSS CPU path exists per stage
+        # 0 VRAM + hosted exhausted: OSS CPU path per stage EXCEPT animation
+        # (rig route owner-rejected/closed 2026-12-21; honest None -> DLQ/wait)
         reg = load_multi()
         for s in STAGES:
             h = {p["id"]: {"status": "quota_exhausted"} for p in reg["stages"][s] if p["kind"] == "hosted_free"}
             sel = select_stage_provider(s, health=h, vram_gb=0)
-            self.assertIsNotNone(sel, s)
+            if s == "animation":
+                self.assertTrue(sel is None or sel["id"] != "local-2d-rig", s)
+            else:
+                self.assertIsNotNone(sel, s)
     def test_run_with_failover_and_dlq(self):
         ledger = QuotaLedger({"gemini-api": 1})
         calls = []
