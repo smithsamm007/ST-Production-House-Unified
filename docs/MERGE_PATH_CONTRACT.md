@@ -12,7 +12,7 @@ recorded only with a run id and result.
 | Path | Workflow | Trigger | Role |
 |---|---|---|---|
 | Referee | `.github/workflows/autonomous-merge.yml` | `pull_request` → `main`; `workflow_dispatch` | Runs the exact-head suite (roadmap, verify, unit/policy, PostgreSQL integration), refuses duplicate claims, re-reads the head, and reports `REFEREE_VERIFIED`. **Never merges.** |
-| Controller | `.github/workflows/exact-head-merge.yml` | `workflow_run: completed` of ST Production House CI, PR Gate or Autonomous Merge Referee | Evaluates `merge-eligibility.mjs` against the live runs at the exact head, re-evaluates again immediately before merging, re-reads the head, merges with `--match-head-commit`, then confirms GitHub's merged state and merge commit |
+| Controller | `.github/workflows/exact-head-merge.yml` | `workflow_run: completed` of ST Production House CI, PR Gate or Autonomous Merge Referee; `pull_request_review: submitted` (approved only) | Evaluates `merge-eligibility.mjs` against the live runs at the exact head, re-evaluates again immediately before merging, enforces the owner-review gate (§2.1), re-reads the head, merges with `--match-head-commit`, then confirms GitHub's merged state and merge commit |
 
 Why the referee must not merge: GitHub's native auto-merge (`gh pr merge --auto`) obeys the
 **branch-protection required status checks**, not this repository's eligibility controller.
@@ -39,6 +39,29 @@ surfaces as a red step — or, if the step masks its own failure, not at all.
 |---|---|---|
 | Referee | `contents: read`, `pull-requests: read`, `checks: read`, `statuses: read` | read pull requests and run state; **no merge rights by design** |
 | Controller | `contents: write`, `pull-requests: write`, `actions: write` | the merge, the pull-request reads, and the post-merge `ci.yml` dispatch |
+
+### 2.1 Owner-review gate (audit H3, 2026-12-20)
+
+Green checks alone never merge a pull request. After exact-head eligibility
+passes and before the duplicate-claim check and merge, the controller requires
+**owner authorship or an owner approval review** (the owner's latest review
+state must be `APPROVED`). Pull requests touching sensitive paths — `.github/`,
+`sql/`, `docker-compose*`, `Dockerfile*`, env files, and the auth/bootstrap
+modules (`ownerAuthentication`, `src/catalog/bootstrap.js`,
+`src/catalog/server.js`) — always require that owner approval, whoever the
+author is. Otherwise the controller fails closed with `OWNER_REVIEW_REQUIRED`
+or `OWNER_REVIEW_REQUIRED_SENSITIVE_PATHS`; approving the pull request
+re-triggers the controller via `pull_request_review`. This is defence in depth,
+not a substitute for GitHub branch protection (required reviews / CODEOWNERS),
+which only the owner can enable in repository settings.
+
+CI itself runs pull-request code with a read-only token
+(`persist-credentials: false` on checkouts); the only write scope in `ci.yml`
+is the failure-comment job, which checks out nothing. AutoDev
+(`.github/workflows/autodev.yml`, audit H4) has no automatic trigger: it runs
+only on owner `workflow_dispatch` for an owner-authored `auto-code` issue,
+uses the scoped `GITHUB_TOKEN` instead of the former `AUTODEV_TOKEN` PAT, and
+pins its aider install.
 
 `tests/mergeWorkflowContract.test.js` asserts this statically: exactly one workflow file may
 contain `gh pr merge` (the controller), and it must declare `contents: write` and

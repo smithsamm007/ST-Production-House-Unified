@@ -7,8 +7,10 @@
  *     product runs without a DB server. /api/health reports storage:"demo".
  *
  * Security posture preserved from the reviewed codebase: strict body limits,
- * security headers, session auth (Bearer or HttpOnly cookie), CSRF on cookie
- * mutations, parameterized repositories, safe DTO serialization, allowlisted
+ * security headers, session auth (HttpOnly cookie for the console; bearer
+ * header still accepted for non-browser API clients but never returned in
+ * JSON), CSRF on cookie mutations, MFA assurance enforced server-side,
+ * parameterized repositories, safe DTO serialization, allowlisted
  * public error codes.
  *
  * New in this surface:
@@ -16,12 +18,15 @@
  *     production view (public channel brands; internal agent names never leave).
  *   - POST /api/productions — queue an episode production job for a channel.
  *   - GET /api/metrics — authenticated operational counters.
- *   - POST /api/auth/register is gated: open only until the first owner exists
- *     (OWNER_BOOTSTRAP_ALREADY_COMPLETED afterwards), preventing public takeover.
+ *   - First-owner bootstrap: BOOTSTRAP_OWNER_EMAIL/PASSWORD are consumed at
+ *     boot; POST /api/auth/register is open only until the first owner exists
+ *     in demo/dev, and in production additionally requires the one-time
+ *     BOOTSTRAP_OWNER_TOKEN header (disabled entirely without it).
  */
 
 import express from "express";
-import { registerOwner, loginOwner, logoutSession, validateAndRetrieveSession, generateCsrfToken, verifyCsrfToken, enrollTotpMfa, confirmTotpMfa, verifyTotpAndElevateSession, recordAuditEvent, requireOwnerRole, listAuditEvents, normalizeEmail } from "./ownerAuthentication.js";
+import { registerOwner, loginOwner, logoutSession, validateAndRetrieveSession, generateCsrfToken, verifyCsrfToken, enrollTotpMfa, confirmTotpMfa, verifyTotpAndElevateSession, recordAuditEvent, requireOwnerRole, listAuditEvents, normalizeEmail, isMfaAssuranceRequired, isPasswordOnlySessionRouteAllowed } from "./ownerAuthentication.js";
+import { bootstrapOwner } from "./bootstrap.js";
 import { OwnerRepository, SessionRepository, AgentRepository, JobRepository, PublishingRepository, EvidenceLedgerRepository, AuditRepository, configureRepositoryAdapter } from "./repositories.js";
 import { createPostgresAdapter, sanitizeError } from "../db/index.js";
 import { createDemoStorageAdapter } from "../db/demoStorageAdapter.js";
@@ -54,7 +59,7 @@ import { DirectorWorkspaceRepository } from "../catalog/directorWorkspaceReposit
 import { evaluatePublishGate, runEpisodePipeline } from "../pipeline/episodePipeline.js";
 import { generateStudioEpisodePackage } from "../pipeline/studioProductionEngine.js";
 import { localMotionEnabled } from "../pipeline/motionStage.js";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -366,6 +371,14 @@ export async function configureRuntime() {
   const { runMigrations } = await import("../db/index.js");
   await runMigrations(postgres);
 
+  // H2: consume BOOTSTRAP_OWNER_EMAIL/PASSWORD at boot, before the HTTP
+  // surface is reachable, so a fresh deployment has no unauthenticated
+  // first-owner claim window. No-op when unset; warns (without secrets) to
+  // remove the variables once an owner exists. A half-configured or invalid
+  // bootstrap fails the boot honestly instead of falling back to open
+  // registration.
+  const bootstrap = await bootstrapOwner({ adapter: postgres });
+
   ownerControlStore = new PostgresOwnerControlStore(postgres, new EvidenceLedgerRepository());
 
   // Operator-opt-in external secret-manager wiring for the OAuth boundary
@@ -403,7 +416,7 @@ export async function configureRuntime() {
     }
   }
 
-  return { storageMode, oauthSecretManager: oauthSecretManager !== null };
+  return { storageMode, oauthSecretManager: oauthSecretManager !== null, bootstrap: bootstrap.status };
 }
 
 /**
@@ -889,6 +902,27 @@ async function authenticateOwner(req, res, next) {
     req.sessionToken = token;
     req.session = session;
     req.ownerId = session.ownerId;
+    // H1: MFA is enforced here, not only in the console. A password-only
+    // session for an MFA-enabled owner may only read /api/auth/me, complete
+    // the MFA challenge, or log out; every other route is 403 until the
+    // session is elevated to high assurance.
+    if (session.mfaAssuranceLevel !== "high_assurance") {
+      const owner = await ownersRepo.findById(session.ownerId);
+      if (!owner) {
+        return res.status(401).json({ error: "AUTHENTICATION_FAILED" });
+      }
+      if (isMfaAssuranceRequired(owner, session)) {
+        let pathname = req.path || "";
+        try {
+          pathname = new URL(req.originalUrl || req.url || "", "http://internal").pathname;
+        } catch {
+          // keep req.path
+        }
+        if (!isPasswordOnlySessionRouteAllowed(req.method, pathname)) {
+          return res.status(403).json({ error: "MFA_ASSURANCE_REQUIRED" });
+        }
+      }
+    }
     next();
   } catch (err) {
     const status = /EXPIRED|REVOCATION_EPOCH/.test(err.message) || ["INVALID_SESSION_TOKEN", "SESSION_REVOKED"].includes(err.message) ? 401 : 403;
@@ -900,8 +934,10 @@ async function requireCsrf(req, res, next) {
   const mutative = ["POST", "PUT", "DELETE", "PATCH"].includes(req.method);
   if (!mutative) return next();
   const cookies = parseCookies(req.headers.cookie);
-  const authHeader = req.headers.authorization;
-  if (cookies.session_token && (!authHeader || !authHeader.toLowerCase().startsWith("bearer "))) {
+  // H6: a request carrying the ambient session cookie always needs the CSRF
+  // token. Merely adding an Authorization header must not exempt it — the
+  // exemption is only for non-browser clients that present no cookie at all.
+  if (cookies.session_token) {
     try {
       if (!req.session?.id) {
         return res.status(403).json({ error: "SESSION_ID_REQUIRED_FOR_CSRF" });
@@ -988,19 +1024,17 @@ async function forgeCsrfGuard(req, res, next) {
   }
 }
 
-function secureCookieHeader(name, value, maxAgeSeconds, req = null) {
-  const forwardedProto = String(req?.headers?.["x-forwarded-proto"] || "")
-    .split(",")[0]
-    .trim()
-    .toLowerCase();
-  const originHeader = String(req?.headers?.origin || req?.headers?.referer || "").toLowerCase();
-  const isHttps =
-    Boolean(req?.secure) || forwardedProto === "https" || originHeader.startsWith("https://");
+export function secureCookieHeader(name, value, maxAgeSeconds, req = null) {
+  // H5: SameSite=Lax unconditionally — never weakened to None. Secure comes
+  // from configuration (production / FORCE_SECURE_COOKIES) or req.secure,
+  // which Express derives from the socket and, only when trust proxy is
+  // configured, x-forwarded-proto. Origin/Referer and raw forwarded headers
+  // are spoofable and must never flip cookie attributes.
   const secure =
-    process.env.NODE_ENV === "production" || process.env.FORCE_SECURE_COOKIES === "1" || isHttps;
-  const sameSite = isHttps ? "None" : "Strict";
-  const partitioned = isHttps ? "; Partitioned" : "";
-  return `${name}=${value}; Path=/; HttpOnly; SameSite=${sameSite}; Max-Age=${maxAgeSeconds}${secure ? "; Secure" : ""}${partitioned}`;
+    process.env.NODE_ENV === "production" ||
+    process.env.FORCE_SECURE_COOKIES === "1" ||
+    req?.secure === true;
+  return `${name}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAgeSeconds}${secure ? "; Secure" : ""}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -1077,12 +1111,19 @@ async function isBootstrapAvailable() {
 }
 
 app.get("/api/health", async (req, res) => {
-  const bootstrapAvailable = await isBootstrapAvailable();
+  // H2: never advertise an unclaimed-owner window to unauthenticated
+  // callers in production. The flag is only surfaced for the local demo
+  // first-run flow, where registration is explicitly a dev/demo feature.
+  const exposeBootstrap =
+    storageMode === "demo" && process.env.NODE_ENV !== "production";
+  const bootstrapAvailable = exposeBootstrap
+    ? await isBootstrapAvailable()
+    : undefined;
   res.json({
     status: storageMode === "unconfigured" ? "degraded" : "healthy",
     storage: storageMode,
     isDemoStorage: storageMode === "demo",
-    bootstrapAvailable,
+    ...(exposeBootstrap ? { bootstrapAvailable } : {}),
     // Issue #208: truthful OAuth secret-manager wiring state (no locator,
     // no kind secrets — presence and durability class only).
     oauthSecretManager: {
@@ -1150,6 +1191,7 @@ const PUBLIC_ERROR_CODES = new Set([
   "CSRF_TOKEN_INVALID", "PASSWORD_TOO_SHORT_MUST_BE_AT_LEAST_12_CHARACTERS",
   "PASSWORD_EXCEEDS_MAX_LENGTH", "PASSWORD_IS_COMMON_OR_COMPROMISED",
   "DUPLICATE_OWNER_EMAIL_REJECTED", "EMAIL_REQUIRED",
+  "OWNER_BOOTSTRAP_REGISTRATION_DISABLED", "BOOTSTRAP_TOKEN_INVALID",
 ]);
 
 function safePayloadParse(value) {
@@ -1160,6 +1202,30 @@ function safePayloadParse(value) {
   } catch {
     return null;
   }
+}
+
+/**
+ * H2 production gate for first-owner registration. In production the
+ * endpoint is disabled unless the operator configured a one-time
+ * BOOTSTRAP_OWNER_TOKEN and the caller presents it in the
+ * `x-bootstrap-token` header (compared in constant time over hashes).
+ * The normal production path is BOOTSTRAP_OWNER_EMAIL/PASSWORD consumed at
+ * boot; this token exists only for operators who prefer manual claiming.
+ * Demo/dev keep the explicit local first-run flow.
+ */
+function productionBootstrapGate(req) {
+  if (process.env.NODE_ENV !== "production") return null;
+  const configured = process.env.BOOTSTRAP_OWNER_TOKEN;
+  if (!configured) return "OWNER_BOOTSTRAP_REGISTRATION_DISABLED";
+  const presented = req.headers["x-bootstrap-token"];
+  if (typeof presented !== "string" || presented.length === 0) {
+    return "BOOTSTRAP_TOKEN_INVALID";
+  }
+  const expectedHash = createHash("sha256").update(configured).digest();
+  const presentedHash = createHash("sha256").update(presented).digest();
+  return timingSafeEqual(expectedHash, presentedHash)
+    ? null
+    : "BOOTSTRAP_TOKEN_INVALID";
 }
 
 app.post("/api/auth/register", authLimiter, async (req, res) => {
@@ -1174,8 +1240,16 @@ app.post("/api/auth/register", authLimiter, async (req, res) => {
     if (storageMode === "unconfigured") {
       return res.status(503).json({ error: "STORAGE_NOT_CONFIGURED" });
     }
-    // First owner bootstraps openly; afterwards registration is closed to
-    // prevent public takeover of a single-owner production house.
+    const gateError = productionBootstrapGate(req);
+    if (gateError) {
+      await recordAuditEvent(null, "registration_blocked_bootstrap_gate", {
+        attemptedEmail: normalizeEmail(email),
+      });
+      return res.status(403).json({ error: gateError });
+    }
+    // First owner bootstraps (demo/dev, or production with the bootstrap
+    // token); afterwards registration is closed to prevent public takeover
+    // of a single-owner production house.
     const count = await postgres.query("SELECT count(*)::integer AS count FROM owners");
     if (Number(count.rows[0]?.count ?? 0) > 0) {
       if (await isBootstrapAvailable()) {
@@ -1204,6 +1278,7 @@ app.post("/api/auth/register", authLimiter, async (req, res) => {
             email: row.email,
             claimedPreviewBootstrap: true,
           });
+          delete process.env.BOOTSTRAP_OWNER_TOKEN;
           return res.status(201).json({
             id: row.id,
             email: row.email,
@@ -1218,6 +1293,8 @@ app.post("/api/auth/register", authLimiter, async (req, res) => {
     }
     const owner = await registerOwner(email, password, "owner");
     await recordAuditEvent(owner.id, "owner_registered", { email: owner.email });
+    // One-time token: consumed by the successful claim.
+    delete process.env.BOOTSTRAP_OWNER_TOKEN;
     return res.status(201).json({ id: owner.id, email: owner.email, role: owner.role, status: owner.status, createdAt: owner.createdAt });
   } catch (err) {
     return res.status(400).json({ error: publicError(err) });
@@ -1240,7 +1317,6 @@ app.post("/api/auth/login", authLimiter, async (req, res) => {
       status: "success",
       owner: { id: owner.id, email: owner.email, role: owner.role, status: owner.status, mfaEnabled: owner.mfaEnabled },
       csrfToken,
-      bearerToken: session.token,
       session: {
         id: session.session.id,
         mfaAssuranceLevel: session.session.mfaAssuranceLevel,
@@ -1277,7 +1353,9 @@ app.get("/api/auth/me", authenticateOwner, async (req, res) => {
       status: owner.status,
       mfaEnabled: owner.mfaEnabled,
       csrfToken,
-      session: req.session?.id ? { id: req.session.id } : null,
+      session: req.session?.id
+        ? { id: req.session.id, mfaAssuranceLevel: req.session.mfaAssuranceLevel }
+        : null,
     });
   } catch (err) {
     logInternalError("OWNER_LOOKUP_FAILED", err);
@@ -1341,10 +1419,11 @@ app.post("/api/auth/mfa/verify", authenticateOwner, requireCsrf, async (req, res
     const { totpCode } = req.body;
     if (!totpCode) return res.status(400).json({ error: "TOTP_CODE_REQUIRED" });
     const elevated = await verifyTotpAndElevateSession(req.ownerId, req.sessionToken, totpCode);
+    const csrfToken = await generateCsrfToken(elevated.session.id);
     res.setHeader("Set-Cookie", secureCookieHeader("session_token", elevated.token, 86400, req));
     return res.json({
       status: "success",
-      bearerToken: elevated.token,
+      csrfToken,
       session: {
         id: elevated.session.id,
         mfaAssuranceLevel: elevated.session.mfaAssuranceLevel,

@@ -12,7 +12,7 @@ const { default: app, configureRuntime, seedDemoData } = await import("../src/ca
 await configureRuntime();
 await seedDemoData();
 
-test("preview demo storage exposes bootstrapAvailable=true until claimed, validates passwords, and issues iframe-safe session auth", async () => {
+test("preview demo storage exposes bootstrapAvailable=true until claimed, validates passwords, and issues cookie-only session auth", async () => {
   const before = await request(app).get("/api/health").expect(200);
   assert.equal(before.body.storage, "demo");
   assert.equal(before.body.bootstrapAvailable, true);
@@ -46,30 +46,35 @@ test("preview demo storage exposes bootstrapAvailable=true until claimed, valida
 
   assert.equal(login.body.owner.email, "owner-claim@stph.test");
   assert.equal(typeof login.body.csrfToken, "string");
-  assert.equal(typeof login.body.bearerToken, "string");
+  // H6: the session token is never returned in JSON.
+  assert.equal("bearerToken" in login.body, false);
 
   const cookieHeader = login.headers["set-cookie"]?.[0] ?? "";
-  assert.match(cookieHeader, /SameSite=None/);
-  assert.match(cookieHeader, /Secure/);
-  assert.match(cookieHeader, /Partitioned/);
+  // H5: SameSite=Lax unconditionally; a spoofed https Origin must not flip
+  // the cookie to SameSite=None/Partitioned or force Secure outside prod.
+  assert.match(cookieHeader, /HttpOnly/);
+  assert.match(cookieHeader, /SameSite=Lax/);
+  assert.doesNotMatch(cookieHeader, /SameSite=None/);
+  assert.doesNotMatch(cookieHeader, /Partitioned/);
+  assert.doesNotMatch(cookieHeader, /; Secure/);
+  const sessionCookie = cookieHeader.split(";")[0];
 
-  // Works purely with in-memory Bearer token when third-party cookies are blocked in an iframe
   const me = await request(app)
     .get("/api/auth/me")
-    .set("Authorization", `Bearer ${login.body.bearerToken}`)
+    .set("Cookie", sessionCookie)
     .expect(200);
   assert.equal(me.body.email, "owner-claim@stph.test");
 
   // Seeded channels & 50 Directors stay intact under the claimed Owner
   const channels = await request(app)
     .get("/api/channels")
-    .set("Authorization", `Bearer ${login.body.bearerToken}`)
+    .set("Cookie", sessionCookie)
     .expect(200);
   assert.ok(Array.isArray(channels.body.channels) && channels.body.channels.length >= 4);
 
   const agents = await request(app)
     .get("/api/agents")
-    .set("Authorization", `Bearer ${login.body.bearerToken}`)
+    .set("Cookie", sessionCookie)
     .expect(200);
   assert.equal(agents.body.length, 50);
 });

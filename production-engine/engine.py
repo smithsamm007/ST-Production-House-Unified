@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+"""STPH production engine prototype: 50-director registry, job queue (SQLite),
+round-robin scheduler (6 eps/week), pipeline runner (panels manifest -> voice -> ffmpeg assembly -> QC).
+Local only. No publishing, no network."""
+import json, os, sqlite3, subprocess, sys, hashlib, datetime
+ROOT=os.path.dirname(os.path.abspath(__file__))
+DB=os.path.join(ROOT,"jobs","queue.db")
+# internal, public brand, niche/language, art, palette, camera, characters, voices, bgm/sfx
+BLUEPRINT=[
+("JARVIS","Midnight Horror Studios","Hindi/Hinglish horror thriller suspense","2D webtoon illustrated horror panels, animated","teal night + warm torch, blue fog","slow push-in, punch-in reaction, dutch tilt at twist, silence-before-scare","consistent original cast, expressive fear faces, ghost shadow/back only","deep Hindi narrator, trembling female lead, panicked male relief, ghost whisper echo","sparse drone/hum, bell audio logo, payal/ECG/creak, no repetitive beat"),
+("AI NEWS","AI News Daily","Hindi/English AI and technology news","clean motion-graphic newsroom, 3D product renders","electric blue/white","fast cuts, data zooms, lower-third explainers","anchor avatar + robot mascot","crisp bilingual anchor","synth pulse, notification chimes"),
+("COSMOS","Cosmos","Hindi space science astronomy","photoreal CGI space, nebula vistas","deep black, violet, star white","slow orbital dolly, scale zooms","astronaut silhouette narrator","calm deep narrator","ambient pads, sub rumble"),
+("NEWTON","Newton Bharat","Hindi Indian current affairs opportunities","documentary illustrated explainer","saffron/white/green muted","map zooms, street-level pans","citizen characters","energetic Hindi explainer","news strings, dholak light"),
+("AADI","Aadi Discoveries","Hindi global research discoveries","cinematic nature/documentary illustration","earth greens, ocean blue","aerial sweeps, macro push-ins","explorer host","curious narrator","world percussion, nature ambience"),
+("TECH MASTER","Tech Master","Hindi technology education","isometric tech illustration, screen demos","dark grey, cyan accents","screen zoom, diagram builds","engineer host avatar","friendly teacher","lo-fi tech beat, UI clicks"),
+("LAKME","Lakme Katha","Hindi Indian mythology","painterly epic illustration, miniature-art inspired","gold, maroon, temple lamp","epic wide, slow divine push-in","deity/hero consistent designs, respectful","resonant katha narrator","tanpura, conch, temple bell, veena motif"),
+("SHERLOCK","Sherlock Files","Hindi crime mystery investigation","noir comic panels","monochrome + red accent","clue ECU, interrogation two-shot","detective + sidekick","dry detective, nervous witness","jazz noir piano, rain, typewriter"),
+("CHRONOS","Chronos History","Hindi history","sepia archival illustration, map animation","sepia, parchment, ink","timeline pans, battlefield wide","historical figures stylized","authoritative narrator","orchestral strings, war drums sparse"),
+("BUTTERFLY","Butterfly Love","Hindi romance emotional","soft shoujo/webtoon romance","pastel pink, golden hour","slow close-ups, bokeh pans","romantic leads consistent","soft female + warm male","piano, strings, rain ambience")]
+EXTRA_NAMES=["ORION","VEGA","ATLAS","NOVA","ECHO","ONYX","ZEPHYR","QUARTZ","LOTUS","PEACOCK","TIGER","MONSOON","SAHARA","HIMALAYA","GANGA","YAMUNA","KAVERI","NARMADA","BRAHMAPUTRA","INDUS","ARYA","KARMA","DHARMA","MOKSHA","SHAKTI","RUDRA","AGNI","VAYU","VARUN","SURYA","CHANDRA","TARA","NAKSHATRA","GRAHA","KETU","RAHU","SHANI","MANGAL","BUDH","GURU"]
+ART=["watercolor storybook","flat vector explainer","3D clay render","retro comic halftone","ink wash sumi-e","pixel-art adventure","paper-cut collage","stained-glass illustration","chalkboard sketch","neon cyberpunk anime"]
+PAL=["indigo/gold","mint/cream","coral/navy","olive/rust","lavender/silver","turquoise/sand","crimson/charcoal","sky/white","amber/brown","magenta/teal"]
+
+def registry():
+    dirs=[]
+    for i in range(1,51):
+        if i<=len(BLUEPRINT):
+            name,brand,niche,art,pal,cam,chars,voices,bgm=BLUEPRINT[i-1]
+        else:
+            j=i-11;name=EXTRA_NAMES[j];brand=f"{name.title()} Studios (placeholder, owner to rename)"
+            niche="reserved niche TBD by owner";art=ART[j%len(ART)]+f" variant {j//len(ART)+1}"
+            pal=PAL[j%len(PAL)];cam=f"signature camera grammar TBD, preset {j%5+1}: push-in/pan/ECU rotation"
+            chars="original consistent cast TBD at activation";voices="voice cast TBD at activation"
+            bgm="BGM/SFX signature TBD at activation, sparse original score rule"
+        dirs.append({"slot":i,"agent_id":f"agent-{i:02d}","internal_name":name,
+          "public_brand":brand,"niche_language":niche,"status":"active" if i==1 else "reserved",
+          "visual_style":{"art_style":art,"palette":pal,"camera_grammar":cam,"character_design_rules":chars},
+          "voice_cast":voices,"bgm_sfx_signature":bgm,
+          "pipeline":"jarvis-replica-v1 (shared workers; style is config, not code)",
+          "schedule_slot":f"rotation day {((i-1)%6)+1} of 6/week cycle" if i>1 else "paused/manual, Episode 1 first",
+          "owner_approval_required":True,
+          "destinations":["youtube","youtube_shorts","instagram","facebook","snapchat","bilibili"],
+          "episode_minutes":[30,40,50],"package":"1 main + 2 shorts/reels + 1 brand reel"})
+    return {"directors":dirs,"capacity":50,"active":1,"distinct_visual_styles":len({d['visual_style']['art_style'] for d in dirs})}
+
+def db():
+    os.makedirs(os.path.dirname(DB),exist_ok=True)
+    c=sqlite3.connect(DB);c.row_factory=sqlite3.Row
+    c.execute("""CREATE TABLE IF NOT EXISTS jobs(id INTEGER PRIMARY KEY,episode_id TEXT UNIQUE,
+      director_slot INT,title TEXT,state TEXT,script_path TEXT,output_path TEXT,qc TEXT,retries INT DEFAULT 0,
+      created TEXT,updated TEXT)""");c.commit();return c
+
+def enqueue(episode_id,slot,title,script_path):
+    c=db();now=datetime.datetime.now(datetime.timezone.utc).isoformat()
+    c.execute("INSERT OR REPLACE INTO jobs(episode_id,director_slot,title,state,script_path,created,updated) VALUES(?,?,?,?,?,?,?)",
+      (episode_id,slot,title,"queued",script_path,now,now));c.commit();c.close()
+
+def rotation(active_slots,episodes_per_week=6,weeks=1):
+    """Fair round-robin: each active director gets floor/ceil share; JARVIS first."""
+    if not active_slots:return []
+    plan=[];idx=0
+    for w in range(weeks):
+        for d in range(episodes_per_week):
+            plan.append({"week":w+1,"day":d+1,"director_slot":active_slots[idx%len(active_slots)]});idx+=1
+    return plan
+
+def probe(path):
+    out=subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-show_entries","stream=codec_type,width,height","-of","json",path],text=True)
+    return json.loads(out)
+
+def run_job(episode_id):
+    c=db();row=c.execute("SELECT * FROM jobs WHERE episode_id=?",(episode_id,)).fetchone()
+    if not row:raise SystemExit(f"job {episode_id} not found")
+    script=json.load(open(row["script_path"]));lines=script["lines"]
+    outdir=os.path.join(ROOT,"out",episode_id);os.makedirs(outdir,exist_ok=True)
+    # panels manifest
+    manifest={"episode_id":episode_id,"panels":[{"line":i,"panel":l["panel"],"speaker":l["speaker"],"text":l["text"]} for i,l in enumerate(lines)]}
+    json.dump(manifest,open(os.path.join(outdir,"panels-manifest.json"),"w"),indent=1)
+    # assembly: each panel image + voice line, 1280x720, zoompan motion
+    segs=[]
+    for i,l in enumerate(lines):
+        seg=os.path.join(outdir,f"seg{i:02d}.mp4");segs.append(seg)
+        dur=float(probe(l["voice"])["format"]["duration"])+0.6
+        subprocess.run(["ffmpeg","-y","-v","error","-loop","1","-i",l["panel"],"-i",l["voice"],
+          "-filter_complex",f"[0:v]scale=1408:792,zoompan=z='min(zoom+0.0008,1.12)':d={int(dur*24)}:s=1280x720:fps=24,format=yuv420p[v]",
+          "-map","[v]","-map","1:a","-t",str(dur),"-c:v","libx264","-preset","veryfast","-c:a","aac","-shortest",seg],check=True)
+    concat=os.path.join(outdir,"concat.txt");open(concat,"w").write("".join(f"file '{s}'\n" for s in segs))
+    master=os.path.join(outdir,"master.mp4")
+    subprocess.run(["ffmpeg","-y","-v","error","-f","concat","-safe","0","-i",concat,"-c","copy",master],check=True)
+    # QC
+    p=probe(master);dur=float(p["format"]["duration"])
+    v=[s for s in p["streams"] if s["codec_type"]=="video"][0]
+    a=[s for s in p["streams"] if s["codec_type"]=="audio"]
+    vol=subprocess.run(["ffmpeg","-i",master,"-af","volumedetect","-f","null","-"],capture_output=True,text=True).stderr
+    mean=[x for x in vol.splitlines() if "mean_volume" in x]
+    qc={"duration_s":round(dur,2),"width":v["width"],"height":v["height"],"audio_streams":len(a),
+        "mean_volume":mean[0].split(":")[-1].strip() if mean else None,
+        "sha256":hashlib.sha256(open(master,"rb").read()).hexdigest(),
+        "pass":bool(abs(dur-script.get("target_duration_s",60))<=15 and v["width"]==1280 and a)}
+    json.dump(qc,open(os.path.join(outdir,"qc.json"),"w"),indent=1)
+    state="awaiting_approval" if qc["pass"] else "failed"
+    c.execute("UPDATE jobs SET state=?,output_path=?,qc=?,updated=? WHERE episode_id=?",
+      (state,master,json.dumps(qc),datetime.datetime.now(datetime.timezone.utc).isoformat(),episode_id));c.commit();c.close()
+    return qc
+
+def status():
+    c=db();rows=[dict(r) for r in c.execute("SELECT episode_id,director_slot,title,state,output_path FROM jobs")];c.close()
+    reg=registry()
+    return {"directors_capacity":50,"active_directors":reg["active"],"jobs":rows,
+            "rotation_6_per_week_active_only":rotation([1]),"rotation_if_10_active":rotation(list(range(1,11)))}
+
+if __name__=="__main__":
+    cmd=sys.argv[1] if len(sys.argv)>1 else "status"
+    if cmd=="registry":
+        p=os.path.join(ROOT,"config","directors.json");os.makedirs(os.path.dirname(p),exist_ok=True)
+        json.dump(registry(),open(p,"w"),indent=1);print(p)
+    elif cmd=="enqueue":enqueue(sys.argv[2],int(sys.argv[3]),sys.argv[4],sys.argv[5]);print("queued",sys.argv[2])
+    elif cmd=="run":print(json.dumps(run_job(sys.argv[2]),indent=1))
+    elif cmd=="status":print(json.dumps(status(),indent=1))

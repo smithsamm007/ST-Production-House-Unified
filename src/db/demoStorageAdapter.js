@@ -227,7 +227,7 @@ export class DemoStorageAdapter {
     // (`enforcesPostgresRls === false`). Record each statement honestly so
     // migrations 038–040 can run in demo mode without weakening PostgreSQL
     // migrations or suppressing arbitrary unsupported SQL.
-    if (/^(?:DROP|CREATE)\s+POLICY\b/is.test(execSql) || /^(?:GRANT|REVOKE)\b/is.test(execSql)) {
+    if (/^(?:DROP|CREATE)\s+POLICY\b/is.test(execSql) || /^(?:GRANT|REVOKE)\b/is.test(execSql) || /^ALTER\s+(?:ROLE|DEFAULT\s+PRIVILEGES)\b/is.test(execSql)) {
       this.unappliedPostgresOnlySecurityStatements.push(execSql.slice(0, 120));
       return { rows: [], rowCount: 0 };
     }

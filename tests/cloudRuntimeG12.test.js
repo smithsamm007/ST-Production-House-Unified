@@ -380,6 +380,6 @@ test("G12 Option A Deployment Readiness: internal Vault DNS gate, Compose wiring
       `CLOUD_RUNTIME_G12.md must not reference stale identifier ${staleIdentifier}`
     );
   }
-  assert.ok(g12Doc.includes("sql/001..049"));
+  assert.ok(g12Doc.includes("sql/001..050"));
   assert.ok(g12Doc.includes("instance_id, control_plane_ready, database_healthy, object_storage_status"));
 });
