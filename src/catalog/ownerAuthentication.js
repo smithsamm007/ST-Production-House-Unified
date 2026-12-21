@@ -417,7 +417,10 @@ export async function changePassword(ownerId, oldPassword, newPassword, sessionT
 
   await recordAuditEvent(ownerId, "password_changed", {});
 
-  const newSession = await createSessionToken(ownerId, owner.mfaEnabled ? "high_assurance" : "password_only");
+  // Reaching a password change already required a fully-assured session
+  // (password-only MFA sessions are confined by authenticateOwner), so the
+  // rotated session keeps high assurance whether or not MFA is enabled.
+  const newSession = await createSessionToken(ownerId, "high_assurance");
   return newSession;
 }
 
@@ -647,6 +650,36 @@ export async function requireMfaAssurance(sessionToken) {
     throw new Error("MFA_ASSURANCE_REQUIRED");
   }
   return true;
+}
+
+/**
+ * H1: a session minted from the password alone for an MFA-enabled owner must
+ * not reach the general API. `mfaEnabled` is normalised because storage
+ * adapters may surface the boolean as `true` or `1`.
+ */
+export function isMfaAssuranceRequired(owner, session) {
+  const mfaEnabled = owner?.mfaEnabled === true || owner?.mfaEnabled === 1;
+  return mfaEnabled && session?.mfaAssuranceLevel !== "high_assurance";
+}
+
+/**
+ * The only routes a password-only (MFA-pending) session may use: read its own
+ * identity, complete the TOTP challenge (or confirm a pending enrolment whose
+ * secret was issued before MFA was enabled — enrolment itself stays closed,
+ * so a password-only caller cannot enrol a new authenticator), and log out.
+ */
+const PASSWORD_ONLY_ALLOWED_ROUTES = new Set([
+  "GET /api/auth/me",
+  "POST /api/auth/mfa/verify",
+  "POST /api/auth/mfa/confirm",
+  "POST /api/auth/logout",
+]);
+
+export function isPasswordOnlySessionRouteAllowed(method, pathname) {
+  const normalizedPath = String(pathname || "").replace(/\/+$/, "") || "/";
+  return PASSWORD_ONLY_ALLOWED_ROUTES.has(
+    `${String(method || "").toUpperCase()} ${normalizedPath}`
+  );
 }
 
 export async function requireOwnerRole(ownerId, requiredRole = "owner") {

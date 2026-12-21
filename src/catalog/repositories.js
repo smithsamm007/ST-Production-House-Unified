@@ -277,7 +277,7 @@ export class MfaRepository {
   }
 
   async findConfirmedTotpEnrollment(ownerId) {
-    const res = await query("SELECT * FROM owner_totp_enrollments WHERE owner_id = $1 AND is_confirmed = true;", [ownerId]);
+    const res = await query("SELECT * FROM owner_totp_enrollments WHERE owner_id = $1 AND is_confirmed = $2;", [ownerId, true]);
     if (!res.rows[0]) return null;
     return res.rows[0];
   }
@@ -286,22 +286,22 @@ export class MfaRepository {
     await transaction(async (client) => {
       const enrollment = await client.query(
         `UPDATE owner_totp_enrollments
-         SET is_confirmed = true, last_used_step = $3, updated_at = now()
-         WHERE id = $1 AND owner_id = $2 AND is_confirmed = false RETURNING id;`,
-        [id, ownerId, usedStep]
+         SET is_confirmed = $4, last_used_step = $3, updated_at = now()
+         WHERE id = $1 AND owner_id = $2 AND is_confirmed = $5 RETURNING id;`,
+        [id, ownerId, usedStep, true, false]
       );
       if (enrollment.rowCount !== 1) throw new Error("MFA_ENROLLMENT_NOT_FOUND");
-      await client.query("UPDATE owners SET mfa_enabled = true, status = 'authenticated', updated_at = now() WHERE id = $1;", [ownerId]);
+      await client.query("UPDATE owners SET mfa_enabled = $2, status = 'authenticated', updated_at = now() WHERE id = $1;", [ownerId, true]);
     });
   }
 
   async consumeTotpStep(id, ownerId, usedStep) {
     const result = await query(
       `UPDATE owner_totp_enrollments SET last_used_step = $3, updated_at = now()
-       WHERE id = $1 AND owner_id = $2 AND is_confirmed = true
+       WHERE id = $1 AND owner_id = $2 AND is_confirmed = $4
          AND (last_used_step IS NULL OR last_used_step < $3)
        RETURNING id;`,
-      [id, ownerId, usedStep]
+      [id, ownerId, usedStep, true]
     );
     return result.rowCount === 1;
   }

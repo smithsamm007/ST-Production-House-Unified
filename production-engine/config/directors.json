@@ -1,0 +1,2097 @@
+{
+ "directors": [
+  {
+   "slot": 1,
+   "agent_id": "agent-01",
+   "internal_name": "JARVIS",
+   "public_brand": "Midnight Horror Studios",
+   "niche_language": "Hindi/Hinglish horror thriller suspense",
+   "status": "active",
+   "visual_style": {
+    "art_style": "Indian Shinkai Horror: hyper-detailed original anime backgrounds of Indian locations at midnight, beautiful moonlight/streetlight/diya light, dramatic dark-blue-purple night sky with blood-orange moon and monsoon clouds, fog and wet reflections, expressive original Indian characters",
+    "palette": "Midnight Blue #0A0A1F, Fog Grey, Diya Orange #FF6B00, Blood Red #8B0000, Moonlight Silver; no bright daylight",
+    "camera_grammar": "slow zoom-in, low angle, POV from behind, lens flare from streetlight, film grain, punch-in reaction close-up, dutch tilt at the twist, silence-before-scare",
+    "character_design_rules": "original Indian characters, simple clean design, big expressive eyes, scared emotional expression, Indian clothes: kurta, saree, school uniform or hoodie; same face and outfit in every panel (locked continuity); ghost as shadow/back or hair-covered figure only",
+    "style_id": "indian-shinkai-horror",
+    "grading": {
+     "look": "dark cinematic teal + orange",
+     "contrast": "high",
+     "vignette_percent": 20,
+     "saturation": "muted except diya orange and blood red",
+     "ffmpeg": "eq=contrast=1.15:saturation=0.9,colorbalance=rs=-0.08:bs=0.12:rh=0.10:bh=-0.08,vignette=PI/5"
+    },
+    "locations": {
+     "Mumbai": [
+      "old chawl corridor at midnight",
+      "empty local train station at midnight",
+      "Marine Drive in fog",
+      "abandoned textile mill"
+     ],
+     "Delhi": [
+      "foggy winter night street",
+      "old haveli courtyard",
+      "empty metro station",
+      "Lodhi Garden at night"
+     ],
+     "Kolkata": [
+      "yellow tram at night in fog",
+      "Howrah Bridge in fog",
+      "old colonial house",
+      "Victoria Memorial in rain"
+     ],
+     "Varanasi": [
+      "ghats at 3 AM in Ganga fog",
+      "burning ghat diyas",
+      "narrow old galis at midnight"
+     ],
+     "Village": [
+      "banyan tree in fog",
+      "old village well",
+      "mustard fields in fog",
+      "village school at night",
+      "haunted kothi"
+     ],
+     "Hill": [
+      "Shimla misty road",
+      "Mussoorie pine forest road",
+      "old hill church in mist"
+     ]
+    },
+    "thumbnail_formula": "dramatic night sky (dark blue/purple, blood-orange moon, monsoon clouds) + one Indian horror location + one scared original Indian character in foreground + glowing eyes in fog behind + bold Hindi title space, no readable gibberish text"
+   },
+   "voice_cast": "deep Hindi narrator, trembling female lead, panicked male relief, ghost whisper echo",
+   "bgm_sfx_signature": "slow Indian horror score, original: bansuri flute, soft tabla, low drone, distant temple bell, rain sound, long silences before scares; sparse, NO repetitive beat, no doom-doom + bell audio logo, payal/ECG/creak",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "Mon/Wed/Fri publish, 3 episodes/week (locked 2026-12-21)",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    15,
+    20,
+    30
+   ],
+   "package": "1 main episode (15-30 min, ~20 avg) + 2 Shorts/Reels + 1 brand/affiliate Reel",
+   "locked_format": {
+    "director": "JARVIS",
+    "episodes_per_week": 3,
+    "publish_weekdays": [
+     "Monday",
+     "Wednesday",
+     "Friday"
+    ],
+    "episode_minutes_min": 15,
+    "episode_minutes_max": 30,
+    "episode_minutes_target_avg": 20,
+    "package": "1 main episode + 2 Shorts/Reels + 1 brand/affiliate Reel",
+    "shorts_reels_per_episode": 2,
+    "brand_reels_per_episode": 1,
+    "provider_stack": "multi-model (4-5 free-tier + 3 open-source per stage, auto-failover)",
+    "scope": "JARVIS-only; slots 02-50 reserved",
+    "cost_policy": "zero-cost",
+    "owner_approval_before_publish": true,
+    "locked_on": "2026-12-21"
+   },
+   "activation_rank": 0,
+   "activation_note": "active (JARVIS proof/earning gate before Director 2)"
+  },
+  {
+   "slot": 2,
+   "agent_id": "agent-02",
+   "internal_name": "AI NEWS",
+   "public_brand": "AI News Daily",
+   "niche_language": "Hindi/English AI and technology news",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "clean motion-graphic newsroom, 3D product renders",
+    "palette": "electric blue/white",
+    "camera_grammar": "fast cuts, data zooms, lower-third explainers",
+    "character_design_rules": "anchor avatar + robot mascot",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "crisp bilingual anchor",
+   "bgm_sfx_signature": "synth pulse, notification chimes",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 1,
+   "activation_note": "reserved; activation #1 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 3,
+   "agent_id": "agent-03",
+   "internal_name": "COSMOS",
+   "public_brand": "Cosmos",
+   "niche_language": "Hindi space science astronomy",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "photoreal CGI space, nebula vistas",
+    "palette": "deep black, violet, star white",
+    "camera_grammar": "slow orbital dolly, scale zooms",
+    "character_design_rules": "astronaut silhouette narrator",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "calm deep narrator",
+   "bgm_sfx_signature": "ambient pads, sub rumble",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 2,
+   "activation_note": "reserved; activation #2 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 4,
+   "agent_id": "agent-04",
+   "internal_name": "NEWTON",
+   "public_brand": "Newton Bharat",
+   "niche_language": "Hindi Indian current affairs opportunities",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "documentary illustrated explainer",
+    "palette": "saffron/white/green muted",
+    "camera_grammar": "map zooms, street-level pans",
+    "character_design_rules": "citizen characters",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "energetic Hindi explainer",
+   "bgm_sfx_signature": "news strings, dholak light",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 3,
+   "activation_note": "reserved; activation #3 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 5,
+   "agent_id": "agent-05",
+   "internal_name": "AADI",
+   "public_brand": "Aadi Discoveries",
+   "niche_language": "Hindi global research discoveries",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "cinematic nature/documentary illustration",
+    "palette": "earth greens, ocean blue",
+    "camera_grammar": "aerial sweeps, macro push-ins",
+    "character_design_rules": "explorer host",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "curious narrator",
+   "bgm_sfx_signature": "world percussion, nature ambience",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 8,
+   "activation_note": "reserved; activation #8 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 6,
+   "agent_id": "agent-06",
+   "internal_name": "TECH MASTER",
+   "public_brand": "Tech Master",
+   "niche_language": "Hindi technology education",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "isometric tech illustration, screen demos",
+    "palette": "dark grey, cyan accents",
+    "camera_grammar": "screen zoom, diagram builds",
+    "character_design_rules": "engineer host avatar",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "friendly teacher",
+   "bgm_sfx_signature": "lo-fi tech beat, UI clicks",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 4,
+   "activation_note": "reserved; activation #4 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 7,
+   "agent_id": "agent-07",
+   "internal_name": "LAKME",
+   "public_brand": "Lakme Katha",
+   "niche_language": "Hindi Indian mythology",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "painterly epic illustration, miniature-art inspired",
+    "palette": "gold, maroon, temple lamp",
+    "camera_grammar": "epic wide, slow divine push-in",
+    "character_design_rules": "deity/hero consistent designs, respectful",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "resonant katha narrator",
+   "bgm_sfx_signature": "tanpura, conch, temple bell, veena motif",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 5,
+   "activation_note": "reserved; activation #5 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 8,
+   "agent_id": "agent-08",
+   "internal_name": "SHERLOCK",
+   "public_brand": "Sherlock Files",
+   "niche_language": "Hindi crime mystery investigation",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "noir comic panels",
+    "palette": "monochrome + red accent",
+    "camera_grammar": "clue ECU, interrogation two-shot",
+    "character_design_rules": "detective + sidekick",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "dry detective, nervous witness",
+   "bgm_sfx_signature": "jazz noir piano, rain, typewriter",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 6,
+   "activation_note": "reserved; activation #6 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 9,
+   "agent_id": "agent-09",
+   "internal_name": "CHRONOS",
+   "public_brand": "Chronos History",
+   "niche_language": "Hindi history",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "sepia archival illustration, map animation",
+    "palette": "sepia, parchment, ink",
+    "camera_grammar": "timeline pans, battlefield wide",
+    "character_design_rules": "historical figures stylized",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "authoritative narrator",
+   "bgm_sfx_signature": "orchestral strings, war drums sparse",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 7,
+   "activation_note": "reserved; activation #7 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 10,
+   "agent_id": "agent-10",
+   "internal_name": "BUTTERFLY",
+   "public_brand": "Butterfly Love",
+   "niche_language": "Hindi romance emotional",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "soft shoujo/webtoon romance",
+    "palette": "pastel pink, golden hour",
+    "camera_grammar": "slow close-ups, bokeh pans",
+    "character_design_rules": "romantic leads consistent",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "soft female + warm male",
+   "bgm_sfx_signature": "piano, strings, rain ambience",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 9,
+   "activation_note": "reserved; activation #9 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 11,
+   "agent_id": "agent-11",
+   "internal_name": "ORION",
+   "public_brand": "Orion Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "watercolor storybook variant 1",
+    "palette": "indigo/gold",
+    "camera_grammar": "signature camera grammar TBD, preset 1: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 10,
+   "activation_note": "reserved; activation #10 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 12,
+   "agent_id": "agent-12",
+   "internal_name": "VEGA",
+   "public_brand": "Vega Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "flat vector explainer variant 1",
+    "palette": "mint/cream",
+    "camera_grammar": "signature camera grammar TBD, preset 2: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 11,
+   "activation_note": "reserved; activation #11 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 13,
+   "agent_id": "agent-13",
+   "internal_name": "ATLAS",
+   "public_brand": "Atlas Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "3D clay render variant 1",
+    "palette": "coral/navy",
+    "camera_grammar": "signature camera grammar TBD, preset 3: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 12,
+   "activation_note": "reserved; activation #12 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 14,
+   "agent_id": "agent-14",
+   "internal_name": "NOVA",
+   "public_brand": "Nova Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "retro comic halftone variant 1",
+    "palette": "olive/rust",
+    "camera_grammar": "signature camera grammar TBD, preset 4: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 13,
+   "activation_note": "reserved; activation #13 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 15,
+   "agent_id": "agent-15",
+   "internal_name": "ECHO",
+   "public_brand": "Echo Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "ink wash sumi-e variant 1",
+    "palette": "lavender/silver",
+    "camera_grammar": "signature camera grammar TBD, preset 5: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 14,
+   "activation_note": "reserved; activation #14 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 16,
+   "agent_id": "agent-16",
+   "internal_name": "ONYX",
+   "public_brand": "Onyx Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "pixel-art adventure variant 1",
+    "palette": "turquoise/sand",
+    "camera_grammar": "signature camera grammar TBD, preset 1: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 15,
+   "activation_note": "reserved; activation #15 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 17,
+   "agent_id": "agent-17",
+   "internal_name": "ZEPHYR",
+   "public_brand": "Zephyr Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "paper-cut collage variant 1",
+    "palette": "crimson/charcoal",
+    "camera_grammar": "signature camera grammar TBD, preset 2: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 16,
+   "activation_note": "reserved; activation #16 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 18,
+   "agent_id": "agent-18",
+   "internal_name": "QUARTZ",
+   "public_brand": "Quartz Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "stained-glass illustration variant 1",
+    "palette": "sky/white",
+    "camera_grammar": "signature camera grammar TBD, preset 3: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 17,
+   "activation_note": "reserved; activation #17 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 19,
+   "agent_id": "agent-19",
+   "internal_name": "LOTUS",
+   "public_brand": "Lotus Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "chalkboard sketch variant 1",
+    "palette": "amber/brown",
+    "camera_grammar": "signature camera grammar TBD, preset 4: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 18,
+   "activation_note": "reserved; activation #18 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 20,
+   "agent_id": "agent-20",
+   "internal_name": "PEACOCK",
+   "public_brand": "Peacock Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "neon cyberpunk anime variant 1",
+    "palette": "magenta/teal",
+    "camera_grammar": "signature camera grammar TBD, preset 5: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 19,
+   "activation_note": "reserved; activation #19 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 21,
+   "agent_id": "agent-21",
+   "internal_name": "TIGER",
+   "public_brand": "Tiger Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "watercolor storybook variant 2",
+    "palette": "indigo/gold",
+    "camera_grammar": "signature camera grammar TBD, preset 1: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 20,
+   "activation_note": "reserved; activation #20 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 22,
+   "agent_id": "agent-22",
+   "internal_name": "MONSOON",
+   "public_brand": "Monsoon Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "flat vector explainer variant 2",
+    "palette": "mint/cream",
+    "camera_grammar": "signature camera grammar TBD, preset 2: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 21,
+   "activation_note": "reserved; activation #21 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 23,
+   "agent_id": "agent-23",
+   "internal_name": "SAHARA",
+   "public_brand": "Sahara Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "3D clay render variant 2",
+    "palette": "coral/navy",
+    "camera_grammar": "signature camera grammar TBD, preset 3: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 22,
+   "activation_note": "reserved; activation #22 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 24,
+   "agent_id": "agent-24",
+   "internal_name": "HIMALAYA",
+   "public_brand": "Himalaya Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "retro comic halftone variant 2",
+    "palette": "olive/rust",
+    "camera_grammar": "signature camera grammar TBD, preset 4: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 23,
+   "activation_note": "reserved; activation #23 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 25,
+   "agent_id": "agent-25",
+   "internal_name": "GANGA",
+   "public_brand": "Ganga Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "ink wash sumi-e variant 2",
+    "palette": "lavender/silver",
+    "camera_grammar": "signature camera grammar TBD, preset 5: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 24,
+   "activation_note": "reserved; activation #24 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 26,
+   "agent_id": "agent-26",
+   "internal_name": "YAMUNA",
+   "public_brand": "Yamuna Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "pixel-art adventure variant 2",
+    "palette": "turquoise/sand",
+    "camera_grammar": "signature camera grammar TBD, preset 1: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 25,
+   "activation_note": "reserved; activation #25 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 27,
+   "agent_id": "agent-27",
+   "internal_name": "KAVERI",
+   "public_brand": "Kaveri Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "paper-cut collage variant 2",
+    "palette": "crimson/charcoal",
+    "camera_grammar": "signature camera grammar TBD, preset 2: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 26,
+   "activation_note": "reserved; activation #26 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 28,
+   "agent_id": "agent-28",
+   "internal_name": "NARMADA",
+   "public_brand": "Narmada Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "stained-glass illustration variant 2",
+    "palette": "sky/white",
+    "camera_grammar": "signature camera grammar TBD, preset 3: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 27,
+   "activation_note": "reserved; activation #27 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 29,
+   "agent_id": "agent-29",
+   "internal_name": "BRAHMAPUTRA",
+   "public_brand": "Brahmaputra Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "chalkboard sketch variant 2",
+    "palette": "amber/brown",
+    "camera_grammar": "signature camera grammar TBD, preset 4: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 28,
+   "activation_note": "reserved; activation #28 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 30,
+   "agent_id": "agent-30",
+   "internal_name": "INDUS",
+   "public_brand": "Indus Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "neon cyberpunk anime variant 2",
+    "palette": "magenta/teal",
+    "camera_grammar": "signature camera grammar TBD, preset 5: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 29,
+   "activation_note": "reserved; activation #29 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 31,
+   "agent_id": "agent-31",
+   "internal_name": "ARYA",
+   "public_brand": "Arya Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "watercolor storybook variant 3",
+    "palette": "indigo/gold",
+    "camera_grammar": "signature camera grammar TBD, preset 1: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 30,
+   "activation_note": "reserved; activation #30 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 32,
+   "agent_id": "agent-32",
+   "internal_name": "KARMA",
+   "public_brand": "Karma Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "flat vector explainer variant 3",
+    "palette": "mint/cream",
+    "camera_grammar": "signature camera grammar TBD, preset 2: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 31,
+   "activation_note": "reserved; activation #31 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 33,
+   "agent_id": "agent-33",
+   "internal_name": "DHARMA",
+   "public_brand": "Dharma Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "3D clay render variant 3",
+    "palette": "coral/navy",
+    "camera_grammar": "signature camera grammar TBD, preset 3: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 32,
+   "activation_note": "reserved; activation #32 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 34,
+   "agent_id": "agent-34",
+   "internal_name": "MOKSHA",
+   "public_brand": "Moksha Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "retro comic halftone variant 3",
+    "palette": "olive/rust",
+    "camera_grammar": "signature camera grammar TBD, preset 4: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 33,
+   "activation_note": "reserved; activation #33 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 35,
+   "agent_id": "agent-35",
+   "internal_name": "SHAKTI",
+   "public_brand": "Shakti Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "ink wash sumi-e variant 3",
+    "palette": "lavender/silver",
+    "camera_grammar": "signature camera grammar TBD, preset 5: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 34,
+   "activation_note": "reserved; activation #34 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 36,
+   "agent_id": "agent-36",
+   "internal_name": "RUDRA",
+   "public_brand": "Rudra Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "pixel-art adventure variant 3",
+    "palette": "turquoise/sand",
+    "camera_grammar": "signature camera grammar TBD, preset 1: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 35,
+   "activation_note": "reserved; activation #35 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 37,
+   "agent_id": "agent-37",
+   "internal_name": "AGNI",
+   "public_brand": "Agni Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "paper-cut collage variant 3",
+    "palette": "crimson/charcoal",
+    "camera_grammar": "signature camera grammar TBD, preset 2: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 36,
+   "activation_note": "reserved; activation #36 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 38,
+   "agent_id": "agent-38",
+   "internal_name": "VAYU",
+   "public_brand": "Vayu Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "stained-glass illustration variant 3",
+    "palette": "sky/white",
+    "camera_grammar": "signature camera grammar TBD, preset 3: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 37,
+   "activation_note": "reserved; activation #37 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 39,
+   "agent_id": "agent-39",
+   "internal_name": "VARUN",
+   "public_brand": "Varun Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "chalkboard sketch variant 3",
+    "palette": "amber/brown",
+    "camera_grammar": "signature camera grammar TBD, preset 4: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 38,
+   "activation_note": "reserved; activation #38 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 40,
+   "agent_id": "agent-40",
+   "internal_name": "SURYA",
+   "public_brand": "Surya Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "neon cyberpunk anime variant 3",
+    "palette": "magenta/teal",
+    "camera_grammar": "signature camera grammar TBD, preset 5: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 39,
+   "activation_note": "reserved; activation #39 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 41,
+   "agent_id": "agent-41",
+   "internal_name": "CHANDRA",
+   "public_brand": "Chandra Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "watercolor storybook variant 4",
+    "palette": "indigo/gold",
+    "camera_grammar": "signature camera grammar TBD, preset 1: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 40,
+   "activation_note": "reserved; activation #40 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 42,
+   "agent_id": "agent-42",
+   "internal_name": "TARA",
+   "public_brand": "Tara Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "flat vector explainer variant 4",
+    "palette": "mint/cream",
+    "camera_grammar": "signature camera grammar TBD, preset 2: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 41,
+   "activation_note": "reserved; activation #41 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 43,
+   "agent_id": "agent-43",
+   "internal_name": "NAKSHATRA",
+   "public_brand": "Nakshatra Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "3D clay render variant 4",
+    "palette": "coral/navy",
+    "camera_grammar": "signature camera grammar TBD, preset 3: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 42,
+   "activation_note": "reserved; activation #42 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 44,
+   "agent_id": "agent-44",
+   "internal_name": "GRAHA",
+   "public_brand": "Graha Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "retro comic halftone variant 4",
+    "palette": "olive/rust",
+    "camera_grammar": "signature camera grammar TBD, preset 4: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 43,
+   "activation_note": "reserved; activation #43 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 45,
+   "agent_id": "agent-45",
+   "internal_name": "KETU",
+   "public_brand": "Ketu Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "ink wash sumi-e variant 4",
+    "palette": "lavender/silver",
+    "camera_grammar": "signature camera grammar TBD, preset 5: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 44,
+   "activation_note": "reserved; activation #44 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 46,
+   "agent_id": "agent-46",
+   "internal_name": "RAHU",
+   "public_brand": "Rahu Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "pixel-art adventure variant 4",
+    "palette": "turquoise/sand",
+    "camera_grammar": "signature camera grammar TBD, preset 1: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 45,
+   "activation_note": "reserved; activation #45 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 47,
+   "agent_id": "agent-47",
+   "internal_name": "SHANI",
+   "public_brand": "Shani Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "paper-cut collage variant 4",
+    "palette": "crimson/charcoal",
+    "camera_grammar": "signature camera grammar TBD, preset 2: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 46,
+   "activation_note": "reserved; activation #46 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 48,
+   "agent_id": "agent-48",
+   "internal_name": "MANGAL",
+   "public_brand": "Mangal Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "stained-glass illustration variant 4",
+    "palette": "sky/white",
+    "camera_grammar": "signature camera grammar TBD, preset 3: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 47,
+   "activation_note": "reserved; activation #47 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 49,
+   "agent_id": "agent-49",
+   "internal_name": "BUDH",
+   "public_brand": "Budh Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "chalkboard sketch variant 4",
+    "palette": "amber/brown",
+    "camera_grammar": "signature camera grammar TBD, preset 4: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 48,
+   "activation_note": "reserved; activation #48 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  },
+  {
+   "slot": 50,
+   "agent_id": "agent-50",
+   "internal_name": "GURU",
+   "public_brand": "Guru Studios (placeholder, owner to rename)",
+   "niche_language": "reserved niche TBD by owner",
+   "status": "reserved",
+   "visual_style": {
+    "art_style": "neon cyberpunk anime variant 4",
+    "palette": "magenta/teal",
+    "camera_grammar": "signature camera grammar TBD, preset 5: push-in/pan/ECU rotation",
+    "character_design_rules": "original consistent cast TBD at activation",
+    "style_id": null,
+    "grading": null,
+    "locations": null,
+    "thumbnail_formula": null
+   },
+   "voice_cast": "voice cast TBD at activation",
+   "bgm_sfx_signature": "BGM/SFX signature TBD at activation, sparse original score rule",
+   "pipeline": "jarvis-replica-v1 (shared workers; style is config, not code)",
+   "schedule_slot": "reserved; rotation TBD at activation",
+   "owner_approval_required": true,
+   "destinations": [
+    "youtube",
+    "youtube_shorts",
+    "instagram",
+    "facebook",
+    "snapchat",
+    "bilibili"
+   ],
+   "episode_minutes": [
+    30,
+    40,
+    50
+   ],
+   "package": "1 main + 2 shorts/reels + 1 brand reel",
+   "locked_format": null,
+   "activation_rank": 49,
+   "activation_note": "reserved; activation #49 in owner plan, 1-3 weeks after previous Director, after JARVIS proof/earning"
+  }
+ ],
+ "capacity": 50,
+ "active": 1,
+ "distinct_visual_styles": 50,
+ "activation_plan": {
+  "policy": "one Director at a time, 1-3 weeks gap between activations",
+  "precondition": "JARVIS proof (full episode at quality bar) and earning proof; owner approves each activation",
+  "order": [
+   "AI NEWS",
+   "COSMOS",
+   "NEWTON",
+   "TECH MASTER",
+   "LAKME",
+   "SHERLOCK",
+   "CHRONOS",
+   "AADI",
+   "BUTTERFLY"
+  ],
+  "then": "remaining reserved slots in slot order (owner renames placeholders)",
+  "gap_weeks_min": 1,
+  "gap_weeks_max": 3,
+  "recorded_on": "2026-12-21",
+  "per_director_checklist": [
+   "brand/style lock",
+   "accounts created by owner (YouTube/Instagram/Facebook)",
+   "OAuth approved by owner",
+   "JARVIS-replica pipeline config (niche/language/style/voices)",
+   "schedule stagger vs active Directors (HERMES)",
+   "commerce/affiliate service enabled",
+   "proof episode + owner approval before publish"
+  ],
+  "note": "No accounts/production for reserved Directors until their activation turn."
+ }
+}

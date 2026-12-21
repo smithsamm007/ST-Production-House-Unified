@@ -42,7 +42,7 @@ async function loginDemoOwner() {
     .expect(200);
 
   return {
-    bearerToken: loginRes.body.bearerToken,
+    bearerToken: /session_token=([^;]+)/.exec(loginRes.headers["set-cookie"]?.[0] ?? "")?.[1] ?? "",
     csrfToken: loginRes.body.csrfToken,
   };
 }

@@ -5,8 +5,10 @@
 # (never hardcode real secrets in this file — Rule 17).
 #
 # Usage:
-#   Core stack (managed external S3 such as Cloudflare R2 or Backblaze B2):
+#   Core stack (managed external S3 such as Backblaze B2 or Cloudflare R2):
 #     docker compose up -d
+#   With persistent HashiCorp Vault container (recommended before OAuth enrollment):
+#     docker compose --profile vault up -d
 #   With optional local self-hosted MinIO S3 profile for staging/VPS:
 #     docker compose --profile local-s3 up -d
 
@@ -47,7 +49,7 @@ services:
     environment:
       NODE_ENV: production
       DATABASE_URL: ${DATABASE_URL:-postgres://${PGUSER:-stph}:${PGPASSWORD}@postgres:5432/${PGDATABASE:-stph}}
-      PGSSLMODE: ${PGSSLMODE:-disable}
+      PGSSLMODE: ${PGSSLMODE:-prefer}
     command: ["npm", "run", "migrate"]
 
   control-plane:
@@ -63,31 +65,55 @@ services:
       migrate:
         condition: service_completed_successfully
     ports:
-      - "${PORT:-3000}:3000"
+      - "${STPH_BIND_HOST:-127.0.0.1}:${PORT:-3000}:3000"
     environment:
       NODE_ENV: production
       HOST: 0.0.0.0
-      PORT: ${PORT:-3000}
-      DATABASE_URL: ${DATABASE_URL:-postgres://${PGUSER:-stph}:${PGPASSWORD}@postgres:5432/${PGDATABASE:-stph}}
-      PGSSLMODE: ${PGSSLMODE:-disable}
+      PORT: "3000" # container port pinned; host port varies via ${PORT} mapping above
+      DATABASE_URL: ${STPH_APP_DATABASE_URL:-postgres://stph_app:${STPH_APP_DB_PASSWORD:?Set STPH_APP_DB_PASSWORD in .env and set the stph_app role password after first migrate}@postgres:5432/${PGDATABASE:-stph}}
+      PGSSLMODE: ${PGSSLMODE:-prefer}
       STPH_STRICT_POSTGRES: "1"
       # Workers and scheduler run in dedicated planes below:
       STPH_ENABLE_WORKERS: "0"
       STPH_DIRECTOR_WORKERS: "0"
       STPH_ENABLE_SCHEDULE_TRIGGER: "0"
       TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}
+      BOOTSTRAP_OWNER_EMAIL: ${BOOTSTRAP_OWNER_EMAIL:-}
+      BOOTSTRAP_OWNER_TOKEN: ${BOOTSTRAP_OWNER_TOKEN:-}
+      BOOTSTRAP_OWNER_PASSWORD: ${BOOTSTRAP_OWNER_PASSWORD:-}
       SESSION_SECRET_REF: ${SESSION_SECRET_REF:-}
       MFA_ENCRYPTION_KEY: ${MFA_ENCRYPTION_KEY:-}
       STPH_SECRET_MANAGER_ADAPTER: ${STPH_SECRET_MANAGER_ADAPTER:-}
       STPH_SECRET_MANAGER_VAULT_ADDRESS: ${STPH_SECRET_MANAGER_VAULT_ADDRESS:-}
       STPH_SECRET_MANAGER_VAULT_MOUNT: ${STPH_SECRET_MANAGER_VAULT_MOUNT:-secret}
+      STPH_SECRET_MANAGER_VAULT_TOKEN: ${STPH_SECRET_MANAGER_VAULT_TOKEN:-}
       STPH_SECRET_MANAGER_VAULT_TOKEN_FILE: ${STPH_SECRET_MANAGER_VAULT_TOKEN_FILE:-}
+      STPH_REQUIRE_SECRET_MANAGER: ${STPH_REQUIRE_SECRET_MANAGER:-}
+      STPH_ALLOW_INTERNAL_HTTP: ${STPH_ALLOW_INTERNAL_HTTP:-}
       STPH_OBJECT_STORAGE_ENDPOINT: ${STPH_OBJECT_STORAGE_ENDPOINT:-}
       STPH_OBJECT_STORAGE_BUCKET: ${STPH_OBJECT_STORAGE_BUCKET:-}
       STPH_OBJECT_STORAGE_REGION: ${STPH_OBJECT_STORAGE_REGION:-auto}
       STPH_OBJECT_STORAGE_ACCESS_KEY_ID: ${STPH_OBJECT_STORAGE_ACCESS_KEY_ID:-}
       STPH_OBJECT_STORAGE_SECRET_ACCESS_KEY: ${STPH_OBJECT_STORAGE_SECRET_ACCESS_KEY:-}
+      STPH_OBJECT_STORAGE_PREFIX: ${STPH_OBJECT_STORAGE_PREFIX:-stph}
+      STPH_OBJECT_STORAGE_FORCE_PATH_STYLE: ${STPH_OBJECT_STORAGE_FORCE_PATH_STYLE:-1}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      STPH_YOUTUBE_OAUTH_CLIENT_ID: ${STPH_YOUTUBE_OAUTH_CLIENT_ID:-}
+      STPH_YOUTUBE_OAUTH_CLIENT_SECRET: ${STPH_YOUTUBE_OAUTH_CLIENT_SECRET:-}
+      STPH_YOUTUBE_OAUTH_REDIRECT_BASE_URL: ${STPH_YOUTUBE_OAUTH_REDIRECT_BASE_URL:-}
+      STPH_SOCIAL_OAUTH_REDIRECT_BASE_URL: ${STPH_SOCIAL_OAUTH_REDIRECT_BASE_URL:-}
+      STPH_FACEBOOK_OAUTH_CLIENT_ID: ${STPH_FACEBOOK_OAUTH_CLIENT_ID:-}
+      STPH_FACEBOOK_OAUTH_CLIENT_SECRET: ${STPH_FACEBOOK_OAUTH_CLIENT_SECRET:-}
+      STPH_INSTAGRAM_OAUTH_CLIENT_ID: ${STPH_INSTAGRAM_OAUTH_CLIENT_ID:-}
+      STPH_INSTAGRAM_OAUTH_CLIENT_SECRET: ${STPH_INSTAGRAM_OAUTH_CLIENT_SECRET:-}
+      STPH_SNAPCHAT_OAUTH_CLIENT_ID: ${STPH_SNAPCHAT_OAUTH_CLIENT_ID:-}
+      STPH_SNAPCHAT_OAUTH_CLIENT_SECRET: ${STPH_SNAPCHAT_OAUTH_CLIENT_SECRET:-}
+      STPH_BILIBILI_OAUTH_CLIENT_ID: ${STPH_BILIBILI_OAUTH_CLIENT_ID:-}
+      STPH_BILIBILI_OAUTH_CLIENT_SECRET: ${STPH_BILIBILI_OAUTH_CLIENT_SECRET:-}
+      OAUTH_SECRET_BROKER_URL: ${OAUTH_SECRET_BROKER_URL:-}
+      POSTIZ_BASE_URL: ${POSTIZ_BASE_URL:-}
+      POSTIZ_API_KEY_REF: ${POSTIZ_API_KEY_REF:-}
+      REDIS_URL: ${REDIS_URL:-}
       ALLOW_LIVE_PUBLISHING: ${ALLOW_LIVE_PUBLISHING:-false}
       DEFAULT_PUBLISHING_MODE: ${DEFAULT_PUBLISHING_MODE:-private}
     healthcheck:
@@ -114,8 +140,8 @@ services:
     environment:
       NODE_ENV: production
       STPH_INSTANCE_ID: ${STPH_SCHEDULER_INSTANCE_ID:-cloud-scheduler-1}
-      DATABASE_URL: ${DATABASE_URL:-postgres://${PGUSER:-stph}:${PGPASSWORD}@postgres:5432/${PGDATABASE:-stph}}
-      PGSSLMODE: ${PGSSLMODE:-disable}
+      DATABASE_URL: ${STPH_APP_DATABASE_URL:-postgres://stph_app:${STPH_APP_DB_PASSWORD:?Set STPH_APP_DB_PASSWORD in .env and set the stph_app role password after first migrate}@postgres:5432/${PGDATABASE:-stph}}
+      PGSSLMODE: ${PGSSLMODE:-prefer}
       STPH_SCHEDULER_TICK_MINUTES: ${STPH_SCHEDULER_TICK_MINUTES:-15}
       STPH_APPROVAL_WORKER_INTERVAL_MS: ${STPH_APPROVAL_WORKER_INTERVAL_MS:-30000}
       STPH_NOTIFICATION_WORKER_INTERVAL_MS: ${STPH_NOTIFICATION_WORKER_INTERVAL_MS:-15000}
@@ -138,8 +164,8 @@ services:
     environment:
       NODE_ENV: production
       STPH_INSTANCE_ID: ${STPH_WORKER_INSTANCE_ID:-cloud-worker-1}
-      DATABASE_URL: ${DATABASE_URL:-postgres://${PGUSER:-stph}:${PGPASSWORD}@postgres:5432/${PGDATABASE:-stph}}
-      PGSSLMODE: ${PGSSLMODE:-disable}
+      DATABASE_URL: ${STPH_APP_DATABASE_URL:-postgres://stph_app:${STPH_APP_DB_PASSWORD:?Set STPH_APP_DB_PASSWORD in .env and set the stph_app role password after first migrate}@postgres:5432/${PGDATABASE:-stph}}
+      PGSSLMODE: ${PGSSLMODE:-prefer}
       STPH_ENABLE_WORKERS: "1"
       STPH_DIRECTOR_WORKERS: "1"
       STPH_ENABLE_REAL_MEDIA: ${STPH_ENABLE_REAL_MEDIA:-1}
@@ -148,12 +174,22 @@ services:
       STPH_WORKER_CONCURRENCY: ${STPH_WORKER_CONCURRENCY:-1}
       STPH_WORKER_LEASE_SECONDS: ${STPH_WORKER_LEASE_SECONDS:-120}
       STPH_WORKER_POLL_MS: ${STPH_WORKER_POLL_MS:-5000}
+      STPH_SECRET_MANAGER_ADAPTER: ${STPH_SECRET_MANAGER_ADAPTER:-}
+      STPH_SECRET_MANAGER_VAULT_ADDRESS: ${STPH_SECRET_MANAGER_VAULT_ADDRESS:-}
+      STPH_SECRET_MANAGER_VAULT_MOUNT: ${STPH_SECRET_MANAGER_VAULT_MOUNT:-secret}
+      STPH_SECRET_MANAGER_VAULT_TOKEN: ${STPH_SECRET_MANAGER_VAULT_TOKEN:-}
+      STPH_SECRET_MANAGER_VAULT_TOKEN_FILE: ${STPH_SECRET_MANAGER_VAULT_TOKEN_FILE:-}
+      STPH_REQUIRE_SECRET_MANAGER: ${STPH_REQUIRE_SECRET_MANAGER:-}
+      STPH_ALLOW_INTERNAL_HTTP: ${STPH_ALLOW_INTERNAL_HTTP:-}
       STPH_OBJECT_STORAGE_ENDPOINT: ${STPH_OBJECT_STORAGE_ENDPOINT:-}
       STPH_OBJECT_STORAGE_BUCKET: ${STPH_OBJECT_STORAGE_BUCKET:-}
       STPH_OBJECT_STORAGE_REGION: ${STPH_OBJECT_STORAGE_REGION:-auto}
       STPH_OBJECT_STORAGE_ACCESS_KEY_ID: ${STPH_OBJECT_STORAGE_ACCESS_KEY_ID:-}
       STPH_OBJECT_STORAGE_SECRET_ACCESS_KEY: ${STPH_OBJECT_STORAGE_SECRET_ACCESS_KEY:-}
+      STPH_OBJECT_STORAGE_PREFIX: ${STPH_OBJECT_STORAGE_PREFIX:-stph}
+      STPH_OBJECT_STORAGE_FORCE_PATH_STYLE: ${STPH_OBJECT_STORAGE_FORCE_PATH_STYLE:-1}
       STPH_REQUIRE_OBJECT_STORAGE: ${STPH_REQUIRE_OBJECT_STORAGE:-0}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
 
   watchdog:
     build:
@@ -172,8 +208,8 @@ services:
     environment:
       NODE_ENV: production
       STPH_INSTANCE_ID: ${STPH_WATCHDOG_INSTANCE_ID:-cloud-watchdog-1}
-      DATABASE_URL: ${DATABASE_URL:-postgres://${PGUSER:-stph}:${PGPASSWORD}@postgres:5432/${PGDATABASE:-stph}}
-      PGSSLMODE: ${PGSSLMODE:-disable}
+      DATABASE_URL: ${STPH_APP_DATABASE_URL:-postgres://stph_app:${STPH_APP_DB_PASSWORD:?Set STPH_APP_DB_PASSWORD in .env and set the stph_app role password after first migrate}@postgres:5432/${PGDATABASE:-stph}}
+      PGSSLMODE: ${PGSSLMODE:-prefer}
       STPH_CONTROL_PLANE_HEALTH_URL: http://control-plane:3000/api/ready
       STPH_ALLOW_INTERNAL_HTTP: "1"
       STPH_WATCHDOG_INTERVAL_MS: ${STPH_WATCHDOG_INTERVAL_MS:-30000}
@@ -181,8 +217,33 @@ services:
       STPH_OBJECT_STORAGE_ENDPOINT: ${STPH_OBJECT_STORAGE_ENDPOINT:-}
       STPH_OBJECT_STORAGE_BUCKET: ${STPH_OBJECT_STORAGE_BUCKET:-}
       STPH_OBJECT_STORAGE_REGION: ${STPH_OBJECT_STORAGE_REGION:-auto}
-      STPH_OBJECT_STORAGE_ACCESS_KEY_ID: ${STPH_OBJECT_STORAGE_ACCESS_KEY_ID:-}
-      STPH_OBJECT_STORAGE_SECRET_ACCESS_KEY: ${STPH_OBJECT_STORAGE_SECRET_ACCESS_KEY:-}
+      STPH_OBJECT_STORAGE_PREFIX: ${STPH_OBJECT_STORAGE_PREFIX:-stph}
+      STPH_OBJECT_STORAGE_FORCE_PATH_STYLE: ${STPH_OBJECT_STORAGE_FORCE_PATH_STYLE:-1}
+
+  # Vault profile is LOCAL-ONLY as shipped: listener TLS is disabled and the
+  # port is loopback-bound. For any non-loopback deployment, terminate TLS
+  # (listener tls_cert_file/tls_key_file) before exposing it; never put the
+  # Vault root token in .env — use the scoped policy/AppRole in the runbook.
+  vault:
+    image: hashicorp/vault:1.18
+    profiles: ["vault"]
+    restart: unless-stopped
+    logging: *default-logging
+    mem_limit: ${VAULT_MEM_LIMIT:-256m}
+    cap_add:
+      - IPC_LOCK
+    command: ["server"]
+    environment:
+      VAULT_LOCAL_CONFIG: '{"storage":{"file":{"path":"/vault/file"}},"listener":[{"tcp":{"address":"0.0.0.0:8200","tls_disable":true}}],"default_lease_ttl":"168h","max_lease_ttl":"720h","disable_mlock":false,"ui":false}'
+    ports:
+      - "127.0.0.1:${VAULT_PORT:-8200}:8200"
+    volumes:
+      - stph_vault_data:/vault/file
+    healthcheck:
+      test: ["CMD-SHELL", "vault status >/dev/null 2>&1"] # sealed (exit 2) = unhealthy, fail-closed
+      interval: 15s
+      timeout: 5s
+      retries: 5
 
   minio:
     image: minio/minio:RELEASE.2025-02-28T09-55-16Z
@@ -193,12 +254,13 @@ services:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Set MINIO_ROOT_USER when local-s3 profile is active}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Set MINIO_ROOT_PASSWORD when local-s3 profile is active}
     ports:
-      - "9000:9000"
-      - "9001:9001"
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
     volumes:
       - stph_minio_data:/data
 
 volumes:
   stph_pgdata:
   stph_media_scratch:
+  stph_vault_data:
   stph_minio_data:

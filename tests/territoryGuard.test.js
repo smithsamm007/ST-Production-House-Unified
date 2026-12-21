@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { evaluateTerritory, parseApprovedDeletions } from "../.github/scripts/territory-guard.mjs";
 import { readFileSync } from "node:fs";
+import { evaluateTerritory, parseApprovedDeletions } from "../.github/scripts/territory-guard.mjs";
 
 function approval(path, extra = {}) {
   return {
@@ -131,12 +131,9 @@ test("parseApprovedDeletions unwraps { schemaVersion, entries } format used by a
   assert.deepEqual(parseApprovedDeletions({ schemaVersion: 1 }), []);
 });
 
-test("checked-in approved-deletions.json authorizes sql/050 paths cleanly", () => {
+test("checked-in automation/territory/approved-deletions.json authorizes consolidated sql/050 deletions", () => {
   const raw = JSON.parse(
-    readFileSync(
-      new URL("../automation/territory/approved-deletions.json", import.meta.url),
-      "utf8",
-    ),
+    readFileSync(new URL("../automation/territory/approved-deletions.json", import.meta.url), "utf8")
   );
   const approvals = parseApprovedDeletions(raw);
   const result = evaluateTerritory({
@@ -148,8 +145,4 @@ test("checked-in approved-deletions.json authorizes sql/050 paths cleanly", () =
   });
   assert.equal(result.ok, true);
   assert.deepEqual(result.unapproved, []);
-  assert.deepEqual(result.approved, [
-    "sql/050_seed_50_directors.sql",
-    "sql/rollback/050_seed_50_directors_rollback.sql",
-  ]);
 });

@@ -49,13 +49,11 @@ export function createOwnerConsoleApi(client) {
     register(email, password) {
       return client.post("/api/auth/register", { email, password });
     },
-    /** @returns {Promise<{owner: OwnerIdentity, csrfToken: string, bearerToken?: string, session: any}>} */
+    /** @returns {Promise<{owner: OwnerIdentity, csrfToken: string, session: any}>} */
     async login(email, password) {
       const payload = await client.post("/api/auth/login", { email, password });
       const csrfToken = typeof payload?.csrfToken === "string" ? payload.csrfToken : null;
-      const bearerToken = typeof payload?.bearerToken === "string" ? payload.bearerToken : null;
       client.setCsrfToken(csrfToken);
-      client.setBearerToken(bearerToken);
       return payload;
     },
     /** Session restoration: the server is the only authority on identity. */
@@ -69,13 +67,14 @@ export function createOwnerConsoleApi(client) {
         return await client.post("/api/auth/logout", undefined);
       } finally {
         client.clearCsrfToken();
-        client.clearBearerToken();
       }
     },
     async verifyTotp(totpCode) {
       const payload = await client.post("/api/auth/mfa/verify", { totpCode });
-      if (typeof payload?.bearerToken === "string") {
-        client.setBearerToken(payload.bearerToken);
+      // The elevated session arrives via the HttpOnly cookie; only the
+      // rotated per-session CSRF token is returned in JSON.
+      if (typeof payload?.csrfToken === "string") {
+        client.setCsrfToken(payload.csrfToken);
       }
       return payload;
     },

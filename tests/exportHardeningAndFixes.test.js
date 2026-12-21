@@ -430,10 +430,10 @@ test("Item 4: createGeminiDirectorProvider and DirectorCommunicationService reda
 // ---------------------------------------------------------------------------
 // Item 5: Consolidated SQL migrations, rollbacks, and unnumbered deferred folder
 // ---------------------------------------------------------------------------
-test("Item 5: sql/ has 001..049 sequential migrations with rollbacks and deferred migrations are unnumbered in docs/deferred-migrations/", async () => {
+test("Item 5: sql/ has 001..050 sequential migrations with rollbacks and deferred migrations are unnumbered in docs/deferred-migrations/", async () => {
   const migrationCheck = RepoLinter.checkMigrations("sql");
   assert.equal(migrationCheck.passed, true, migrationCheck.errors.join("; "));
-  assert.equal(migrationCheck.migrationCount, 49);
+  assert.equal(migrationCheck.migrationCount, 50);
 
   const rollback048 = await fs.readFile("sql/rollback/048_six_destinations_and_director_brain_rollback.sql", "utf8");
   const rollback049 = await fs.readFile("sql/rollback/049_distribution_profiles_and_shared_quotas_rollback.sql", "utf8");

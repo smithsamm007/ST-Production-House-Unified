@@ -1,0 +1,28 @@
+# STPH Production Engine (local prototype)
+- engine.py: 50-director registry (distinct styles), SQLite job queue, locked JARVIS scheduler (3/week, Mon/Wed/Fri), pipeline runner (panels manifest -> ffmpeg assembly -> QC), status report
+- chat.py: per-Director threads, isolated memory, commands status/new episode/style change/approve/reject/schedule
+- commerce.py: affiliate/brand campaigns, disclosure, promo script generator, revenue ledger
+Run: python3 engine.py registry|enqueue|run|status ; python3 chat.py init|send <slot> <msg>|thread <slot> ; python3 commerce.py demo|ledger
+Tests: python3 -m unittest discover -s tests -v
+Local only: no publishing/push/cloud. Cloud mapping in ~/workspace/your_files/STPH-24x7-Production-Architecture-2026-12-21.md
+
+- hermes.py: HERMES operations executive — fleet, locked 3/week Mon/Wed/Fri scheduler, worker heartbeat/health, failure retry/DLQ, quota ledger, daily ops report, gate escalations
+Run HERMES: python3 hermes.py init|schedule|health|quota|report [path]|status
+- providers.py + config/providers.json: image-to-video fallback chain (Muse primary -> Wan2.2 TI2V-5B -> LTX-2.3/2.5 synced-audio -> HunyuanVideo 1.5 -> CogVideoX1.5-5B -> Kandinsky 6 experimental/disabled -> SVD/Wan2.1-1.3B -> local 2D rig CPU). Health/quota/VRAM/territory/revenue-aware selector; speaking close-ups require lip-sync+audio provider.
+Run: python3 providers.py speaking_closeup|environment
+- Multi-model router (2026-12-21): config/multi_providers.json + providers.stage_chain/select_stage_provider/run_with_failover/QuotaLedger — EVERY stage (script/image/animation/voice/bgm/sfx/subtitles/qc_upscale) has 4-5 hosted free-tier + 3+ open-source options. Licence gate excludes non-commercial free tiers (Kling/Suno/Udio/ElevenLabs-free) from monetized episodes; quota/health/VRAM/Hindi/revenue/territory aware; failover + DLQ; per-Director style injected across providers. Report: ~/workspace/your_files/STPH-Multi-Model-Provider-Stack-2026-12-21.md. No signups/spending/weight downloads without owner approval.
+
+- LOCKED JARVIS FORMAT (Owner, 2026-12-21): 3 episodes/week, publish Mon/Wed/Fri, 15-30 min each (target ~20 avg), +2 Shorts/Reels +1 brand/affiliate Reel per episode, multi-model provider stack, JARVIS-only (slots 02-50 reserved), zero-cost, owner approval before publish. Supersedes earlier 6/week, 30-50 min JARVIS plan. Decision note: ~/workspace/your_files/JARVIS-Locked-Format-2026-12-21.md
+
+- Audit 2026-12-21: validation/state guards (reserved slots, episode-id, no job overwrite, chat approve transitions, commerce blocklist across all fields, failover reaches CPU fallback, HERMES fair rotation + single recovery, ECC height QC + tests discovered). Pipeline QC now technical_pass vs publishable=false for zoompan assembly. Tests: 40/40.
+
+## JARVIS visual style: Indian Shinkai Horror (owner-locked 2026-12-21)
+All JARVIS image/video/thumbnail prompts import `style_config.py` (JSON mirror: `config/style_config.json`).
+Palette Midnight Blue #0A0A1F / Fog Grey / Diya Orange #FF6B00 / Blood Red #8B0000 / Moonlight Silver;
+Indian locations primary/default (Mumbai, Delhi, Kolkata, Varanasi, Village, Hill); other countries allowed when script-driven, same midnight grammar; fog/rain/wet reflections;
+grading dark cinematic teal+orange, high contrast, vignette 20%; BGM bansuri+tabla+drone+temple bell+rain, sparse, no repetitive beat.
+Inspired-by grammar only — original art/characters/music. Story/voice/upload logic unchanged.
+Test (no generation quota): `python main.py --test --style indian-shinkai-horror`
+
+## Director activation plan (Owner, 2026-12-21)
+Other Directors activate **one by one with a 1–3 week gap**, only after JARVIS proof (full episode at quality bar) and earning proof; Owner approves each activation. Order: AI NEWS → COSMOS → NEWTON → TECH MASTER → LAKME → SHERLOCK → CHRONOS → AADI → BUTTERFLY → remaining reserved slots in slot order. Each activation: brand/style lock, Owner-created YouTube/Instagram/Facebook accounts, OAuth approval, JARVIS-replica pipeline config, HERMES schedule stagger vs active Directors, commerce/affiliate enabled, proof episode + Owner approval before publish. No accounts/production for reserved Directors until their turn. Encoded in `engine.ACTIVATION_PLAN` + `activation_rank` per Director in `config/directors.json`. Note: ~/workspace/your_files/Director-Activation-Plan-2026-12-21.md
