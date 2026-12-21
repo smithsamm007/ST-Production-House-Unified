@@ -332,8 +332,8 @@
     "name": "Runway free",
     "kind": "hosted_free",
     "quota": "125 credits once, watermark",
-    "commercial_ok": true,
-    "licence": "Commercial per Runway but watermarked, one-time",
+    "commercial_ok": false,
+    "licence": "Commercial per Runway but WATERMARKED one-time credits: draft/test only, excluded from monetized publishable episodes",
     "quality": 7,
     "hindi": false,
     "requires_signup": true,
@@ -374,7 +374,7 @@
    },
    {
     "id": "local-2d-rig",
-    "name": "Local 2D rig CPU (STPH)",
+    "name": "Local 2D rig CPU (STPH) \u2014 REJECTED/CLOSED",
     "kind": "open_source",
     "quota": "unlimited self-hosted",
     "commercial_ok": true,
@@ -382,9 +382,9 @@
     "quality": 4,
     "hindi": true,
     "requires_signup": false,
-    "enabled": true,
+    "enabled": false,
     "vram_gb_min": 0,
-    "notes": "Always-available last fallback, amplitude mouth",
+    "notes": "OWNER REJECTED 2026-12-21 rig clip very bad; route CLOSED, do not select",
     "priority": 99
    },
    {

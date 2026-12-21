@@ -53,18 +53,19 @@ class T(unittest.TestCase):
         with self.assertRaises(AssertionError):
             commerce.record_revenue(r["campaign_id"], 1, "B", "affiliate", -1, 0, 0)
 
-    def test_provider_style_none_and_failover_reaches_cpu(self):
+    def test_provider_style_none_and_failover_skips_closed_rig(self):
         s = providers.director_style_prompt(engine.registry()["directors"][0], "Meera")
         self.assertIn("Indian Shinkai Horror", s); self.assertIn("teal", s)
         self.assertIsNotNone(providers.select_stage_provider("animation", territory=None, revenue_usd=None))
         tried = []
         def att(p):
             tried.append(p["id"])
-            if p["id"] != "local-2d-rig": raise RuntimeError("429")
-            return "rig-ok"
+            if p["id"] != "hunyuanvideo-1.5": raise RuntimeError("429")
+            return "oss-ok"
         out = providers.run_with_failover("animation", att,
                 health={"muse-media-video": {"status": "quota_exhausted"}})
-        self.assertEqual(out["provider"], "local-2d-rig"); self.assertIn("local-2d-rig", tried)
+        self.assertEqual(out["provider"], "hunyuanvideo-1.5")
+        self.assertNotIn("local-2d-rig", tried)  # rig route closed 2026-12-21
         with self.assertRaises(ValueError): providers.QuotaLedger({"x": 1}).record("x", -1)
 
     def test_hermes_fairness_recovery_once_and_guards(self):

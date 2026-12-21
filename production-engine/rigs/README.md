@@ -1,3 +1,13 @@
+# ⛔ RIG ROUTE CLOSED — OWNER REJECTED 2026-12-21
+
+Owner verdict on rig test clip: "very very bad". Do NOT use rigs for
+episodes, do NOT promote rig quality, do NOT send rig clips as
+professional animation. Provider `local-2d-rig` disabled in config.
+Code retained only as rejected experiment history unless owner reopens.
+True AI animated video (lip-sync/expression/emotional voice) is the path.
+
+---
+
 # JARVIS Drawn Character Rigs (Midnight Horror)
 
 Layered 2D rigs replacing the rejected childish PIL prototype
