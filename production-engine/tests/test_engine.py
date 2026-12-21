@@ -30,4 +30,16 @@ class T(unittest.TestCase):
   self.assertEqual(by_name["BUTTERFLY"]["activation_rank"],9)
   ranks=[d["activation_rank"] for d in r["directors"][1:]]
   self.assertEqual(sorted(ranks),list(range(1,50)))
+ def test_replica_team_all_50_slots(self):
+  dirs=engine.registry()["directors"]
+  self.assertEqual(len(dirs),50)
+  self.assertEqual([d["slot"] for d in dirs],list(range(1,51)))
+  for d in dirs:
+   self.assertEqual(d["departments"],engine.REPLICA_DEPARTMENTS)
+   self.assertEqual(len(d["departments"]),19)
+   self.assertEqual(d["worker_roles"],engine.WORKER_ROLES)
+   self.assertEqual(len(d["destinations"]),6)
+   self.assertTrue(d["owner_approval_required"])
+  self.assertEqual(len({d["internal_name"] for d in dirs}),50)
+  self.assertEqual(len({d["visual_style"]["art_style"] for d in dirs}),50)
 if __name__=="__main__":unittest.main()

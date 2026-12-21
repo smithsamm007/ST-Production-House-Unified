@@ -43,6 +43,19 @@ ACTIVATION_PLAN={"policy":"one Director at a time, 1-3 weeks gap between activat
   "schedule stagger vs active Directors (HERMES)","commerce/affiliate service enabled",
   "proof episode + owner approval before publish"],
  "note":"No accounts/production for reserved Directors until their activation turn."}
+# Replica team: every Director slot carries the same department structure;
+# shared worker pool executes, style/niche/voices/accounts are per-Director
+# config. Isolation: separate identity, memory, IP, queue, calendar,
+# publishing destinations and commercial records per slot (blueprint).
+REPLICA_DEPARTMENTS=["story","script","research","character_design","background_art",
+ "animation","voice_casting","music_bgm","sound_sfx","subtitles","editing_assembly",
+ "thumbnail_packaging","quality_control","publishing","social_community","analytics",
+ "commerce_affiliate_brand","legal_ip_rights","finance_revenue"]
+WORKER_ROLES=["script","panels","animation","voice","score","assembly","qc","publish","render"]
+ISOLATION={"identity":"per-Director","memory":"per-Director","ip":"per-Director",
+ "queue":"per-Director (director_slot scoped)","calendar":"per-Director",
+ "destinations":"per-Director accounts, no token sharing",
+ "commercial_records":"per-Director ledger","chat_thread":"per-Director"}
 def activation_rank(name,slot):
     if slot==1:return 0
     if name in ACTIVATION_ORDER:return ACTIVATION_ORDER.index(name)+1
@@ -64,6 +77,7 @@ def registry():
           "visual_style":{"art_style":art,"palette":pal,"camera_grammar":cam,"character_design_rules":chars,"style_id":STYLE.STYLE_ID if i==1 else None,"grading":STYLE.GRADING if i==1 else None,"locations":STYLE.LOCATIONS if i==1 else None,"thumbnail_formula":STYLE.THUMBNAIL_FORMULA if i==1 else None},
           "voice_cast":voices,"bgm_sfx_signature":bgm,
           "pipeline":"jarvis-replica-v1 (shared workers; style is config, not code)",
+          "departments":REPLICA_DEPARTMENTS,"worker_roles":WORKER_ROLES,"isolation":ISOLATION,
           "schedule_slot":f"reserved; rotation TBD at activation" if i>1 else "Mon/Wed/Fri publish, 3 episodes/week (locked 2026-12-21)",
           "owner_approval_required":True,
           "destinations":["youtube","youtube_shorts","instagram","facebook","snapchat","bilibili"],
