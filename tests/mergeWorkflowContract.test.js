@@ -140,6 +140,38 @@ test('the referee and the single merge path both consult the duplicate-claim gua
   assert.match(guard, /AUTONOMOUS_MERGE_CLAIM_UNIQUE/);
 });
 
+test('the controller requires owner authorship or owner approval, and approves sensitive paths separately', () => {
+  const text = workflow('exact-head-merge.yml');
+
+  assert.match(text, /pull_request_review:/, 'owner approval must re-trigger the controller');
+  assert.match(text, /OWNER_REVIEW_REQUIRED_SENSITIVE_PATHS/);
+  assert.match(text, /OWNER_REVIEW_REQUIRED/);
+  assert.match(text, /OWNER_GATE_PASSED/);
+  assert.match(text, /\^\\\.github\//, 'the .github/ path is sensitive');
+});
+
+test('workflows that execute PR code keep a read-only token', () => {
+  for (const name of ['ci.yml', 'continuous-development.yml', 'continuous-pipeline.yml']) {
+    const text = workflow(name);
+    assert.match(text, /persist-credentials: false/, `${name} must not persist credentials`);
+    assert.doesNotMatch(
+      text,
+      /^permissions:\n(?: {2}.+\n)* {2}contents: write/m,
+      `${name} must not give contents: write to jobs that execute PR code`
+    );
+  }
+});
+
+test('autodev is owner-dispatched, has no PAT secret and pins the coding agent', () => {
+  const text = workflow('autodev.yml');
+
+  assert.match(text, /^ {2}workflow_dispatch:/m);
+  assert.doesNotMatch(text, /issues:\n {4}types: \[labeled\]/);
+  assert.doesNotMatch(text, /secrets\.AUTODEV_TOKEN/);
+  assert.match(text, /if: github\.actor == github\.repository_owner/);
+  assert.match(text, /aider-chat==\d+\.\d+\.\d+/);
+});
+
 test('the eligibility controller prints a stable machine-readable verdict', () => {
   const text = fs.readFileSync(path.join(root, '.github', 'scripts', 'merge-controller.mjs'), 'utf8');
   assert.match(text, /MERGE_ELIGIBILITY eligible=/);

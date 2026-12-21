@@ -70,11 +70,17 @@ An issue that already produced a PR stays `in-progress`; the backlog feeder
 preserves the one-canonical-PR-per-lane rule against duplicate branches.
 
 ### 5.3 AutoDev — verify before publishing (`autodev.yml`)
+AutoDev is disabled as an automatic trigger. It runs only when the repository
+owner dispatches it for an owner-authored, open issue that carries the
+`auto-code` label. It uses the scoped `GITHUB_TOKEN`, never a PAT-class
+secret, and the coding agent runs without a write credential. `aider-chat` is
+version-pinned.
+
 No implementation is committed, pushed, or opened as a PR until `npm test`
 and `npm run verify` pass on the proposed tree. The PR body embeds the real
 pasted output of both commands (Rule 1: honest evidence; Rule R6: real test
 evidence in the PR body). A failing tree fails the workflow loudly and
-nothing is published.
+nothing is published. The PR is always a draft that needs owner review.
 
 ## 6. Merge path contract (`autonomous-merge.yml`, `exact-head-merge.yml`)
 The two paths that can merge into `main` are contracts, not conveniences:
@@ -91,6 +97,11 @@ The two paths that can merge into `main` are contracts, not conveniences:
   conflict, not two deliverables: the merge path refuses with
   `AUTONOMOUS_MERGE_DUPLICATE_CLAIM` and leaves the choice to the owner.
 - Neither path deletes the head branch.
+- The controller auto-merges only when the PR author is the repository owner
+  or the owner's latest review is an approval. A PR that touches sensitive
+  paths (`.github/`, `sql/`, Compose files, Dockerfiles, `.env` files, or
+  owner authentication/bootstrap code) always needs owner approval.
+- Workflows that check out and execute PR code use a read-only token.
 
 Stable codes, required scopes, prerequisites and the verification procedure are
 recorded in `docs/MERGE_PATH_CONTRACT.md`.

@@ -11,18 +11,11 @@ import test from 'node:test';
 const workflowDir = path.join(process.cwd(), '.github', 'workflows');
 const workflow = (name) => fs.readFileSync(path.join(workflowDir, name), 'utf8');
 
-// TODO(owner-gate, 2026-12-21): the 11 hardened workflow files cannot be
-// pushed by the Muse GitHub App (no `workflows` permission, 403). Until the
-// owner uploads them (zip: STPH-11-workflow-files.zip -> .github/workflows),
-// the H3/H4 assertions below SKIP LOUDLY instead of failing every PR.
-// This is NOT a security pass: H3/H4 remain OPEN until the upload lands,
-// at which point these tests re-activate automatically (marker detection)
-// and must pass. See docs/WORKFLOW-HARDENING-PENDING.md.
-const hardened = (name, marker) => workflow(name).includes(marker);
-const PENDING = 'SKIP: H3/H4 workflow hardening pending owner upload of 11 workflow files (GitHub App lacks workflows permission) — security gate still OPEN, see docs/WORKFLOW-HARDENING-PENDING.md';
+// The 11 hardened workflow files landed on 2026-12-21. These tests now run
+// unconditionally: a missing hardening marker fails the suite instead of
+// skipping, so H3/H4 cannot silently reopen.
 
-test('H3: ci.yml runs PR code with a read-only token', (t) => {
-  if (!hardened('ci.yml', 'persist-credentials: false')) return t.skip(PENDING);
+test('H3: ci.yml runs PR code with a read-only token', () => {
   const text = workflow('ci.yml');
   assert.match(text, /^permissions:\n {2}contents: read$/m);
   assert.doesNotMatch(text, /^ {2}contents: write$/m);
@@ -44,8 +37,7 @@ test('H3: no pull_request_target anywhere (PR code never runs in base context)',
   }
 });
 
-test('H3: exact-head merge requires owner authorship or owner approval', (t) => {
-  if (!hardened('exact-head-merge.yml', 'OWNER_REVIEW_REQUIRED')) return t.skip(PENDING);
+test('H3: exact-head merge requires owner authorship or owner approval', () => {
   const text = workflow('exact-head-merge.yml');
   assert.match(text, /OWNER_REVIEW_REQUIRED/);
   assert.match(text, /OWNER_REVIEW_REQUIRED_SENSITIVE_PATHS/);
@@ -60,8 +52,7 @@ test('H3: exact-head merge requires owner authorship or owner approval', (t) => 
   assert.match(text, /persist-credentials: false/);
 });
 
-test('H3: PR-code workflows continuous-pipeline/development are read-only', (t) => {
-  if (!hardened('continuous-pipeline.yml', 'persist-credentials: false')) return t.skip(PENDING);
+test('H3: PR-code workflows continuous-pipeline/development are read-only', () => {
   for (const name of ['continuous-pipeline.yml', 'continuous-development.yml']) {
     const text = workflow(name);
     const topPermissions = text.slice(text.indexOf('permissions:'), text.indexOf('jobs:'));
@@ -72,8 +63,7 @@ test('H3: PR-code workflows continuous-pipeline/development are read-only', (t) 
   }
 });
 
-test('H4: autodev has no automatic trigger, no PAT, and is owner-gated', (t) => {
-  if (!hardened('autodev.yml', 'AUTODEV_ISSUE_VALIDATED')) return t.skip(PENDING);
+test('H4: autodev has no automatic trigger, no PAT, and is owner-gated', () => {
   const text = workflow('autodev.yml');
   assert.doesNotMatch(text, /^\s+issues:\s*$/m, 'labelled-issue trigger must stay disabled');
   assert.match(text, /workflow_dispatch:/);

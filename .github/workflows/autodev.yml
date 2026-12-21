@@ -1,40 +1,86 @@
 name: AutoDev
+
+# H4 (audit 2026-12-20): AutoDev is DISABLED as an automatic trigger.
+# Previously any issue that received the `auto-code` label had its body
+# fed verbatim to `aider --yes-always` running with a PAT-class secret
+# (AUTODEV_TOKEN) and an unpinned aider install, with no actor check —
+# a prompt-injection-to-code-execution path. Labelling alone is not
+# owner intent, and an issue body can contain pasted untrusted text
+# even when the owner applies the label.
+#
+# It now runs only when the repository owner manually dispatches it
+# for an owner-authored, open, `auto-code`-labelled issue. The PAT is
+# gone: the job uses the scoped GITHUB_TOKEN, which is never present
+# in the agent step's environment or in .git/config
+# (persist-credentials: false; the token is injected only into the
+# validate/push/PR steps). aider is version-pinned. `--yes-always`
+# remains only inside this owner-dispatched, verify-before-publish,
+# draft-PR-only flow; re-enabling any automatic trigger requires a
+# fresh owner decision and a new security review.
 on:
-  issues:
-    types: [labeled]
+  workflow_dispatch:
+    inputs:
+      issue_number:
+        description: Owner-authored open issue number carrying the auto-code label
+        required: true
+        type: string
 
 permissions:
   contents: write
-  issues: write
+  issues: read
   pull-requests: write
+
+concurrency:
+  group: autodev-manual
+  cancel-in-progress: false
 
 jobs:
   implement-issue:
-    if: github.event.label.name == 'auto-code'
+    # Only the repository owner may dispatch the coding agent.
+    if: github.actor == github.repository_owner
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    env:
-      GH_TOKEN: ${{ secrets.AUTODEV_TOKEN }}
-      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
     steps:
+      - name: Validate issue is owner-authored, open, and labelled
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ inputs.issue_number }}
+          REPOSITORY_OWNER: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+          [[ "$ISSUE_NUMBER" =~ ^[0-9]+$ ]]
+          gh issue view "$ISSUE_NUMBER" --json author,state,labels,body > /tmp/issue.json
+          test "$(jq -r '.author.login' /tmp/issue.json)" = "$REPOSITORY_OWNER"
+          test "$(jq -r '.state' /tmp/issue.json)" = "OPEN"
+          jq -e '[.labels[].name] | index("auto-code")' /tmp/issue.json >/dev/null
+          jq -r '.body' /tmp/issue.json > /tmp/task.md
+          echo "AUTODEV_ISSUE_VALIDATED issue=$ISSUE_NUMBER author=$REPOSITORY_OWNER"
+
       - uses: actions/checkout@v4
-        with: { fetch-depth: 0, token: "${{ secrets.AUTODEV_TOKEN }}" }
+        with:
+          fetch-depth: 0
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with: { node-version: '20' }
-      - run: npm ci || npm install
+      - run: npm ci
 
       - uses: actions/setup-python@v5
         with: { python-version: '3.11' }
-      - run: pipx install aider-chat
+      # Pinned: unpinned `pipx install aider-chat` was part of H4.
+      - run: pipx install aider-chat==0.86.2
 
       - name: Implement issue (working tree only, nothing published yet)
+        env:
+          # No GH_TOKEN in this step: the agent and the model-directed
+          # shell commands it runs must never see a write credential.
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          ISSUE_NUMBER: ${{ inputs.issue_number }}
         run: |
-          BRANCH="auto/issue-${{ github.event.issue.number }}"
+          BRANCH="auto/issue-$ISSUE_NUMBER"
           git checkout -b "$BRANCH"
           git config user.name  "autodev-bot"
           git config user.email "autodev[bot]@users.noreply.github.com"
-          gh issue view ${{ github.event.issue.number }} --json body -q .body > /tmp/task.md
           aider --model openrouter/deepseek/deepseek-r1:free \
                 --yes-always --no-auto-commits \
                 --message-file /tmp/task.md \
@@ -53,23 +99,34 @@ jobs:
           npm run verify 2>&1 | tee /tmp/npm-verify.log
 
       - name: Commit and push verified implementation
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ inputs.issue_number }}
         run: |
           branch="$(git rev-parse --abbrev-ref HEAD)"
           git add -A
-          git commit -m "feat: resolve #${{ github.event.issue.number }} [autodev]"
-          git push origin "$branch"
+          git commit -m "feat: resolve #$ISSUE_NUMBER [autodev]"
+          # Token is supplied via a credential helper reading this step's
+          # environment only; it is never persisted in .git/config.
+          git -c credential.helper='!f() { echo username=x-access-token; echo "password=$GH_TOKEN"; }; f' \
+            push origin "$branch"
 
       - name: Open draft PR with real evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ inputs.issue_number }}
         run: |
           branch="$(git rev-parse --abbrev-ref HEAD)"
           {
-            printf 'Closes #%s\n\n⚠️ Automated implementation — owner review required.\n\n## Verification\n\n### npm test\n\n```text\n' "${{ github.event.issue.number }}"
+            printf 'Closes #%s\n\n⚠️ Automated implementation (owner-dispatched AutoDev) — owner review required before merge.\n\n## Verification\n\n### npm test\n\n```text\n' "$ISSUE_NUMBER"
             tail -n 40 /tmp/npm-test.log
             printf '\n```\n\n### npm run verify\n\n```text\n'
             tail -n 40 /tmp/npm-verify.log
             printf '\n```\n'
           } > /tmp/pr-body.md
+          # Draft only. Note: PRs opened with GITHUB_TOKEN do not trigger
+          # CI automatically; the owner reviews first, then triggers checks.
           gh pr create --draft --base main \
             --head "$branch" \
-            --title "AutoDev: issue #${{ github.event.issue.number }}" \
+            --title "AutoDev: issue #$ISSUE_NUMBER" \
             --body-file /tmp/pr-body.md

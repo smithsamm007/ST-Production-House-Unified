@@ -7,6 +7,11 @@ on:
       - PR Gate
       - Autonomous Merge Referee
     types: [completed]
+  # H3: an owner approval must be able to re-trigger the controller,
+  # otherwise the owner-review gate below could never be satisfied
+  # after the checks already completed.
+  pull_request_review:
+    types: [submitted]
 
 permissions:
   actions: write
@@ -19,7 +24,7 @@ concurrency:
 
 jobs:
   evaluate-and-merge:
-    if: github.event.workflow_run.event == 'pull_request' || github.event.workflow_run.event == 'workflow_dispatch'
+    if: github.event.workflow_run.event == 'pull_request' || github.event.workflow_run.event == 'workflow_dispatch' || (github.event_name == 'pull_request_review' && github.event.review.state == 'approved')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -27,16 +32,17 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: main
+          persist-credentials: false
 
       - name: Resolve pull request
         id: pr
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPOSITORY: ${{ github.repository }}
-          EXPECTED_HEAD: ${{ github.event.workflow_run.head_sha }}
+          EXPECTED_HEAD: ${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
-          pr_number="$(jq -r '.workflow_run.pull_requests[0].number // empty' "$GITHUB_EVENT_PATH")"
+          pr_number="$(jq -r '.workflow_run.pull_requests[0].number // .pull_request.number // empty' "$GITHUB_EVENT_PATH")"
           if [ -z "$pr_number" ]; then
             pr_number="$(gh api -H 'Accept: application/vnd.github+json' "repos/$REPOSITORY/commits/$EXPECTED_HEAD/pulls" --jq '[.[] | select(.state == "open" and .base.ref == "main")][0].number // empty')"
           fi
@@ -87,7 +93,7 @@ jobs:
         id: first_gate
         if: steps.pr.outputs.found == 'true'
         env:
-          EXPECTED_HEAD: ${{ github.event.workflow_run.head_sha }}
+          EXPECTED_HEAD: ${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha }}
         run: node .github/scripts/merge-controller.mjs pull.json workflow-runs.json "$EXPECTED_HEAD"
 
       - name: Re-fetch and re-evaluate immediately before merge
@@ -97,7 +103,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPOSITORY: ${{ github.repository }}
           PR_NUMBER: ${{ steps.pr.outputs.number }}
-          EXPECTED_HEAD: ${{ github.event.workflow_run.head_sha }}
+          EXPECTED_HEAD: ${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
           for attempt in 1 2 3 4 5 6; do
@@ -110,6 +116,41 @@ jobs:
 
           gh api -X GET "repos/$REPOSITORY/actions/runs" -f head_sha="$EXPECTED_HEAD" -f per_page=100 > workflow-runs-final.json
           node .github/scripts/merge-controller.mjs pull-final.json workflow-runs-final.json "$EXPECTED_HEAD"
+
+      # H3 (audit 2026-12-20): green checks alone never merge a PR.
+      # Auto-merge is allowed only when the PR author is the repository
+      # owner, or the owner's latest review on this PR is an approval.
+      # Sensitive paths (.github/, sql/, compose/Dockerfile, auth/bootstrap
+      # code, env files) always require that owner approval, whoever the
+      # author is. Anything else fails closed and waits for the owner;
+      # approving the PR re-triggers this controller via
+      # pull_request_review. Branch protection (required review / CODEOWNERS)
+      # is a GitHub-settings complement the owner must enable separately.
+      - name: Require owner authorship or owner approval (sensitive paths always)
+        if: steps.final_gate.outputs.eligible == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPOSITORY: ${{ github.repository }}
+          REPOSITORY_OWNER: ${{ github.repository_owner }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+        run: |
+          set -euo pipefail
+          author="$(jq -r '.user.login // empty' pull-final.json)"
+          gh api --paginate "repos/$REPOSITORY/pulls/$PR_NUMBER/reviews?per_page=100" > reviews.json
+          owner_latest_review="$(jq -s -r --arg owner "$REPOSITORY_OWNER" \
+            '[.[][] | select(.user.login == $owner)] | sort_by(.submitted_at) | last | .state // "NONE"' reviews.json)"
+          gh api --paginate "repos/$REPOSITORY/pulls/$PR_NUMBER/files?per_page=100" --jq '.[].filename' > changed-files.txt
+          sensitive="$(grep -E '^\.github/|^sql/|(^|/)docker-compose[^/]*$|(^|/)Dockerfile[^/]*$|(^|/)\.env|ownerAuthentication|src/catalog/bootstrap\.js|src/catalog/server\.js' changed-files.txt || true)"
+          echo "OWNER_GATE author=$author owner=$REPOSITORY_OWNER owner_latest_review=$owner_latest_review"
+          if [ -n "$sensitive" ] && [ "$owner_latest_review" != "APPROVED" ]; then
+            echo "::error::OWNER_REVIEW_REQUIRED_SENSITIVE_PATHS pr=$PR_NUMBER files=$(echo "$sensitive" | tr '\n' ' ')"
+            exit 1
+          fi
+          if [ "$author" != "$REPOSITORY_OWNER" ] && [ "$owner_latest_review" != "APPROVED" ]; then
+            echo "::error::OWNER_REVIEW_REQUIRED pr=$PR_NUMBER author=$author — auto-merge needs owner authorship or an owner approval review."
+            exit 1
+          fi
+          echo "OWNER_GATE_PASSED pr=$PR_NUMBER"
 
       - name: Refuse a duplicate claim on the same issue
         if: steps.final_gate.outputs.eligible == 'true'
@@ -128,7 +169,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPOSITORY: ${{ github.repository }}
           PR_NUMBER: ${{ steps.pr.outputs.number }}
-          EXPECTED_HEAD: ${{ github.event.workflow_run.head_sha }}
+          EXPECTED_HEAD: ${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
           current_head="$(gh api "repos/$REPOSITORY/pulls/$PR_NUMBER" --jq '.head.sha')"

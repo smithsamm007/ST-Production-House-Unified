@@ -109,6 +109,9 @@ GitHub rejects a merge if the head moved between the last read and the merge.
 | `MAIN_BASELINE_GREEN` | the current `main` has a successful CI run (informational) |
 | `MAIN_BASELINE_MISSING` | no CI run is recorded for the current `main` (advisory) |
 | `MAIN_BASELINE_RED` | the current `main` has no successful CI run (advisory) |
+| `OWNER_GATE_PASSED` | the owner-author or owner-approval gate passed |
+| `OWNER_REVIEW_REQUIRED` | the PR author is not the owner and the owner has not approved |
+| `OWNER_REVIEW_REQUIRED_SENSITIVE_PATHS` | the PR touches a sensitive path and the owner has not approved |
 
 A failed merge request must exit non-zero. Masking it with `|| true` or `|| echo` is a policy
 violation: it turns "the merge never happened" into a green check.
