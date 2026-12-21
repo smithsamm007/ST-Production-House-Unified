@@ -23,7 +23,12 @@ class TestIndianShinkaiHorror(unittest.TestCase):
         for fn in S.SAMPLE_PROMPTS.values():
             p = fn().lower()
             self.assertIn("india", p); self.assertIn("#0a0a1f", p); self.assertIn("fog", p)
-            for bad in S.FORBIDDEN_LOCATION_WORDS: self.assertNotIn(bad, p)
+            self.assertIn("indian locations preferred", p)
+        self.assertEqual(S.FORBIDDEN_LOCATION_WORDS, [])
+        # script-driven international location permitted, same grammar
+        intl = S.image_prompt("ghost on a foggy pier", "old lighthouse pier", country="Scotland")
+        self.assertIn("Scotland", intl); self.assertIn("#0A0A1F", intl); self.assertIn("fog", intl.lower())
+        self.assertIn("primary", S.LOCATION_POLICY)
     def test_jarvis_registry_uses_style(self):
         j = engine.registry()["directors"][0]
         self.assertIn("Indian Shinkai Horror", j["visual_style"]["art_style"])

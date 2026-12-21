@@ -34,9 +34,15 @@ LOCATIONS = {
                 "village school at night", "haunted kothi"],
     "Hill": ["Shimla misty road", "Mussoorie pine forest road", "old hill church in mist"],
 }
-# Script may name another country only when the story requires it; default 100% Indian.
+# Owner clarification 2026-12-21: Indian locations are primary/default/preferred,
+# but other countries' locations are permitted when the script needs them.
+# International spots keep the same midnight fog/rain/palette/horror grammar.
 DEFAULT_COUNTRY = "India"
-FORBIDDEN_LOCATION_WORDS = ["tokyo", "japan", "japanese", "kyoto", "osaka", "shibuya", "shinjuku"]
+LOCATION_POLICY = ("Indian locations primary and default; other countries' locations "
+                   "allowed when script-driven, rendered in the same midnight fog/rain/"
+                   "palette/horror grammar. No hard location ban.")
+# No forbidden locations; kept empty for backwards-compatible imports.
+FORBIDDEN_LOCATION_WORDS = []
 
 ATMOSPHERE = ("always fog, mist, light rain or monsoon drizzle; wet roads and stone "
               "with mirror reflections in rain water; long shadows")
@@ -70,23 +76,34 @@ PALETTE_STR = "Midnight Blue #0A0A1F, Fog Grey, Diya Orange #FF6B00, Blood Red #
 CAMERA_STR = CAMERA
 CHARACTER_STR = CHARACTERS + "; ghost as shadow/back or hair-covered figure only"
 
-def image_prompt(scene, region="Village", spot=None, characters=None):
-    spot = spot or LOCATIONS[region][0]
-    return (f"{ART_STYLE}. Location: {spot}, {region}, India. Scene: {scene}. "
+def image_prompt(scene, region="Village", spot=None, characters=None, country=None):
+    """region: Indian region key (default/preferred) OR a script-driven
+    international place name when country is given / region not in LOCATIONS."""
+    if region in LOCATIONS:
+        spot = spot or LOCATIONS[region][0]
+        place = f"{spot}, {region}, {country or DEFAULT_COUNTRY}"
+    else:  # script-driven international location
+        place = f"{spot or region}, {country}" if country else (spot or region)
+    return (f"{ART_STYLE}. Location: {place} (Indian locations preferred; "
+            f"international only when script needs it). Scene: {scene}. "
             f"{SKY}. {LIGHTING}. Atmosphere: {ATMOSPHERE}. "
             f"Palette: {PALETTE_STR}. Horror details: {', '.join(HORROR_ELEMENTS[:4])}. "
             f"Characters: {characters or CHARACTERS}. Camera: {CAMERA}. "
             f"Grading: {GRADING['look']}, high contrast, vignette 20%. "
             f"Original art, no text, no watermark, no logo.")
 
-def video_prompt(scene, region="Village", spot=None, characters=None):
-    return (image_prompt(scene, region, spot, characters) +
+def video_prompt(scene, region="Village", spot=None, characters=None, country=None):
+    return (image_prompt(scene, region, spot, characters, country) +
             " Motion: slow zoom-in, fog drifting, rain streaks, flickering practical light, "
             "character breathing and blinking, lip-sync on speaking close-ups, changing camera direction per beat.")
 
-def thumbnail_prompt(title, region="Varanasi", spot=None):
-    spot = spot or LOCATIONS[region][0]
-    return (f"Thumbnail: {THUMBNAIL_FORMULA}. Location: {spot}, {region}, India. "
+def thumbnail_prompt(title, region="Varanasi", spot=None, country=None):
+    if region in LOCATIONS:
+        spot = spot or LOCATIONS[region][0]
+        place = f"{spot}, {region}, {country or DEFAULT_COUNTRY}"
+    else:
+        place = f"{spot or region}, {country}" if country else (spot or region)
+    return (f"Thumbnail: {THUMBNAIL_FORMULA}. Location: {place}. "
             f"Title space for: {title}. Palette: {PALETTE_STR}. {SKY}. {ATMOSPHERE}.")
 
 SAMPLE_PROMPTS = {
@@ -103,7 +120,7 @@ SAMPLE_PROMPTS = {
 
 def style_summary():
     return {"style_id": STYLE_ID, "style_name": STYLE_NAME, "palette": PALETTE,
-            "regions": list(LOCATIONS), "grading": GRADING, "bgm_prompt": BGM_PROMPT,
+            "regions": list(LOCATIONS), "location_policy": LOCATION_POLICY, "grading": GRADING, "bgm_prompt": BGM_PROMPT,
             "thumbnail_formula": THUMBNAIL_FORMULA, "camera": CAMERA,
             "originality": "inspired-by grammar only; original art/characters/music, no copied frames"}
 

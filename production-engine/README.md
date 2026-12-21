@@ -19,7 +19,7 @@ Run: python3 providers.py speaking_closeup|environment
 ## JARVIS visual style: Indian Shinkai Horror (owner-locked 2026-12-21)
 All JARVIS image/video/thumbnail prompts import `style_config.py` (JSON mirror: `config/style_config.json`).
 Palette Midnight Blue #0A0A1F / Fog Grey / Diya Orange #FF6B00 / Blood Red #8B0000 / Moonlight Silver;
-Indian locations only by default (Mumbai, Delhi, Kolkata, Varanasi, Village, Hill); fog/rain/wet reflections;
+Indian locations primary/default (Mumbai, Delhi, Kolkata, Varanasi, Village, Hill); other countries allowed when script-driven, same midnight grammar; fog/rain/wet reflections;
 grading dark cinematic teal+orange, high contrast, vignette 20%; BGM bansuri+tabla+drone+temple bell+rain, sparse, no repetitive beat.
 Inspired-by grammar only — original art/characters/music. Story/voice/upload logic unchanged.
 Test (no generation quota): `python main.py --test --style indian-shinkai-horror`
