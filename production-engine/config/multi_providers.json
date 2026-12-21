@@ -281,7 +281,8 @@
     "vram_gb_min": 0,
     "priority": 1,
     "notes": "HERO provider: owner-confirmed lip sync proof PASS 2026-12-21 Meera Ward7. Licence gate: watermark India free + commercial unclear - proof/private until terms verified",
-    "account_status": "connected_proof_pass"
+    "account_status": "connected_proof_pass",
+    "quota_cost_per_use": 12
    },
    {
     "id": "kling-free",
@@ -297,7 +298,8 @@
     "vram_gb_min": 0,
     "priority": 3,
     "notes": "TEST-ONLY free watermark/no commercial; 1 clip burns nearly all credits, not production viable",
-    "account_status": "connected_test_only"
+    "account_status": "connected_test_only",
+    "quota_cost_per_use": 60
    },
    {
     "id": "ltx-2.3",
@@ -402,7 +404,7 @@
     "enabled": false,
     "vram_gb_min": 0,
     "notes": "Reserve only when credits reset; Firefly-model commercial ok, premium paid-plan features banned zero-cost",
-    "priority": 3,
+    "priority": 15,
     "account_status": "connected_credits_exhausted"
    },
    {
