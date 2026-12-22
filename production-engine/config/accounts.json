@@ -71,13 +71,14 @@
    "id": "neon-postgres",
    "service": "Neon Postgres",
    "role": "metadata_database",
-   "status": "connected_project_ready",
+   "status": "connected_live_verified",
    "region": "AWS Asia Pacific 1 (Singapore)",
    "quota": {
     "plan": "free"
    },
    "licence_gate": "Postgres only; Better Auth/Object storage/Functions/AI Gateway/Realtime declined",
-   "secret_ref": "vault:neon/DATABASE_URL"
+   "secret_ref": "vault:neon/DATABASE_URL",
+   "proof": "API users/me authenticated 2026-12-21 (secure vault key); project Singapore ready; org/project wiring + RLS rehearsal pending"
   },
   {
    "id": "cloudflare",
@@ -103,7 +104,7 @@
    "id": "huggingface",
    "service": "Hugging Face",
    "role": "open_models_cpu_spaces",
-   "status": "connected",
+   "status": "connected_live_verified",
    "username": "SamSmiith007",
    "display_name": "Mid Night Studio",
    "profile_url": "https://huggingface.co/SamSmiith007",
@@ -111,7 +112,8 @@
     "plan": "free"
    },
    "licence_gate": "Per-model/Space licence + ToS check before commercial; username confirmed by owner 2026-12-21",
-   "secret_ref": "vault:huggingface/HF_TOKEN"
+   "secret_ref": "vault:huggingface/HF_TOKEN",
+   "proof": "whoami SamSmiith007 / Mid Night Studio live-verified 2026-12-21 (secure vault token)"
   }
  ]
 }

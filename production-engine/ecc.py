@@ -10,8 +10,8 @@ REPO=(ENGINE.parent/"ST-Production-House-Unified") if (ENGINE.parent/"ST-Product
 SECURITY_HIGHS={
  "H1 MFA server-side":"fixed, merged PR #331",
  "H2 bootstrap window":"fixed, merged PR #331",
- "H3 CI supply-chain":"fixed, merged PR #337; branch protection owner setting pending",
- "H4 AutoDev PAT":"fixed, merged PR #337 (owner-dispatch only); AUTODEV_TOKEN secret deletion pending",
+ "H3 CI supply-chain":"fixed, merged PR #337; GitHub settings owner-reported done 2026-12-21, not connector-verifiable",
+ "H4 AutoDev PAT":"fixed, merged PR #337 (owner-dispatch only); AUTODEV_TOKEN deletion owner-reported done 2026-12-21",
  "H5 cookie SameSite":"fixed in-repo",
  "H6 bearer in JSON":"fixed in-repo",
  "H7 Vault root/TLS":"partial config/docs; live rehearsal pending",
@@ -25,13 +25,14 @@ QC_THRESHOLDS=dict(min_width=1280,min_height=720,audio_mean_db_range=(-26,-12),
   "black/frozen gaps >2s unintended","clipped audio"])
 
 INFRA_CHECKLIST=[
- ("Oracle Always Free control plane","owner signup pending"),
- ("Neon free Postgres + RLS rehearsal","owner signup pending"),
- ("Cloudflare R2 storage","owner signup pending"),
- ("GitHub Actions render overflow","repo push approval pending"),
- ("Vault init/unseal/AppRole/TLS/backup","live rehearsal pending"),
- ("Backup/restore drill + 24h soak","pending cloud"),
- ("OAuth YouTube/Instagram/Facebook","owner approval pending"),
+ ("Oracle Always Free control plane","signup FAILED 2026-12-21; replaced by HF Spaces + GitHub Actions + Cloudflare Workers"),
+ ("Neon free Postgres + RLS rehearsal","project ready Singapore + API live-verified 2026-12-21; RLS/migration rehearsal pending"),
+ ("Hugging Face Spaces/models","SamSmiith007/Mid Night Studio live-verified 2026-12-21; Space deploy pending"),
+ ("Cloudflare Workers / R2 storage","account done; R2 SKIPPED owner (card for overage); storage GitHub/Drive/local + Neon metadata"),
+ ("GitHub Actions render overflow","workflows hardened PR #337; render workflow rehearsal pending"),
+ ("Vault init/unseal/AppRole/TLS/backup","live rehearsal pending (H7 partial)"),
+ ("Backup/restore drill + 24h soak","pending live deploy"),
+ ("OAuth YouTube/Instagram/Facebook","prep only; owner approval pending, no publish"),
  ("Owner account claim + MFA","owner action pending")]
 
 def sh(cmd,cwd=None):
@@ -44,7 +45,7 @@ def health_audit():
  audit["repo_branch"]=sh(["git","branch","--show-current"],REPO)
  audit["repo_head"]=sh(["git","log","-1","--oneline"],REPO)
  audit["repo_changed_files"]=len([l for l in sh(["git","status","--porcelain"],REPO).splitlines() if l])
- audit["engine_modules"]={m:(ENGINE/m).exists() for m in ["engine.py","chat.py","commerce.py","ecc.py","hermes.py","providers.py"]}
+ audit["engine_modules"]={m:(ENGINE/m).exists() for m in ["engine.py","chat.py","commerce.py","ecc.py","hermes.py","providers.py","director_runtime.py","qc_scorecard.py","render_optimizer.py"]}
  try:
   d=json.load(open(ENGINE/"config/directors.json"))["directors"]
   audit["directors"]=len(d)
@@ -92,7 +93,7 @@ def daily_report(path=None):
  "## Infra readiness"]+[f"- {k}: {v}" for k,v in INFRA_CHECKLIST]+[
  "","## Incident runbooks"]+[f"- {i}: {' -> '.join(runbook(i))}" for i in
  ["worker_failure","qc_fail","quota_exhausted","security_incident"]]+[
- "","## Honest status","Local prototype verified; 24x7 cloud operational only after owner signups, push approval, OAuth, live acceptance. Zero-cost policy enforced."]
+ "","## Honest status","Local prototype + HF/Neon connectors live-verified; 24x7 cloud operational only after live deploy rehearsal, OAuth, soak, owner acceptance. Zero-cost policy enforced."]
  text="\n".join(lines)+"\n"
  if path: pathlib.Path(path).write_text(text)
  return text

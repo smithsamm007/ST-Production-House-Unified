@@ -43,9 +43,9 @@ class TestConnectedAccounts(unittest.TestCase):
         self.assertIn("huggingface", reg["deploy"]["control_plane"])
         self.assertEqual(providers.account_status("oracle-cloud")["status"], "signup_failed")
         self.assertEqual(providers.account_status("neon-postgres")["status"],
-                         "connected_project_ready")
+                         "connected_live_verified")
         hf = providers.account_status("huggingface")
-        self.assertEqual(hf["status"], "connected")
+        self.assertEqual(hf["status"], "connected_live_verified")
         self.assertEqual(hf["username"], "SamSmiith007")
         self.assertEqual(hf["display_name"], "Mid Night Studio")
     def test_flow_daily_quota_resets_next_day(self):
