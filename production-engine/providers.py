@@ -178,6 +178,54 @@ def candidate_status(registry=None):
     return out
 
 
+def dependency_report(registry=None, monetized=True, hindi=True):
+    """No-single-model-dependency report (Owner directive 2026-12-22,
+    whole STPH). Per stage: bench size, open-source count, licence-safe
+    count, selected provider, and kill-switch result (top selected
+    provider removed -> fallback selected or honest blocked). Test
+    candidates never count as licence-safe live bench. Design-level
+    evidence only; live resilience still needs per-provider proof."""
+    reg = registry or load_multi()
+    report = {}
+    for stage in sorted(reg["stages"]):
+        providers = reg["stages"][stage]
+        licence_safe = [p for p in providers if p.get("commercial_ok")
+                        and p.get("status") not in TEST_STATUSES
+                        and p.get("enabled", True)]
+        chain = stage_chain(stage, monetized=monetized, hindi=hindi, registry=reg)
+        selected = next((p["id"] for p in chain if p["eligible"]), None)
+        fallback, blocked = None, selected is None
+        if selected:
+            health = {selected: {"status": "failed"}}
+            fb = select_stage_provider(stage, health=health, monetized=monetized,
+                                       hindi=hindi, registry=reg)
+            fallback = fb["id"] if fb else None
+            blocked = fallback is None
+        gaps = []
+        if len(providers) < 3:
+            gaps.append("fewer_than_3_candidates")
+        if not any(p["kind"] == "open_source" for p in providers):
+            gaps.append("no_open_source_candidate")
+        if len(licence_safe) < 3:
+            gaps.append("fewer_than_3_licence_safe_live_candidates")
+        if blocked:
+            gaps.append("kill_switch_blocked_no_fallback")
+        report[stage] = {
+            "candidates": len(providers),
+            "open_source": sum(1 for p in providers if p["kind"] == "open_source"),
+            "licence_safe_live": len(licence_safe),
+            "test_candidates": [p["id"] for p in providers
+                                if p.get("status") in TEST_STATUSES],
+            "selected": selected,
+            "kill_switch_fallback": fallback,
+            "blocked": blocked,
+            "concentration_cap_hero_percent": 50,
+            "gaps": gaps,
+            "resilient_by_design": not gaps,
+        }
+    return report
+
+
 class QuotaLedger:
     """In-memory quota ledger (HERMES persists to SQLite quota_ledger)."""
     def __init__(self, caps=None):

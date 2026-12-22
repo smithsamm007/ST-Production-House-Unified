@@ -1,4 +1,15 @@
 {
+ "dependency_policy": {
+  "concentration_cap_hero_percent": 50,
+  "honest_state": "model-agnostic by design; live resilience not yet proved for every stage",
+  "kill_switch_test": "removing top selected provider must yield fallback or honest blocked state",
+  "min_candidates_per_stage": 3,
+  "min_open_source_per_stage": 1,
+  "monetised_licence_gate": true,
+  "owner_directive": "2026-12-22: Make it non depending to any 1 model (whole STPH, not only JARVIS)",
+  "test_candidates_never_sole_dependency": true,
+  "zero_cost_only": true
+ },
  "policy": "4-5 hosted free-tier + 3 open-source per stage; commercial_ok=false providers are licence-gated out of monetized episodes (usable only for private tests); no signups/spending/weight downloads without owner approval; free tiers change - re-verify monthly; status=test_candidate providers are never selected by default (allow_test_candidates=True explicit test only) until proof gates pass",
  "stages": {
   "animation": [
@@ -521,6 +532,22 @@
     "quota": "unlimited self-hosted",
     "requires_signup": false,
     "status": "test_candidate",
+    "vram_gb_min": 0
+   },
+   {
+    "commercial_ok": true,
+    "enabled": true,
+    "hindi": true,
+    "id": "stph-pillow-packaging",
+    "kind": "open_source",
+    "licence": "STPH original code/art",
+    "name": "STPH Pillow title/end-card renderer",
+    "notes": "Existing CPU fallback for titles/end-cards; below HyperFrames quality target.",
+    "priority": 3,
+    "quality": 5,
+    "quota": "unlimited self-hosted",
+    "requires_signup": false,
+    "status": "configured",
     "vram_gb_min": 0
    }
   ],

@@ -2,7 +2,7 @@ import os, sys, unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from providers import (load_multi, stage_chain, select_stage_provider,
                        run_with_failover, QuotaLedger, director_style_prompt, STAGES,
-                       candidate_status)
+                       candidate_status, dependency_report)
 class TestRouter(unittest.TestCase):
     def test_every_stage_4to5_hosted_3_oss(self):
         reg = load_multi()
@@ -111,6 +111,33 @@ class TestRouter(unittest.TestCase):
         self.assertIn("1080px", html); self.assertIn("1920px", html)
         self.assertIn("Ghanti baje", html)
         self.assertNotIn("http://", html); self.assertNotIn("https://", html)
+    def test_no_single_model_dependency(self):
+        reg = load_multi()
+        self.assertIn("dependency_policy", reg)
+        self.assertTrue(reg["dependency_policy"]["zero_cost_only"])
+        report = dependency_report()
+        self.assertEqual(set(report), STAGES)
+        for stage, r in report.items():
+            self.assertGreaterEqual(r["candidates"], 3, stage)
+            self.assertGreaterEqual(r["open_source"], 1, stage)
+            # Kill-switch: fallback selected OR honest blocked+gap, never silent
+            if r["selected"]:
+                self.assertTrue(r["kill_switch_fallback"] or r["blocked"], stage)
+                self.assertNotEqual(r["kill_switch_fallback"], r["selected"], stage)
+            if r["blocked"]:
+                self.assertIn("kill_switch_blocked_no_fallback", r["gaps"], stage)
+            self.assertEqual(r["concentration_cap_hero_percent"], 50, stage)
+        # Test candidates are bench, never sole/live dependency
+        self.assertIn("hyperframes", report["packaging"]["test_candidates"])
+        self.assertIn("whisperx", report["subtitles"]["test_candidates"])
+        self.assertIn("chatterbox", report["voice"]["test_candidates"])
+        for stage in ("packaging", "subtitles", "voice"):
+            self.assertNotIn(report[stage]["selected"],
+                             ("hyperframes", "whisperx", "chatterbox"), stage)
+        # Packaging honestly flagged: only FFmpeg is licence-safe live bench
+        self.assertIn("fewer_than_3_licence_safe_live_candidates",
+                      report["packaging"]["gaps"])
+        self.assertFalse(report["packaging"]["resilient_by_design"])
     def test_revenue_territory_gates(self):
         c = {p["id"]: p for p in stage_chain("animation", revenue_usd=20_000_000, territory="EU")}
         self.assertFalse(c["ltx-2.3"]["eligible"]); self.assertFalse(c["hunyuanvideo-1.5"]["eligible"])
