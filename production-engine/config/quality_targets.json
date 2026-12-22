@@ -1,1 +1,81 @@
-{"episode_mix_percent":{"action_environment":40,"broll_inserts":25,"hero_dialogue":25,"titles_credits":10},"flow":{"clip_seconds":4,"clips_per_day":4,"commercial_ok":false,"credits_per_clip":12,"credits_per_day":50,"hero_seconds_per_day":16,"watermark":true},"gaps":["length","watermark","continuity","voice_emotion","camera_action","story_continuity"],"owner_baseline_percent":60,"providers":{"hero_proof":"google-flow-veo","probe_2026_12_27":"muse-media","test_only":["kling-free","adobe-firefly-free"],"volume_open_source":["wan-2.2","ltx"]},"qc_gate":{"min_weighted_percent":90,"reject_on_zero":["lip_sync","continuity"]},"rules":["zero_cost_only","never_remove_watermark","dialogue_only_on_speaking_face","reference_sheet_before_generation","self_qc_before_owner"],"target_percent":90,"updated":"2026-12-21","version":1}
+{
+ "episode_mix_percent": {
+  "action_environment": 40,
+  "broll_inserts": 25,
+  "hero_dialogue": 25,
+  "titles_credits": 10
+ },
+ "flow": {
+  "clip_seconds": 4,
+  "clips_per_day": 4,
+  "commercial_ok": false,
+  "credits_per_clip": 12,
+  "credits_per_day": 50,
+  "hero_seconds_per_day": 16,
+  "watermark": true
+ },
+ "gaps": [
+  "length",
+  "watermark",
+  "continuity",
+  "voice_emotion",
+  "camera_action",
+  "story_continuity"
+ ],
+ "motion_director": {
+  "prompt_checklist": [
+   "subject + continuity lock",
+   "action verb + follow-through",
+   "emotion + lip-sync line",
+   "one key light + shadow direction",
+   "camera move + lens feel + depth layers",
+   "environment motion (fog/rain/flicker)",
+   "sound cue",
+   "negative: slideshow, linear motion, flat light, daylight, readable text, continuity drift"
+  ],
+  "qc_reject": [
+   "linear_mechanical_movement",
+   "flat_lighting",
+   "unmotivated_camera_move",
+   "missing_or_misaligned_sound_beat",
+   "character_design_drift"
+  ],
+  "rules": {
+   "camera": "one motivated move per clip (slow push-in dread, low-angle ghost power, POV-behind discovery, locked-off silence-before-scare) with foreground/subject/background depth layers; no random zooms",
+   "light": "one motivated key source per shot (diya/tube-light/moon/torch), soft shadows, motivated flicker only; flat lighting = QC reject",
+   "movement": "ease in/out + anticipation + follow-through + overlapping action; never linear pans as animation",
+   "sound": "hit on story beats, silence before scare; bell/breath/ECG/rain/temple bell/sparse bansuri-tabla-drone; no repetitive doom-doom loop"
+  },
+  "source": "original JARVIS adaptation of general animation grammar; no copied footage/script/music/skill files"
+ },
+ "owner_baseline_percent": 60,
+ "providers": {
+  "hero_proof": "google-flow-veo",
+  "probe_2026_12_27": "muse-media",
+  "test_only": [
+   "kling-free",
+   "adobe-firefly-free"
+  ],
+  "volume_open_source": [
+   "wan-2.2",
+   "ltx"
+  ]
+ },
+ "qc_gate": {
+  "min_weighted_percent": 90,
+  "reject_on_zero": [
+   "lip_sync",
+   "continuity"
+  ]
+ },
+ "rules": [
+  "zero_cost_only",
+  "never_remove_watermark",
+  "dialogue_only_on_speaking_face",
+  "reference_sheet_before_generation",
+  "self_qc_before_owner"
+ ],
+ "target_percent": 90,
+ "updated": "2026-12-22",
+ "version": 1
+}
