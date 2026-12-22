@@ -84,14 +84,16 @@ if __name__ == "__main__":
 
 # ---- Multi-model router: every stage, 4-5 hosted free + 3 open-source ----
 MULTI_CONFIG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config", "multi_providers.json")
-STAGES = {"script", "image", "animation", "voice", "bgm", "sfx", "subtitles", "qc_upscale"}
+STAGES = {"script", "image", "animation", "voice", "bgm", "sfx", "subtitles", "qc_upscale", "packaging"}
+TEST_STATUSES = {"test_candidate", "candidate"}
 
 def load_multi(path=MULTI_CONFIG):
     with open(path) as f:
         return json.load(f)
 
 def stage_chain(stage, health=None, vram_gb=None, monetized=True, hindi=False,
-                territory="IN", revenue_usd=0, registry=None):
+                territory="IN", revenue_usd=0, registry=None,
+                allow_test_candidates=False):
     """Ordered eligible providers for a stage. Licence gate: monetized
     episodes exclude commercial_ok=False (Kling/Suno/ElevenLabs-free etc).
     Quota/health/VRAM/Hindi/revenue/territory aware. Director style is
@@ -110,6 +112,11 @@ def stage_chain(stage, health=None, vram_gb=None, monetized=True, hindi=False,
             ok, reason = False, f"account:{p['account_status']}"
         elif not p.get("enabled", True):
             ok, reason = False, "disabled"
+        elif p.get("status") in TEST_STATUSES and not allow_test_candidates:
+            # Test candidates (HyperFrames/WhisperX/Chatterbox Hindi,
+            # 2026-12-22) are never live routing until proof gates pass;
+            # explicit allow_test_candidates=True is for tests only.
+            ok, reason = False, "test_candidate_proof_gates_pending"
         elif status in UNHEALTHY:
             ok, reason = False, f"health:{status}"
         elif isinstance(state, dict) and state.get("quota_remaining") is not None and state["quota_remaining"] <= 0:
@@ -149,6 +156,27 @@ def director_style_prompt(director, base_prompt):
     extra = f" | grading: {STYLE.GRADING['look']}, vignette 20%" if director.get("internal_name")=="JARVIS" or (vs.get("style_id")==STYLE.STYLE_ID) else ""
     return (f"[{director.get('public_brand','')} | style: {art}{extra} | "
             f"palette: {pal} | camera: {cam}] {base_prompt}")
+
+def candidate_status(registry=None):
+    """Lightweight availability check for test candidates. No installs,
+    no model/weight downloads: only PATH/module presence on this machine."""
+    import importlib.util
+    import shutil
+    reg = registry or load_multi()
+    checks = {
+        "hyperframes": bool(shutil.which("hyperframes") or shutil.which("npx")),
+        "whisperx": importlib.util.find_spec("whisperx") is not None,
+        "chatterbox": importlib.util.find_spec("chatterbox") is not None,
+    }
+    out = {}
+    for stage, providers in reg["stages"].items():
+        for p in providers:
+            if p.get("status") in TEST_STATUSES:
+                out[p["id"]] = {"stage": stage, "status": p["status"],
+                                "installed_or_on_path": checks.get(p["id"], False),
+                                "proof_gates": p.get("proof_gates", [])}
+    return out
+
 
 class QuotaLedger:
     """In-memory quota ledger (HERMES persists to SQLite quota_ledger)."""
