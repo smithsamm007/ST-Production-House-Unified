@@ -16,5 +16,16 @@ class TestQualityTargets(unittest.TestCase):
         self.assertEqual(sum(self.q["episode_mix_percent"].values()), 100)
         self.assertIn("lip_sync", self.q["qc_gate"]["reject_on_zero"])
         self.assertIn("never_remove_watermark", self.q["rules"])
+    def test_motion_director_rules(self):
+        md = self.q["motion_director"]
+        self.assertEqual(set(md["rules"]), {"movement", "light", "camera", "sound"})
+        self.assertIn("follow-through", md["rules"]["movement"])
+        self.assertIn("one motivated key source", md["rules"]["light"])
+        self.assertIn("slow push-in", md["rules"]["camera"])
+        self.assertIn("silence before scare", md["rules"]["sound"])
+        self.assertGreaterEqual(len(md["prompt_checklist"]), 8)
+        for reject in ("linear_mechanical_movement", "flat_lighting",
+                       "unmotivated_camera_move", "character_design_drift"):
+            self.assertIn(reject, md["qc_reject"])
 if __name__ == "__main__":
     unittest.main()

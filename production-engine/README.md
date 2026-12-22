@@ -44,3 +44,9 @@ Owner signups connected by config (`config/accounts.json`, no credentials/tokens
 - `director_runtime.py`: unifies JARVIS Director + 19 departments + 9 workers + HERMES (researcher/manager/publishing, 4-hour rule) + ECC QC + providers/licence gates + quality 60->90 + Episode 1 stages + 22-27 Dec daily plan. Evidence-graded readiness: ready-to-produce, NOT complete/live/earning until Episode 1 proof + proof week + publish receipt.
 - Run: `python3 main.py --jarvis-status` | `python3 main.py --daily-plan` | `python3 director_runtime.py team|plan|status`
 - HF (SamSmiith007) + Neon connectors live-verified 2026-12-21 via secure vault; Flow hero proof PASS (watermark/commercial gate); deploy = HF Spaces + GitHub Actions + Cloudflare Workers + Neon; social OAuth prep only, no publish.
+
+## Test candidates (Owner-approved 2026-12-22, NOT live)
+- HyperFrames (`packaging` stage): Apache-2.0 HTML->MP4 for Shorts/titles/end-cards/brand Reels only; template `templates/hyperframes/nightfall-ward7-endcard.html`. Not character animation/lip-sync.
+- WhisperX (`subtitles` + `qc_upscale`): word timestamps/diarization candidate; Hindi accuracy + exact checkpoint licences unproved, monetised routing blocked.
+- Chatterbox Hindi (`voice`): MIT Hindi voice candidate; emotion/continuity/speed unproved, original synthetic references only, no real/celebrity cloning, AI-voice disclosure required.
+- Router gate: `status=test_candidate` providers are never selected by default (`test_candidate_proof_gates_pending`); explicit `allow_test_candidates=True` is test-only. Fish Speech/AudioCraft remain excluded from monetised routing. No installs/model downloads/spending in this increment.
