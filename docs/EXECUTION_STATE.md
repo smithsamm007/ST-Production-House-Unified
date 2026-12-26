@@ -9,7 +9,7 @@
 
 - **Workspace Path:** `/app/applet`
 - **VCS Metadata Status:** `GIT_METADATA_ABSENT_IN_SANDBOX` — `git status -sb` fails with `fatal: not a git repository`, and `gh` CLI is absent in this container. Exact local HEAD SHA and remote open PR state cannot be read from Git inside this sandbox.
-- **Last Documented Canonical Remote Anchor:** Consolidated `main` (`sql/001`–`sql/049` active + `docs/deferred-migrations/` + PR #327 territory guard repair), `STPH-G12-OFFLINE-RUNTIME`, `OWNER-GATE-01` deployment prep (`docs/deployment/CLOUD_RUNTIME_G12.md`), G1/G3/G4/G5/G6–G8/G9/G14–G15 backend/pipeline modules, and full Owner Console wiring (`CommercialScreen`, `OperationsScreen`, `ConnectionsScreen`, `ProvidersQuotasScreen`, `ApprovalsScreen`).
+- **Last Documented Canonical Remote Anchor:** Consolidated `main` (`sql/001`–`sql/050` active + `docs/deferred-migrations/` + PR #327 territory guard repair), `STPH-G12-OFFLINE-RUNTIME`, `OWNER-GATE-01` deployment prep (`docs/deployment/CLOUD_RUNTIME_G12.md`), G1/G3/G4/G5/G6–G8/G9/G14–G15 backend/pipeline modules, and full Owner Console wiring (`CommercialScreen`, `OperationsScreen`, `ConnectionsScreen`, `ProvidersQuotasScreen`, `ApprovalsScreen`).
 - **Available Sandbox Binaries:** Node.js `v22.23.5`, npm `10.9.9`, `ffmpeg` / `ffprobe` `4.4.2`.
 - **Absent Sandbox Binaries/Services:** `.git`, `gh`, `docker`, `docker compose`, PostgreSQL 15+ server (`psql` / `pg_isready`), `espeak-ng`, live S3 bucket, HashiCorp Vault instance, external TLS proxy, and live OAuth credentials.
 
@@ -21,8 +21,8 @@ Every capability follows nine strictly separated states without collapsing offli
 
 | Lifecycle State | Status | Evidence Basis |
 |---|---|---|
-| `IMPLEMENTED` | **ACHIEVED** | Separated G12 entrypoints, `envContract.js`, consolidated `sql/001`–`sql/049` + `docs/deferred-migrations/`, `Dockerfile` (4 targets), hardened `docker-compose.yml` (with `--profile vault` and `127.0.0.1` default host binding), S3 adapter (`objectStorage.js` w/ `deleteObject`), `scripts/verify_object_storage_roundtrip.mjs`, G1/G3/G4/G5 distribution profiles/capabilities/quotas (`/api/distribution-profiles`, `/api/quotas/shared-pool`), G6–G8 `pipelineContinuityAndAudioBridge.js`, G9 `/api/localization`, G14–G15 `acceptanceEvaluator.js` (`/api/dashboard/acceptance`), 50 Directors × 6 publishing destinations (300 configured capacity), Director Brain Profile (`ecc-brain-v1`), 7 shared specialist worker modes, and 19-screen Owner Console. |
-| `OFFLINE VERIFIED` | **ACHIEVED** | `npm run plan:check` (`DEVELOPMENT_PLAN_VALID`), `npm run verify`, `npm run lint` (`tsc --noEmit` + `repo-lint.mjs` on `49` active SQL migrations), `npm run release:certify` (`269` components, `RELEASE_CERTIFICATION_PASS`), and `npm test` all pass exit `0`; `/api/dashboard/acceptance` & `GET /api/health` report unverified live custody honestly (`durableCloudOperational: false`). |
+| `IMPLEMENTED` | **ACHIEVED** | Separated G12 entrypoints, `envContract.js`, consolidated `sql/001`–`sql/050` + `docs/deferred-migrations/`, `Dockerfile` (4 targets), hardened `docker-compose.yml` (with `--profile vault` and `127.0.0.1` default host binding), S3 adapter (`objectStorage.js` w/ `deleteObject`), `scripts/verify_object_storage_roundtrip.mjs`, G1/G3/G4/G5 distribution profiles/capabilities/quotas (`/api/distribution-profiles`, `/api/quotas/shared-pool`), G6–G8 `pipelineContinuityAndAudioBridge.js`, G9 `/api/localization`, G14–G15 `acceptanceEvaluator.js` (`/api/dashboard/acceptance`), 50 Directors × 6 publishing destinations (300 configured capacity), Director Brain Profile (`ecc-brain-v1`), 7 shared specialist worker modes, and 19-screen Owner Console. |
+| `OFFLINE VERIFIED` | **ACHIEVED** | `npm run plan:check` (`DEVELOPMENT_PLAN_VALID`), `npm run verify`, `npm run lint` (`tsc --noEmit` + `repo-lint.mjs` on `50` active SQL migrations), `npm run release:certify` (`269` components, `RELEASE_CERTIFICATION_PASS`), and `npm test` all pass exit `0`; `/api/dashboard/acceptance` & `GET /api/health` report unverified live custody honestly (`durableCloudOperational: false`). |
 | `OWNER READY` | **ACHIEVED** | `docs/deployment/CLOUD_RUNTIME_G12.md` completes all 16 `OWNER-GATE-01` deliverables; Owner selected **Option A (`OCI Always Free Ampere A1 + Backblaze B2 Private Bucket`)**, and runbook / Compose / Vault wiring match active schema. |
 | `OWNER PROVISIONED` | **PENDING OWNER** | Waiting on Owner creation of Option A OCI Ampere A1 VM + Backblaze B2 Private Bucket and credential placement on host / Vault (never in chat/Git). |
 | `DEPLOYED` | **NOT YET MET** | Pending cloud host Docker Compose startup + remote HTTPS `/api/health` & `/api/ready`. |
@@ -45,7 +45,7 @@ Owner Phone / Chromebook (powered OFF safe once DEPLOYED -> AUTONOMOUS)
 │  • STPH_ENABLE_WORKERS=0, STPH_DIRECTOR_WORKERS=0,                   │
 │    STPH_ENABLE_SCHEDULE_TRIGGER=0; mem_limit: 512m                   │
 └───────────────────────────────┬──────────────────────────────────────┘
-                                │  PostgreSQL 15+ (`sql/001..053`)
+                                │  PostgreSQL 15+ (`sql/001..050` + deferred SQL)
                                 ▼
 ┌──────────────────────────────────────────────────────────────────────┐
 │ Shared Durable State: PostgreSQL 15+ (`stph_pgdata`, mem_limit 1024m)│
@@ -57,7 +57,7 @@ Owner Phone / Chromebook (powered OFF safe once DEPLOYED -> AUTONOMOUS)
 │ (`schedulerEntrypoint`)  │ (`workerEntrypoint.js`)│   │ • Reclaims expired `jobs` & │
 │ mem_limit: 384m     │   │ • `ffmpeg` + `espeak-ng`│   │   `director_tasks` leases   │
 │                     │   │ • Checkpoints (M7)     │   │ • Probes `/api/ready` & S3  │
-│                     │   │ • mem_limit: 4096m     │   │ • Heartbeats in sql/053     │
+│                     │   │ • mem_limit: 4096m     │   │ • Heartbeats in deferred SQL     │
 └─────────────────────┘   └─────────┬──────────────┘   │ • mem_limit: 256m           │
                                     │                  └─────────┬───────────────────┘
                                     ▼ PUT + GET SHA-256 (M6)     │ HEAD bucket
@@ -80,12 +80,12 @@ Owner Phone / Chromebook (powered OFF safe once DEPLOYED -> AUTONOMOUS)
 | **P0 Baseline Fixes (`STPH-P0-FIXES`)** | `IMPLEMENTED` / `OFFLINE VERIFIED` | `scripts/real_media_rehearsal.mjs`, `src/worker/workerRuntime.js`, `src/communication/directorCommunicationService.js`, `tests/directorsRegistry50.test.js`. | Live worker `SIGKILL` lease-reclaim drill (`G12-D`). |
 | **Telemetry (`STPH-G10` + Bandwidth)** | `IMPLEMENTED` / `OFFLINE VERIFIED` (SQL deferred) | `docs/deferred-migrations/production_cost_telemetry.sql`, `telemetry_bandwidth_and_cloud_watchdog.sql`, `productionCostTelemetry.js`, `/api/telemetry`, `tests/productionCostTelemetry.test.js`. | Promote deferred SQL + live cloud bandwidth capture (`M11`). |
 | **Continuity (`STPH-G6-G7`)** | `IMPLEMENTED` / `OFFLINE VERIFIED` (SQL deferred) | `docs/deferred-migrations/character_world_continuity.sql`, `worldAndCharacterReferenceStore.js`, `/api/continuity`, `tests/characterWorldContinuity.test.js`. | Promote deferred SQL + wire into live scene-gen dispatch (`M3`). |
-| **G12 Containers & Hardened Compose** | `IMPLEMENTED` / `OWNER READY` | `.dockerignore`, `Dockerfile`, `docker-compose.yml` (log rotation, `mem_limit`, `--profile vault`, `127.0.0.1` binding), `.env.example`, `docs/deployment/CLOUD_RUNTIME_G12.md`. | Cloud VM provisioning & live compose boot (`G12-B`). |
+| **G12 Containers & Hardened Compose** | `IMPLEMENTED` / `OWNER READY` | `.dockerignore`, `Dockerfile`, `docker-compose.yml` (log rotation, `mem_limit`, `--profile vault`, `STPH_BIND_HOST` binding with `127.0.0.1` default), `.env.example`, `docs/deployment/CLOUD_RUNTIME_G12.md`. | Cloud VM provisioning & live compose boot (`G12-B`). |
 | **G12 Runtime Entrypoints & Env Contract** | `IMPLEMENTED` / `OFFLINE VERIFIED` | `src/runtime/{envContract,schedulerEntrypoint,workerEntrypoint,watchdogEntrypoint}.js`, `/api/health`, `cloud_watchdog_heartbeats`, `tests/cloudRuntimeG12.test.js`. | 24h unattended cloud soak (`G12-E` / `C12`). |
 | **G12 S3 Adapter & Round-Trip CLI** | `IMPLEMENTED` / `OFFLINE VERIFIED` | `src/storage/objectStorage.js` (`headBucket`, `putObject`, `getObjectAndVerify`, `deleteObject`), `scripts/verify_object_storage_roundtrip.mjs`, `npm run verify:storage`. | Live B2/R2 bucket binding + persistence probe (`G12-C`). |
 | **Distribution, Quotas & Localization (`G1`, `G3`, `G4`, `G5`, `G9`, `sql/049`)** | `IMPLEMENTED` / `OFFLINE VERIFIED` | `sql/049`, `distributionProfileService.js`, `sharedQuotaPool.js`, `localizationPlanner.js`, `/api/distribution-profiles/*`, `/api/quotas/shared-pool/*`, `/api/localization/*`, `tests/distributionProfilesAndSharedQuota.test.js`, `tests/localizationAndAcceptance.test.js`. | Live OAuth authorization & first real receipt (`OWNER-GATE-02`). |
 | **Continuity/Audio Bridge & Acceptance (`G6`–`G8`, `G14`–`G15`)** | `IMPLEMENTED` / `OFFLINE VERIFIED` | `pipelineContinuityAndAudioBridge.js`, `acceptanceEvaluator.js`, `/api/dashboard/acceptance`, `CommercialScreen.tsx`, `OperationsScreen.tsx`, `ConnectionsScreen.tsx`, `ProvidersQuotasScreen.tsx`, `ApprovalsScreen.tsx`. | Live 24h cloud watchdog & real 30–50m render metrics (`OWNER-GATE-01`, `G13`). |
-| **PG15+ Database & Migrations** | `IMPLEMENTED` / `OWNER PROVISIONED` pending | `sql/001`–`sql/049` contiguous & lint-verified, `src/recovery/backupRestoreDrill.js`. | PG15+ instance absent in sandbox (`G12-A` blocked). |
+| **PG15+ Database & Migrations** | `IMPLEMENTED` / `OWNER PROVISIONED` pending | `sql/001`–`sql/050` contiguous & lint-verified, `src/recovery/backupRestoreDrill.js`. | PG15+ instance absent in sandbox (`G12-A` blocked). |
 | **G13 Real 30m/50m Animated Run (`M1`/`M2`)** | `NOT MET` / `BLOCKED` | Placeholder `media:smoke` verifies container QC only (`visualProvenance: placeholder`). | Needs live cloud runtime + non-placeholder AI providers + rights (`G8`, `G9`). |
 | **Publishing & Live OAuth (`G1`, `G16`)** | `CONTRACT-ONLY` / `BLOCKED (OWNER-GATE-02)` | Official adapters, Rule 7 gate, 5h HERMES deadline worker, Console approvals & distribution UI. | Deferred until cloud & media verified (`OWNER-GATE-02`). |
 
@@ -117,7 +117,7 @@ Owner Phone / Chromebook (powered OFF safe once DEPLOYED -> AUTONOMOUS)
 
 ## 7. Next Acceptance Milestones (`G12-A` → `G12-E` → `G13`)
 
-1. **`G12-A` (DB + Integration):** Provision Option A host + PG15+, run `npm run migrate` (`001`–`049`), pass `npm run test:integration` (`49/49`) and `npm run drill:backup-restore`.
+1. **`G12-A` (DB + Integration):** Provision Option A host + PG15+, run `npm run migrate` (`001`–`050`), pass `npm run test:integration` (`49/49`) and `npm run drill:backup-restore`.
 2. **`G12-B` & `G12-C` (Cloud Boot + S3 Persistence):** Start all 4 planes independently via `docker compose`, verify `/api/ready`, pass `npm run verify:storage` (`PUT` + restart + `--verify-only` SHA-256).
 3. **`G12-D` & `G12-E` (Kill Recovery + 24h Autonomy):** Promote deferred telemetry/watchdog SQL, verify worker `SIGKILL` lease reclamation in `cloud_watchdog_heartbeats`, complete 24h+ unattended soak (`AUTONOMOUS`) with Owner PC off, obtain `OWNER ACCEPTED`.
 4. **`G13` (First Verified Cloud Production):** Execute one independent Director's 30-minute animated main episode + 2 promo Reels + 1 brand Reel on verified cloud infrastructure (`M1`..`M11`).

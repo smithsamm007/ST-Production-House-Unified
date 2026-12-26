@@ -358,6 +358,10 @@ test("G12 Option A Deployment Readiness: internal Vault DNS gate, Compose wiring
 
   const compose = readFileSync(path.join(process.cwd(), "docker-compose.yml"), "utf8");
   assert.match(compose, /\$\{STPH_BIND_HOST:-127\.0\.0\.1\}:\$\{PORT:-3000\}:3000/);
+  assert.match(compose, /\$\{STPH_BIND_HOST:-127\.0\.0\.1\}:9000:9000/);
+  assert.match(compose, /\$\{STPH_BIND_HOST:-127\.0\.0\.1\}:9001:9001/);
+  assert.doesNotMatch(compose, /"127\.0\.0\.1:9000:9000"/);
+  assert.doesNotMatch(compose, /"127\.0\.0\.1:9001:9001"/);
   assert.match(compose, /BOOTSTRAP_OWNER_EMAIL:/);
   assert.match(compose, /BOOTSTRAP_OWNER_PASSWORD:/);
   assert.match(compose, /STPH_OBJECT_STORAGE_FORCE_PATH_STYLE:/);
@@ -373,6 +377,10 @@ test("G12 Option A Deployment Readiness: internal Vault DNS gate, Compose wiring
     "recorded_at",
     "\"appliedCount\":53",
     "sql/001..053",
+    "sql/001..049",
+    "after `sql/049`",
+    "49 active applied migrations",
+    "51+ once telemetry/watchdog SQL are promoted",
   ]) {
     assert.equal(
       g12Doc.includes(staleIdentifier),
@@ -381,5 +389,8 @@ test("G12 Option A Deployment Readiness: internal Vault DNS gate, Compose wiring
     );
   }
   assert.ok(g12Doc.includes("sql/001..050"));
+  assert.ok(g12Doc.includes("after `sql/050`"));
+  assert.ok(g12Doc.includes("50 active applied migrations"));
+  assert.ok(g12Doc.includes("52 once telemetry/watchdog SQL are promoted"));
   assert.ok(g12Doc.includes("instance_id, control_plane_ready, database_healthy, object_storage_status"));
 });

@@ -40,9 +40,9 @@ ST Production House strictly separates nine progressive lifecycle states. No gat
   - AWS SigV4 signing using `node:crypto` & `fetch` (Backblaze B2, Cloudflare R2, MinIO).
   - Computes and verifies SHA-256 on upload and download (`putObject`, `getObjectAndVerify`), counts transfer bandwidth bytes, exposes `headBucket()` and `deleteObject()`, and supports restart persistence probes (`npm run verify:storage`).
 - **Bandwidth Telemetry & Watchdog Schema (`docs/deferred-migrations/production_cost_telemetry.sql` + `telemetry_bandwidth_and_cloud_watchdog.sql`):**
-  - Deferred unnumbered schemas ready to promote sequentially after `sql/049` (for `production_cost_telemetry.bandwidth_bytes` and `cloud_watchdog_heartbeats`) during Stage 3 / G12 DB persistence activation.
+  - Deferred unnumbered schemas ready to promote sequentially after `sql/050` (for `production_cost_telemetry.bandwidth_bytes` and `cloud_watchdog_heartbeats`) during Stage 3 / G12 DB persistence activation.
 - **Container & Compose Hardening (`Dockerfile`, `.dockerignore`, `docker-compose.yml`):**
-  - 4 purpose-built targets, bounded `json-file` logging (`max-size: 10m`, `max-file: 5`), configurable `mem_limit` ceilings, `127.0.0.1` default host port binding (`STPH_BIND_HOST`), internal healthchecks, `migrate` dependency ordering, optional `vault` profile (`hashicorp/vault:1.18`), and optional `local-s3` MinIO profile.
+  - 4 purpose-built targets, bounded `json-file` logging (`max-size: 10m`, `max-file: 5`), configurable `mem_limit` ceilings, `127.0.0.1` default host port binding (`STPH_BIND_HOST` for the control plane and local-s3 MinIO; Vault stays loopback-only), internal healthchecks, `migrate` dependency ordering, optional `vault` profile (`hashicorp/vault:1.18`), and optional `local-s3` MinIO profile.
 
 ### Honest Live Gaps Blocking Completion
 - Sandbox lacks `.git`, `gh`, `docker`, `docker compose`, PostgreSQL 15+ server, `espeak-ng`, live S3 bucket, HashiCorp Vault, and external HTTPS ingress.
@@ -180,7 +180,7 @@ If Owner **declines credit-card verification** on OCI **or** OCI reports regiona
 - **Free-Tier Quota Discipline:** Monitor `production_cost_telemetry.bandwidth_bytes` and bucket size. Archive/prune temporary intermediate chunk renders after final verified packaging; never store >8 GB total in a 10 GB free bucket without Owner expansion approval.
 
 ### 5.3 Independent Process Deployment Design (`docker-compose.yml`)
-- **Process Separation:** `control-plane` disables embedded workers (`STPH_ENABLE_WORKERS=0`, `STPH_DIRECTOR_WORKERS=0`, `STPH_ENABLE_SCHEDULE_TRIGGER=0`) so heavy FFmpeg renders in `worker` cannot block API health or Owner auth. Host port exposure defaults to `127.0.0.1:3000` (`STPH_BIND_HOST`) so unencrypted HTTP is never exposed publicly even if host firewalls allow traffic.
+- **Process Separation:** `control-plane` disables embedded workers (`STPH_ENABLE_WORKERS=0`, `STPH_DIRECTOR_WORKERS=0`, `STPH_ENABLE_SCHEDULE_TRIGGER=0`) so heavy FFmpeg renders in `worker` cannot block API health or Owner auth. Host port exposure defaults to `127.0.0.1:3000` (`STPH_BIND_HOST`) so unencrypted HTTP is never exposed publicly even if host firewalls allow traffic. Local-s3 MinIO ports `9000`/`9001` use the same `STPH_BIND_HOST` default; the Vault profile remains loopback-only at `127.0.0.1:8200`.
 - **Startup Dependency Chain:** `postgres` (`pg_isready` healthy) → `migrate` (`service_completed_successfully`) → `control-plane` (`/api/ready` HTTP 200 healthy) → `scheduler` & `watchdog` (and `worker` after `migrate`). Optional `--profile vault` starts persistent HashiCorp Vault (`hashicorp/vault:1.18`, bound on `127.0.0.1:8200` and reachable internally at `vault:8200` when `STPH_ALLOW_INTERNAL_HTTP=1`).
 - **Resource & Log Bounds (`docker-compose.yml`):**
   - Every service enforces `json-file` log rotation (`max-size: 10m`, `max-file: 5`) to prevent disk exhaustion on small cloud volumes.
@@ -219,7 +219,7 @@ If Owner **declines credit-card verification** on OCI **or** OCI reports regiona
 | Variable Name | Used By Plane(s) | Custody Method | Purpose / Safe Example (No Real Secrets) |
 |---|---|---|---|
 | `NODE_ENV` | All | `.env` | Must be `production` (forces demo-storage refusal). |
-| `HOST` / `PORT` / `STPH_BIND_HOST` | `control-plane` | `.env` | `0.0.0.0` (container) / `3000` / `127.0.0.1` (host bind default for reverse proxy). |
+| `HOST` / `PORT` / `STPH_BIND_HOST` | `control-plane`, `local-s3` MinIO | `.env` | `0.0.0.0` (container) / `3000` / `127.0.0.1` (host bind default for control plane and MinIO; Vault stays loopback-only). |
 | `TRUST_PROXY_HOPS` | `control-plane` | `.env` | `1` behind Caddy/Cloudflare reverse proxy. |
 | `STPH_STRICT_POSTGRES` | `control-plane` | Compose | `1` (fail closed without PG15+). |
 | `PGUSER` / `PGDATABASE` / `PGPASSWORD` | `postgres`, `migrate`, app | Host `.env` (`0600`) | PostgreSQL credentials (`PGPASSWORD` generated via `openssl rand -hex 24`). |
@@ -373,7 +373,7 @@ And once Stage 3 promotes `production_cost_telemetry.sql` + `telemetry_bandwidth
 docker compose exec -T postgres psql -U stph -d stph -c \
   "SELECT instance_id, control_plane_ready, database_healthy, object_storage_status, reclaimed_job_leases, stalled_jobs_detected, checked_at FROM cloud_watchdog_heartbeats ORDER BY checked_at DESC LIMIT 5;"
 ```
-*Expected output:* 49 active applied migrations (`0` pending; 51+ once telemetry/watchdog SQL are promoted), watchdog stdout `CLOUD_WATCHDOG_CYCLE` logs showing `databaseHealthy: true`, `controlPlaneReady: true`, `objectStorageStatus: "healthy"`, and (post-promotion) recent `cloud_watchdog_heartbeats` rows.
+*Expected output:* 50 active applied migrations (`0` pending; 52 once telemetry/watchdog SQL are promoted), watchdog stdout `CLOUD_WATCHDOG_CYCLE` logs showing `databaseHealthy: true`, `controlPlaneReady: true`, `objectStorageStatus: "healthy"`, and (post-promotion) recent `cloud_watchdog_heartbeats` rows.
 
 ### Step 10 — Verify Health & Readiness Endpoints (`[CLOUD VPS SSH]` + HTTPS reverse proxy)
 ```bash
