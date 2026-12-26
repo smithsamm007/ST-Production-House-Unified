@@ -11,6 +11,10 @@
 #     docker compose --profile vault up -d
 #   With optional local self-hosted MinIO S3 profile for staging/VPS:
 #     docker compose --profile local-s3 up -d
+#
+# Host exposure: the control plane and local-s3 MinIO ports bind to
+# ${STPH_BIND_HOST:-127.0.0.1} by default. Set STPH_BIND_HOST=0.0.0.0 only
+# behind a TLS proxy. The optional Vault profile stays on 127.0.0.1:8200.
 
 x-default-logging: &default-logging
   driver: "json-file"
@@ -254,8 +258,8 @@ services:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Set MINIO_ROOT_USER when local-s3 profile is active}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Set MINIO_ROOT_PASSWORD when local-s3 profile is active}
     ports:
-      - "127.0.0.1:9000:9000"
-      - "127.0.0.1:9001:9001"
+      - "${STPH_BIND_HOST:-127.0.0.1}:9000:9000"
+      - "${STPH_BIND_HOST:-127.0.0.1}:9001:9001"
     volumes:
       - stph_minio_data:/data
 
