@@ -1,0 +1,352 @@
+{
+  "version": 1,
+  "updated": "2026-12-27",
+  "policy": "Zero-cost, no secrets in config, licence/quota gates in multi_providers.json, manual = Owner generates in browser, Muse prompt-pack/QC/bank/assemble. Connected only with dated live evidence.",
+  "jarvis_workers": [
+    {
+      "id": "jarvis-script",
+      "role": "script",
+      "stages": [
+        "script"
+      ],
+      "connection": "agent",
+      "status": "connected",
+      "evidence": "Muse Chief of Staff agent in chat; Ep1 package/screenplays exist",
+      "next_step": "Owner dialogue-trim approval",
+      "heartbeat": "hermes.heartbeat(worker_id) via queue.db",
+      "queue": "engine.enqueue director_slot=1"
+    },
+    {
+      "id": "jarvis-panels",
+      "role": "panels",
+      "stages": [
+        "image"
+      ],
+      "connection": "agent+local",
+      "status": "connected",
+      "evidence": "Muse image gen + local Pillow 10.2.0; character/setting sheets QC'd 2026-12-27",
+      "next_step": "—",
+      "heartbeat": "hermes.heartbeat(worker_id) via queue.db",
+      "queue": "engine.enqueue director_slot=1"
+    },
+    {
+      "id": "jarvis-animation",
+      "role": "animation",
+      "stages": [
+        "animation"
+      ],
+      "connection": "manual",
+      "status": "manual",
+      "evidence": "Flow proof PASS 2026-12-21 (Owner generates); Muse video limit exhausted 2026-12-27; Firefly licence-safe reserve untested Hindi/count",
+      "next_step": "Owner: Flow shots 5-8; Firefly Hindi test",
+      "heartbeat": "hermes.heartbeat(worker_id) via queue.db",
+      "queue": "engine.enqueue director_slot=1"
+    },
+    {
+      "id": "jarvis-voice",
+      "role": "voice",
+      "stages": [
+        "voice"
+      ],
+      "connection": "manual",
+      "status": "manual",
+      "evidence": "Flow native dialogue in proof clips; Chatterbox Hindi gated test candidate, not installed",
+      "next_step": "Owner approve faster-whisper/Chatterbox test or voice API secure card",
+      "heartbeat": "hermes.heartbeat(worker_id) via queue.db",
+      "queue": "engine.enqueue director_slot=1"
+    },
+    {
+      "id": "jarvis-score",
+      "role": "score",
+      "stages": [
+        "bgm",
+        "sfx"
+      ],
+      "connection": "local",
+      "status": "configured",
+      "evidence": "ffmpeg 9.1 local synth path; ACE-Step/open bench not installed/run",
+      "next_step": "Install/test open BGM candidate (approval for download)",
+      "heartbeat": "hermes.heartbeat(worker_id) via queue.db",
+      "queue": "engine.enqueue director_slot=1"
+    },
+    {
+      "id": "jarvis-assembly",
+      "role": "assembly",
+      "stages": [
+        "packaging"
+      ],
+      "connection": "local",
+      "status": "connected",
+      "evidence": "ffmpeg 9.1 + Pillow packaging; teaser assembled 20.33s",
+      "next_step": "HyperFrames render proof (npx present, package unproved)",
+      "heartbeat": "hermes.heartbeat(worker_id) via queue.db",
+      "queue": "engine.enqueue director_slot=1"
+    },
+    {
+      "id": "jarvis-qc",
+      "role": "qc",
+      "stages": [
+        "qc_upscale",
+        "subtitles"
+      ],
+      "connection": "agent+local",
+      "status": "connected",
+      "evidence": "Muse QC + ffmpeg-qc; hand-timed Hinglish ASS proved; WhisperX blocked monetised",
+      "next_step": "Owner approve faster-whisper install ~486MB",
+      "heartbeat": "hermes.heartbeat(worker_id) via queue.db",
+      "queue": "engine.enqueue director_slot=1"
+    },
+    {
+      "id": "jarvis-publish",
+      "role": "publish",
+      "stages": [],
+      "connection": "oauth",
+      "status": "blocked",
+      "evidence": "YT/IG/FB accounts exist, no OAuth; HERMES private->approval->publish flow coded",
+      "next_step": "Owner OAuth steps (report)",
+      "heartbeat": "hermes.heartbeat(worker_id) via queue.db",
+      "queue": "engine.enqueue director_slot=1"
+    },
+    {
+      "id": "jarvis-render",
+      "role": "render",
+      "stages": [
+        "packaging"
+      ],
+      "connection": "local",
+      "status": "connected",
+      "evidence": "ffmpeg render optimiser measured 8.9x; no GPU",
+      "next_step": "Free-GPU bench proof",
+      "heartbeat": "hermes.heartbeat(worker_id) via queue.db",
+      "queue": "engine.enqueue director_slot=1"
+    },
+    {
+      "id": "hermes-core",
+      "role": "operations",
+      "stages": [],
+      "connection": "local",
+      "status": "configured",
+      "evidence": "hermes.py heartbeat/queue/DLQ tested; heartbeat stale (0 live daemons) | 2026-12-27 supervised local loop test: 9/9 worker heartbeats healthy in temp DB, queue/DLQ empty; NOT a live daemon (no recurring schedule enabled).",
+      "next_step": "Owner approve recurring heartbeat schedule (cron) or cloud deploy rehearsal",
+      "heartbeat": "hermes.heartbeat(worker_id) via queue.db",
+      "queue": "engine.enqueue director_slot=1"
+    },
+    {
+      "id": "ecc-core",
+      "role": "engineering_qc",
+      "stages": [
+        "qc_upscale"
+      ],
+      "connection": "local",
+      "status": "configured",
+      "evidence": "ecc.py health/QC gates tested; local only | 2026-12-27 supervised local loop test: 9/9 worker heartbeats healthy in temp DB, queue/DLQ empty; NOT a live daemon (no recurring schedule enabled).",
+      "next_step": "Owner approve recurring heartbeat schedule (cron) or cloud deploy rehearsal",
+      "heartbeat": "hermes.heartbeat(worker_id) via queue.db",
+      "queue": "engine.enqueue director_slot=1"
+    }
+  ],
+  "central_departments": [
+    {
+      "id": "finance-accounts",
+      "connection": "local",
+      "status": "configured",
+      "evidence": "commerce/revenue ledger coded, revenue Rs0"
+    },
+    {
+      "id": "marketing-brand",
+      "connection": "agent",
+      "status": "configured",
+      "evidence": "Brand/Affiliate Playbook; Ads&Affiliate Owner-direct"
+    },
+    {
+      "id": "legal-ip",
+      "connection": "agent",
+      "status": "configured",
+      "evidence": "licence gates in router; Ben10 IP gate open"
+    },
+    {
+      "id": "hr-agent-admin",
+      "connection": "local",
+      "status": "configured",
+      "evidence": "50-slot registry + replica teams coded"
+    },
+    {
+      "id": "research-innovation",
+      "connection": "agent",
+      "status": "connected",
+      "evidence": "Master Report 104 items; reel research loop live in chat"
+    },
+    {
+      "id": "security-governance",
+      "connection": "local",
+      "status": "configured",
+      "evidence": "secret scan clean; Owner gates coded; MFA pending"
+    }
+  ],
+  "external_accounts": [
+    {
+      "id": "github",
+      "connection": "api",
+      "status": "connected",
+      "evidence": "status connected + get_me smithsamm007 live 2026-12-27"
+    },
+    {
+      "id": "huggingface",
+      "connection": "api",
+      "status": "connected",
+      "evidence": "whoami SamSmiith007/Mid Night Studio live 2026-12-27"
+    },
+    {
+      "id": "neon",
+      "connection": "api",
+      "status": "connected",
+      "evidence": "users/me Sam live 2026-12-27; projects list needs org_id wiring"
+    },
+    {
+      "id": "cloudflare",
+      "connection": "account",
+      "status": "configured",
+      "evidence": "2026-12-27 status: not_connected (no config). Account exists per Owner 2026-12-21, R2 skipped. Connector connect flow available, no token in chat.",
+      "next_step": "Owner tap Cloudflare connect link (~3 min) only if Workers deploy wanted"
+    },
+    {
+      "id": "google-flow",
+      "connection": "manual",
+      "status": "manual",
+      "evidence": "Owner browser; 50cr/day; proof/private licence"
+    },
+    {
+      "id": "adobe-firefly",
+      "connection": "manual",
+      "status": "manual",
+      "evidence": "Owner browser; licence-safe own model; free count/Hindi unproved; token invalidation unconfirmed"
+    },
+    {
+      "id": "kling",
+      "connection": "manual",
+      "status": "manual",
+      "evidence": "test-only, watermark/no commercial"
+    },
+    {
+      "id": "dreamina",
+      "connection": "none",
+      "status": "blocked",
+      "evidence": "unavailable India, disabled"
+    },
+    {
+      "id": "oracle-cloud",
+      "connection": "none",
+      "status": "blocked",
+      "evidence": "signup failed, replaced HF+Actions+Workers"
+    },
+    {
+      "id": "youtube",
+      "connection": "oauth",
+      "status": "blocked",
+      "evidence": "No direct YouTube connector. WoopSocial free plan (2 social accounts, incl YouTube) + Postiz routes exist, both not_connected 2026-12-27; need Owner free signup + channel OAuth inside them.",
+      "next_step": "Owner: WoopSocial free signup + connect YouTube channel (~10 min), or manual Studio upload"
+    },
+    {
+      "id": "instagram-midnighthorror",
+      "connection": "oauth",
+      "status": "blocked",
+      "evidence": "2026-12-27 live accounts check: only personal shubh.aaammm + shubhaaaammm linked (non-professional); @midnighthorrorstudios NOT linked. Never publish to personal.",
+      "next_step": "Owner: Meta Accounts Center link @midnighthorrorstudios (~5 min) via parent connect link"
+    },
+    {
+      "id": "facebook-page",
+      "connection": "oauth",
+      "status": "blocked",
+      "evidence": "2026-12-27: personal Facebook connected (me OK); pages list returned PROFESSIONAL_CONSENT_REQUIRED, Page manageability unverified until Owner accepts Meta Business consent card.",
+      "next_step": "Owner: accept professional consent card, then Muse re-runs pages list to verify Midnight Horror Studios Page"
+    },
+    {
+      "id": "snapchat",
+      "connection": "none",
+      "status": "blocked",
+      "evidence": "not created (intentionally skipped)"
+    },
+    {
+      "id": "bilibili",
+      "connection": "none",
+      "status": "blocked",
+      "evidence": "not created (intentionally skipped)"
+    },
+    {
+      "id": "muse-media-video",
+      "connection": "agent",
+      "status": "blocked",
+      "evidence": "weekly limit exhausted proved 2026-12-27, no reset date; do not retry"
+    },
+    {
+      "id": "muse-media-image",
+      "connection": "agent",
+      "status": "connected",
+      "evidence": "sheets generated/QC'd 2026-12-27"
+    },
+    {
+      "id": "woopsocial",
+      "role": "publishing-bridge",
+      "stages": [
+        "publishing"
+      ],
+      "connection": "connector",
+      "status": "blocked",
+      "evidence": "2026-12-27 status not_connected; free plan 2 social accounts incl YouTube/IG/FB per connector doc",
+      "next_step": "Owner free signup + connect link + channel OAuth"
+    },
+    {
+      "id": "postiz",
+      "role": "publishing-bridge",
+      "stages": [
+        "publishing"
+      ],
+      "connection": "connector",
+      "status": "blocked",
+      "evidence": "2026-12-27 status not_connected; free terms unverified",
+      "next_step": "Only if WoopSocial route fails; verify free plan first"
+    },
+    {
+      "id": "google-drive",
+      "role": "storage",
+      "stages": [
+        "storage"
+      ],
+      "connection": "connector",
+      "status": "blocked",
+      "evidence": "2026-12-27 status not_connected",
+      "next_step": "Owner tap connect link (~2 min); STPH storage GitHub/Drive/local plan"
+    },
+    {
+      "id": "gmail",
+      "role": "ops-mail",
+      "stages": [
+        "operations"
+      ],
+      "connection": "connector",
+      "status": "blocked",
+      "evidence": "2026-12-27 status not_connected",
+      "next_step": "Optional; Owner tap connect link"
+    },
+    {
+      "id": "google-calendar",
+      "role": "scheduling",
+      "stages": [
+        "operations"
+      ],
+      "connection": "connector",
+      "status": "blocked",
+      "evidence": "2026-12-27 status not_connected",
+      "next_step": "Optional; Owner tap connect link; HERMES schedule sync"
+    }
+  ],
+  "manual_intake": {
+    "prompt_pack": "~/workspace/proactivity/JARVIS-Flow-Bank-7Day-2026-12-27.md",
+    "intake": "Owner sends clip in chat -> Muse QC scorecard (bank>=75, hero>=90) -> bank in episode1_shot_bank.json -> ffmpeg assembly",
+    "providers": [
+      "google-flow",
+      "adobe-firefly",
+      "kling"
+    ]
+  }
+}

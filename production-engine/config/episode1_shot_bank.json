@@ -1,0 +1,181 @@
+{
+ "assumptions": {
+  "clip_seconds": 4,
+  "flow_clips_per_day": 4,
+  "flow_credits_per_clip": 12,
+  "flow_credits_per_day": 50,
+  "hero_share_note": "measured redesign 2026-12-27: 40 hero clips x4s=160s/1200s; old 25% was unmeasured assumption (75 clips)",
+  "hero_share_percent": 13.3,
+  "retry_allowance_percent": 20,
+  "runtime_min_target": 20,
+  "script_measured": {
+   "lines": 94,
+   "words": 2801,
+   "narrator_words": 1051,
+   "meera_words": 756,
+   "ramesh_words": 911,
+   "ghost_words": 83,
+   "speech_seconds_at_2p4_wps": 1167,
+   "all_character_lipsync_hero_clips_ceiling": 182
+  },
+  "dialogue_trim_note": "Owner approval pending: ~250 character exposition words compress to ~120 narrator words; net -180 words; story beats unchanged",
+  "rule_conflict": "quality_targets dialogue_only_on_speaking_face literal reading forces ~182 hero; proposed amendment dialogue only over true animated shot, pending Owner approval",
+  "bench_clip_seconds_assumed": {
+   "reaction": 6,
+   "insert": 6,
+   "broll_env": 8,
+   "narration_over_env": 8
+  }
+ },
+ "cadence_note": "3 eps/week needs 120 hero clips/week vs Flow max 28/week: provider mix mandatory, Flow-only cadence impossible; non-hero bench volume/licence unproved.",
+ "episode": "JARVIS Episode 1 — Nightfall Ward 7 (Ghost)",
+ "flow_only_days": 10,
+ "flow_only_days_with_retries": 12,
+ "licence_gate": "Flow free output watermark + commercial rights unresolved: proof/private only, never remove watermark, no monetised publish until licence-safe route verified.",
+ "qc_wiring": {
+  "owner_baseline_percent": 60,
+  "probe_gate": "in-chat Meera probe >=75 joins bench; <60 or blocked = Flow stays hero, no slideshow substitute",
+  "quality_gate": "quality_targets.json min_weighted_percent 90, reject_on_zero lip_sync/continuity, Motion Director rejects linear/flat/unmotivated/misaligned/drift",
+  "scorecard": "qc_scorecard.py weights lip_sync .25 continuity .20 bgm .15 subtitles .15 audio .15 black_frames .10; PASS>=80 WARN>=60",
+  "target_percent": 90
+ },
+ "recorded": "2026-12-27",
+ "scenes": [
+  {
+   "previz": "bell CU, corridor, door; silence before scare",
+   "scene": 1,
+   "title": "Cold Open: The Bell That Should Not Ring"
+  },
+  {
+   "previz": "Meera entry dialogue, Ramesh warning",
+   "scene": 2,
+   "title": "First Night Duty"
+  },
+  {
+   "previz": "bed/ECG insert, Meera whisper",
+   "scene": 3,
+   "title": "The Warm Empty Bed"
+  },
+  {
+   "previz": "register insert, Meera reaction CU",
+   "scene": 4,
+   "title": "The Register"
+  },
+  {
+   "previz": "ghost reveal, low angle",
+   "scene": 5,
+   "title": "Red Saree"
+  },
+  {
+   "previz": "file/discharge insert, confrontation",
+   "scene": 6,
+   "title": "The Discharge"
+  },
+  {
+   "previz": "locked-off silence, movement, cut to black",
+   "scene": 7,
+   "title": "Cliffhanger: Something Moved"
+  }
+ ],
+ "shots": [
+  {
+   "id": 1,
+   "name": "Meera speaking proof",
+   "provider": "google-flow",
+   "qc": "owner_confirmed_lip_sync_expression_emotion",
+   "status": "banked",
+   "class": "hero_speaking"
+  },
+  {
+   "id": 2,
+   "name": "Ramesh warning",
+   "provider": "google-flow",
+   "qc": "in_teaser_60_percent_baseline",
+   "status": "banked",
+   "class": "hero_speaking"
+  },
+  {
+   "id": 3,
+   "name": "Ghost reveal",
+   "provider": "google-flow",
+   "qc": "in_teaser_60_percent_baseline",
+   "status": "banked",
+   "class": "broll_env"
+  },
+  {
+   "id": 4,
+   "name": "Meera register",
+   "provider": "google-flow",
+   "qc": "in_teaser_60_percent_baseline",
+   "status": "banked",
+   "class": "hero_speaking"
+  },
+  {
+   "id": 5,
+   "name": "Bell ringing itself",
+   "provider": "google-flow",
+   "scene": 1,
+   "status": "planned_owner_generate",
+   "class": "insert"
+  },
+  {
+   "id": 6,
+   "name": "Ward 7 door opens alone",
+   "provider": "google-flow",
+   "scene": 1,
+   "status": "planned_owner_generate",
+   "class": "broll_env"
+  },
+  {
+   "id": 7,
+   "name": "Meera first night-duty entry",
+   "provider": "google-flow",
+   "scene": 2,
+   "status": "planned_owner_generate",
+   "class": "hero_speaking"
+  },
+  {
+   "id": 8,
+   "name": "Warm empty bed + ECG",
+   "provider": "google-flow",
+   "scene": 3,
+   "status": "planned_owner_generate",
+   "class": "hero_speaking"
+  }
+ ],
+ "target_hero_clips": 40,
+ "target_with_retries": 48,
+ "shot_economy": {
+  "runtime_seconds": 1200,
+  "screen_seconds": {
+   "hero_speaking": 160,
+   "reaction": 212,
+   "insert": 148,
+   "broll_env": 180,
+   "narration_over_env": 500
+  },
+  "generated_clips": {
+   "hero_speaking": 40,
+   "reaction": 36,
+   "insert": 25,
+   "broll_env": 23,
+   "narration_over_env": 63,
+   "total": 187,
+   "non_hero_bench": 147
+  },
+  "screen_units_4s": 300,
+  "sensitivity_bench_4s_only_generated": 300,
+  "old": {
+   "target_hero_clips": 75,
+   "target_with_retries": 90,
+   "flow_only_days": 19,
+   "flow_only_days_with_retries": 23
+  },
+  "schedule_file": "~/workspace/proactivity/JARVIS-Flow-Bank-7Day-2026-12-27.md",
+  "banked_hero": 3,
+  "banked_key_nonhero": 1,
+  "planned_hero_shots_5_8": 2,
+  "hero_after_7day_bank": 29,
+  "hero_remaining_after_7day": 11
+ }
+}
