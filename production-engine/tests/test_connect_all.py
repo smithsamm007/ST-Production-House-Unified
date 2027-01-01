@@ -54,6 +54,10 @@ class TestConnectAll(unittest.TestCase):
         checks = connect_all.health_checks()
         self.assertTrue(checks["ffmpeg"])
         self.assertTrue(checks["config:workers.json"])
+        cfg_dir = os.path.join(os.path.dirname(__file__), "..", "config")
+        for name in os.listdir(cfg_dir):
+            if name.endswith(".json"):
+                self.assertIs(checks[f"config:{name}"], True, name)
         self.assertIn("9/9", checks["hermes_heartbeat_loop"])
 
     def test_owner_order_publish_first(self):

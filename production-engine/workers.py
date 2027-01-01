@@ -28,6 +28,10 @@ def validate(cfg=None):
             errors.append(f"{e['id']}: bad status {e['status']}")
         if not e.get("evidence"):
             errors.append(f"{e['id']}: no evidence")
+        if e["status"] != "connected" and not e.get("next_step"):
+            errors.append(f"{e['id']}: non-connected needs next_step")
+        if not e.get("connection"):
+            errors.append(f"{e['id']}: no connection kind")
     roles = [w["role"] for w in cfg["jarvis_workers"]]
     for r in ["script","panels","animation","voice","score","assembly","qc","publish","render"]:
         if r not in roles:

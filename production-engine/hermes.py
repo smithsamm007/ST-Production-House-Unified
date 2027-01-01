@@ -872,7 +872,8 @@ if __name__ == "__main__":
         text = daily_report()
         if out:
             os.makedirs(os.path.dirname(out), exist_ok=True)
-            open(out, "w").write(text); print(out)
+            with open(out, "w") as f: f.write(text)
+            print(out)
         else:
             print(text)
     else:

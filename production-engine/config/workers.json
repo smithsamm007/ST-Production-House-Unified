@@ -25,7 +25,7 @@
       "connection": "agent+local",
       "status": "connected",
       "evidence": "Muse image gen + local Pillow 10.2.0; character/setting sheets QC'd 2026-12-27",
-      "next_step": "—",
+      "next_step": "\u2014",
       "heartbeat": "hermes.heartbeat(worker_id) via queue.db",
       "queue": "engine.enqueue director_slot=1"
     },
@@ -38,7 +38,7 @@
       "connection": "manual",
       "status": "manual",
       "evidence": "Flow proof PASS 2026-12-21 (Owner generates); Muse video limit exhausted 2026-12-27; Firefly licence-safe reserve untested Hindi/count",
-      "next_step": "Owner: Flow shots 5-8; Firefly Hindi test",
+      "next_step": "Owner: Flow shots 5-9 8s pack v3 (5-8 only if 12 credits/clip); Firefly Hindi test",
       "heartbeat": "hermes.heartbeat(worker_id) via queue.db",
       "queue": "engine.enqueue director_slot=1"
     },
@@ -150,37 +150,43 @@
       "id": "finance-accounts",
       "connection": "local",
       "status": "configured",
-      "evidence": "commerce/revenue ledger coded, revenue Rs0"
+      "evidence": "commerce/revenue ledger coded, revenue Rs0",
+      "next_step": "Nothing to connect: ledger coded; first entry when first revenue/brand deal lands"
     },
     {
       "id": "marketing-brand",
       "connection": "agent",
       "status": "configured",
-      "evidence": "Brand/Affiliate Playbook; Ads&Affiliate Owner-direct"
+      "evidence": "Brand/Affiliate Playbook; Ads&Affiliate Owner-direct",
+      "next_step": "Nothing to connect: Playbook coded; Owner supplies first product batch after Ep1 proof"
     },
     {
       "id": "legal-ip",
       "connection": "agent",
       "status": "configured",
-      "evidence": "licence gates in router; Ben10 IP gate open"
+      "evidence": "licence gates in router; Ben10 IP gate open",
+      "next_step": "Owner Ben 10 / D-03 IP decision before any D-03 work"
     },
     {
       "id": "hr-agent-admin",
       "connection": "local",
       "status": "configured",
-      "evidence": "50-slot registry + replica teams coded"
+      "evidence": "50-slot registry + replica teams coded",
+      "next_step": "Nothing to connect: 50-slot registry coded; activation stays Owner-gated per Director"
     },
     {
       "id": "research-innovation",
       "connection": "agent",
       "status": "connected",
-      "evidence": "Master Report 104 items; reel research loop live in chat"
+      "evidence": "Master Report 153 items (2027-01-01); reel research loop live in chat",
+      "next_step": "\u2014"
     },
     {
       "id": "security-governance",
       "connection": "local",
       "status": "configured",
-      "evidence": "secret scan clean; Owner gates coded; MFA pending"
+      "evidence": "secret scan clean; Owner gates coded; MFA pending",
+      "next_step": "Owner: claim STPH owner account + enable TOTP MFA"
     }
   ],
   "external_accounts": [
@@ -188,19 +194,22 @@
       "id": "github",
       "connection": "api",
       "status": "connected",
-      "evidence": "status connected + get_me smithsamm007 live 2026-12-27"
+      "evidence": "status connected + get_me smithsamm007 live 2026-12-27",
+      "next_step": "\u2014"
     },
     {
       "id": "huggingface",
       "connection": "api",
       "status": "connected",
-      "evidence": "whoami SamSmiith007/Mid Night Studio live 2026-12-27"
+      "evidence": "whoami SamSmiith007/Mid Night Studio live 2026-12-27",
+      "next_step": "\u2014"
     },
     {
       "id": "neon",
       "connection": "api",
       "status": "connected",
-      "evidence": "users/me Sam live 2026-12-27; projects list needs org_id wiring"
+      "evidence": "users/me Sam live 2026-12-27; projects list needs org_id wiring",
+      "next_step": "\u2014"
     },
     {
       "id": "cloudflare",
@@ -213,31 +222,36 @@
       "id": "google-flow",
       "connection": "manual",
       "status": "manual",
-      "evidence": "Owner browser; 50cr/day; proof/private licence"
+      "evidence": "Owner browser; 50cr/day; proof/private licence",
+      "next_step": "Owner: confirm 10 vs 12 credits/clip, generate shots 5-9 (8s) before 7:30 PM IST"
     },
     {
       "id": "adobe-firefly",
       "connection": "manual",
       "status": "manual",
-      "evidence": "Owner browser; licence-safe own model; free count/Hindi unproved; token invalidation unconfirmed"
+      "evidence": "Owner browser; licence-safe own model; free count/Hindi unproved; token invalidation unconfirmed",
+      "next_step": "Logout/login to invalidate pasted token, then Hindi Meera test + free count check"
     },
     {
       "id": "kling",
       "connection": "manual",
       "status": "manual",
-      "evidence": "test-only, watermark/no commercial"
+      "evidence": "test-only, watermark/no commercial",
+      "next_step": "Test-only; no action needed"
     },
     {
       "id": "dreamina",
       "connection": "none",
       "status": "blocked",
-      "evidence": "unavailable India, disabled"
+      "evidence": "unavailable India, disabled",
+      "next_step": "Unavailable in India; disabled in router"
     },
     {
       "id": "oracle-cloud",
       "connection": "none",
       "status": "blocked",
-      "evidence": "signup failed, replaced HF+Actions+Workers"
+      "evidence": "signup failed, replaced HF+Actions+Workers",
+      "next_step": "Signup failed; replaced by HF Spaces + GitHub Actions + Cloudflare Workers"
     },
     {
       "id": "youtube",
@@ -264,25 +278,29 @@
       "id": "snapchat",
       "connection": "none",
       "status": "blocked",
-      "evidence": "not created (intentionally skipped)"
+      "evidence": "not created (intentionally skipped)",
+      "next_step": "Deferred: create brand account only when JARVIS publishing is live"
     },
     {
       "id": "bilibili",
       "connection": "none",
       "status": "blocked",
-      "evidence": "not created (intentionally skipped)"
+      "evidence": "not created (intentionally skipped)",
+      "next_step": "Deferred: create brand account only when JARVIS publishing is live"
     },
     {
       "id": "muse-media-video",
       "connection": "agent",
       "status": "blocked",
-      "evidence": "weekly limit exhausted proved 2026-12-27, no reset date; do not retry"
+      "evidence": "weekly limit exhausted proved 2026-12-27, no reset date; do not retry",
+      "next_step": "Weekly limit exhausted 2026-12-27, no reset date; one probe only on reset signal"
     },
     {
       "id": "muse-media-image",
       "connection": "agent",
       "status": "connected",
-      "evidence": "sheets generated/QC'd 2026-12-27"
+      "evidence": "sheets generated/QC'd 2026-12-27",
+      "next_step": "\u2014"
     },
     {
       "id": "woopsocial",
@@ -341,7 +359,7 @@
     }
   ],
   "manual_intake": {
-    "prompt_pack": "~/workspace/proactivity/JARVIS-Flow-Bank-7Day-2026-12-27.md",
+    "prompt_pack": "~/workspace/proactivity/JARVIS-Flow-Day2-Prompts-v3-8sec-2026-12-30.md (Day-3 shots 10-14: JARVIS-Flow-Day3-Prompts-v3-8sec-2026-12-31.md)",
     "intake": "Owner sends clip in chat -> Muse QC scorecard (bank>=75, hero>=90) -> bank in episode1_shot_bank.json -> ffmpeg assembly",
     "providers": [
       "google-flow",

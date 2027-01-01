@@ -28,7 +28,7 @@ import workers  # noqa: E402
 # connector-oauth | secure-card | manual-browser | local-config |
 # owner-approval | impossible-zero-cost
 CONNECTION_PLAN = {
-    "jarvis-animation": ("manual-browser", "Owner generates Flow shots 5-8 from prompt pack, sends clips in chat; Muse QC/banks", 15),
+    "jarvis-animation": ("manual-browser", "Owner generates Flow shots 5-9 (8s pack v3; shots 5-8 only if Settings shows 12 credits/clip), sends clips in chat; Muse QC/banks", 15),
     "jarvis-voice": ("manual-browser", "Owner: Firefly Hindi Meera test; or approve Chatterbox/faster-whisper test", 10),
     "jarvis-score": ("local-config", "Approve open BGM candidate download/test (ACE-Step bench); ffmpeg synth until then", 5),
     "jarvis-publish": ("connector-oauth", "Connect Instagram brand + Facebook consent + WoopSocial YouTube (below), then private->approval->publish", 20),
@@ -40,7 +40,7 @@ CONNECTION_PLAN = {
     "hr-agent-admin": ("local-config", "Nothing to connect: 50-slot registry coded; activation stays Owner-gated per Director", 0),
     "security-governance": ("manual-browser", "Owner: claim STPH owner account + enable TOTP MFA", 15),
     "cloudflare": ("connector-oauth", "Tap Cloudflare connect link (only if Workers deploy wanted); R2 stays skipped", 3),
-    "google-flow": ("manual-browser", "Already manual-connected: generate shots 5-8, confirm 10 vs 12 credits/clip", 15),
+    "google-flow": ("manual-browser", "Already manual-connected: generate shots 5-9 (8s), confirm 10 vs 12 credits/clip in Settings first", 15),
     "adobe-firefly": ("manual-browser", "Logout/login to invalidate pasted token, then Hindi Meera test + free count check", 10),
     "kling": ("manual-browser", "Test-only; no action needed", 0),
     "dreamina": ("impossible-zero-cost", "Unavailable in India; disabled in router", 0),
@@ -111,8 +111,9 @@ def health_checks():
     if checks["ffmpeg"]:
         out = subprocess.run(["ffmpeg", "-version"], capture_output=True, text=True)
         checks["ffmpeg_version"] = out.stdout.splitlines()[0] if out.stdout else ""
-    for name in ("workers.json", "org_chart.json", "multi_providers.json",
-                 "episode1_shot_bank.json", "directors.json"):
+    for name in sorted(os.listdir(os.path.join(HERE, "config"))):
+        if not name.endswith(".json"):
+            continue
         try:
             with open(os.path.join(HERE, "config", name)) as f:
                 json.load(f)

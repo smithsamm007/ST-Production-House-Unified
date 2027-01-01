@@ -112,9 +112,10 @@ class T(unittest.TestCase):
 
     def test_manifest_round_trip(self):
         path = os.path.join(self.tmp, "shots.json")
-        json.dump({"audio": None, "shots": [
-            {"image": self.img, "duration": 3.0, "subtitle": "Hi",
-             "camera": {"zoom_start": 1.1, "zoom_end": 1.3}}]}, open(path, "w"))
+        with open(path, "w") as fh:
+            json.dump({"audio": None, "shots": [
+                {"image": self.img, "duration": 3.0, "subtitle": "Hi",
+                 "camera": {"zoom_start": 1.1, "zoom_end": 1.3}}]}, fh)
         shots, audio = ro.shots_from_manifest(path)
         self.assertEqual(len(shots), 1)
         self.assertEqual(shots[0].camera.zoom_end, 1.3)

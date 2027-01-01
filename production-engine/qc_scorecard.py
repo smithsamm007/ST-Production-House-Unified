@@ -129,7 +129,7 @@ def panel_hashes(paths):
     out = {}
     for p in paths:
         if os.path.exists(p):
-            out[p] = hashlib.sha256(open(p, "rb").read()).hexdigest()[:16]
+            with open(p, "rb") as fh: out[p] = hashlib.sha256(fh.read()).hexdigest()[:16]
     return out
 
 def score_panel_reuse(hashes):
@@ -245,10 +245,13 @@ def main(argv=None):
     ap.add_argument("--video"); ap.add_argument("--subs"); ap.add_argument("--script")
     ap.add_argument("--panels", nargs="*", default=[]); ap.add_argument("--out")
     a = ap.parse_args(argv)
-    read = lambda p: open(p, encoding="utf-8", errors="ignore").read() if p else None
+    def read(p):
+        if not p: return None
+        with open(p, encoding="utf-8", errors="ignore") as fh: return fh.read()
     rep = build_report(a.video, read(a.subs), read(a.script), a.panels)
     txt = json.dumps(rep, indent=1)
-    if a.out: open(a.out, "w").write(txt)
+    if a.out:
+        with open(a.out, "w") as fh: fh.write(txt)
     print(txt)
     return 0 if rep["gate"] != "FAIL" else 1
 
