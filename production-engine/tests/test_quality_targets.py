@@ -2,7 +2,7 @@ import json, os, unittest
 CFG = os.path.join(os.path.dirname(__file__), "..", "config", "quality_targets.json")
 class TestQualityTargets(unittest.TestCase):
     def setUp(self):
-        self.q = json.load(open(CFG))
+        with open(CFG) as fh: self.q = json.load(fh)
     def test_owner_baseline_and_gaps(self):
         self.assertEqual(self.q["owner_baseline_percent"], 60)
         self.assertEqual(self.q["target_percent"], 90)

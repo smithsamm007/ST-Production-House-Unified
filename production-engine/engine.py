@@ -2,7 +2,7 @@
 """STPH production engine prototype: 50-director registry, job queue (SQLite),
 round-robin scheduler (JARVIS locked: 3 eps/week, Mon/Wed/Fri), pipeline runner (panels manifest -> voice -> ffmpeg assembly -> QC).
 Local only. No publishing, no network."""
-import json, os, re, sqlite3, subprocess, sys, hashlib, datetime
+import pathlib, json, os, re, sqlite3, subprocess, sys, hashlib, datetime
 ROOT=os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0,ROOT)
 import style_config as STYLE  # Indian Shinkai Horror (JARVIS visuals, owner 2026-12-21)
@@ -185,12 +185,13 @@ def run_job(episode_id):
           (json.dumps({"pass":False,"publishable":False,"error":str(e)[:500]}),
            datetime.datetime.now(datetime.timezone.utc).isoformat(),episode_id));c.commit();c.close();raise
 def _run_job_inner(c,row,episode_id):
-    script=json.load(open(row["script_path"]));lines=script["lines"]
+    with open(row["script_path"]) as f: script=json.load(f)
+    lines=script["lines"]
     if not lines: raise ValueError("script has no lines")
     outdir=os.path.join(ROOT,"out",episode_id);os.makedirs(outdir,exist_ok=True)
     # panels manifest
     manifest={"episode_id":episode_id,"panels":[{"line":i,"panel":l["panel"],"speaker":l["speaker"],"text":l["text"]} for i,l in enumerate(lines)]}
-    json.dump(manifest,open(os.path.join(outdir,"panels-manifest.json"),"w"),indent=1)
+    with open(os.path.join(outdir,"panels-manifest.json"),"w") as f: json.dump(manifest,f,indent=1)
     # assembly: each panel image + voice line, 1280x720, zoompan motion
     segs=[]
     for i,l in enumerate(lines):
@@ -199,7 +200,8 @@ def _run_job_inner(c,row,episode_id):
         subprocess.run(["ffmpeg","-y","-v","error","-loop","1","-i",l["panel"],"-i",l["voice"],
           "-filter_complex",f"[0:v]scale=1408:792,zoompan=z='min(zoom+0.0008,1.12)':d={int(dur*24)}:s=1280x720:fps=24,format=yuv420p[v]",
           "-map","[v]","-map","1:a","-t",str(dur),"-c:v","libx264","-preset","veryfast","-c:a","aac","-shortest",seg],check=True)
-    concat=os.path.join(outdir,"concat.txt");open(concat,"w").write("".join(f"file '{s}'\n" for s in segs))
+    concat=os.path.join(outdir,"concat.txt")
+    with open(concat,"w") as f: f.write("".join(f"file '{s}'\n" for s in segs))
     master=os.path.join(outdir,"master.mp4")
     subprocess.run(["ffmpeg","-y","-v","error","-f","concat","-safe","0","-i",concat,"-c","copy",master],check=True)
     # QC
@@ -222,11 +224,11 @@ def _run_job_inner(c,row,episode_id):
     if dur<15*60: quality_fails.append("below_locked_15min_episode_floor_or_mini_sample")
     qc={"duration_s":round(dur,2),"width":v["width"],"height":v["height"],"audio_streams":len(a),
         "mean_volume":mean[0].split(":")[-1].strip() if mean else None,"mean_volume_db":mean_db,
-        "sha256":hashlib.sha256(open(master,"rb").read()).hexdigest(),
+        "sha256":hashlib.sha256(pathlib.Path(master).read_bytes()).hexdigest(),
         "pass":technical,"technical_pass":technical,"publishable":False,
         "quality_fails":quality_fails,
         "note":"awaiting_approval = owner quality gate, NOT publish-ready"}
-    json.dump(qc,open(os.path.join(outdir,"qc.json"),"w"),indent=1)
+    with open(os.path.join(outdir,"qc.json"),"w") as f: json.dump(qc,f,indent=1)
     state="awaiting_approval" if qc["pass"] else "failed"
     c.execute("UPDATE jobs SET state=?,output_path=?,qc=?,updated=? WHERE episode_id=?",
       (state,master,json.dumps(qc),datetime.datetime.now(datetime.timezone.utc).isoformat(),episode_id));c.commit();c.close()
@@ -242,7 +244,8 @@ if __name__=="__main__":
     cmd=sys.argv[1] if len(sys.argv)>1 else "status"
     if cmd=="registry":
         p=os.path.join(ROOT,"config","directors.json");os.makedirs(os.path.dirname(p),exist_ok=True)
-        json.dump(registry(),open(p,"w"),indent=1);print(p)
+        with open(p,"w") as f: json.dump(registry(),f,indent=1)
+        print(p)
     elif cmd=="enqueue":enqueue(sys.argv[2],int(sys.argv[3]),sys.argv[4],sys.argv[5]);print("queued",sys.argv[2])
     elif cmd=="run":print(json.dumps(run_job(sys.argv[2]),indent=1))
     elif cmd=="status":print(json.dumps(status(),indent=1))

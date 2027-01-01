@@ -47,7 +47,7 @@ def health_audit():
  audit["repo_changed_files"]=len([l for l in sh(["git","status","--porcelain"],REPO).splitlines() if l])
  audit["engine_modules"]={m:(ENGINE/m).exists() for m in ["engine.py","chat.py","commerce.py","ecc.py","hermes.py","providers.py","director_runtime.py","qc_scorecard.py","render_optimizer.py"]}
  try:
-  d=json.load(open(ENGINE/"config/directors.json"))["directors"]
+  d=json.loads((ENGINE/"config/directors.json").read_text())["directors"]
   audit["directors"]=len(d)
   audit["distinct_styles"]=len({x["visual_style"]["art_style"] for x in d})
   audit["active"]=[x["internal_name"] for x in d if x.get("status")=="active"]

@@ -4,7 +4,7 @@ import providers, hermes
 
 class TestConnectedAccounts(unittest.TestCase):
     def test_registry_no_secrets(self):
-        raw = open(providers.ACCOUNTS_CONFIG).read()
+        with open(providers.ACCOUNTS_CONFIG) as fh: raw = fh.read()
         for bad in ("access_"+"token", "pass"+"word=", "postgres"+":/", "ey"+"J"):
             self.assertNotIn(bad, raw)
         reg = providers.load_accounts()

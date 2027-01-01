@@ -10,6 +10,19 @@
   "test_candidates_never_sole_dependency": true,
   "zero_cost_only": true
  },
+ "licence_verification_2026_12_27": {
+  "adobe_firefly": "ONLY clearly licence-safe free publishable route: Adobe own Video Model free daily generations (count unpublished), no watermark, commercial-safe; partner models excluded; Hindi lip-sync unproved; test free daily count on Owner account. adobe.com Firefly plans FAQ",
+  "chatterbox": "MIT, Hindi pack exists, RETIRED Aug 2026 unmaintained, PerTh watermark - gated test only",
+  "colab_kaggle": "Colab free interactive only, web-UI generation termination-prone - not production; Kaggle non-commercial terms - 0 compliant monetised clips",
+  "google_flow": "50cr/day no rollover; Veo 3.1 Lite official 10cr 4/6/8s 720p (Owner observed 12cr 2026-12-21 - verify in account); visible watermark automatic India below Ultra (Gemini page; Flow-specific page not retrieved); SynthID always; commercial/monetised NOT explicitly granted - proof/private. support.google.com/flow/answer/16526234",
+  "hf_zerogpu": "5 GPU-min/day free, 48GB large 1x / 96GB xlarge 2x, own Space after 30d (~20-21 Jan 2027); pi-H3 Space candidate someone-in-the-world/pi-H3 untested, quota burn needs Owner approval",
+  "kling_free": "Basic: watermark, no commercial licence - proof only",
+  "minimax_h3": "Community licence excludes US/EU/UK/KR display/distribution; India inside; global publish needs geo-restrict or written clarification; display MiniMax H3 + AI disclosure",
+  "muse_video": "weekly limit exhausted proved 2026-12-27 in-chat, no reset date; retry only on reset signal, one probe, no batch",
+  "pika_luma": "no usable free route verified",
+  "runway_free": "125cr one-time, watermarked, commercial permissive - proof only",
+  "whisperx": "BSD-2 code; Hindi alignment checkpoint licence unclear - BLOCKED monetised routing"
+ },
  "policy": "4-5 hosted free-tier + 3 open-source per stage; commercial_ok=false providers are licence-gated out of monetized episodes (usable only for private tests); no signups/spending/weight downloads without owner approval; free tiers change - re-verify monthly; status=test_candidate providers are never selected by default (allow_test_candidates=True explicit test only) until proof gates pass",
  "stages": {
   "animation": [
@@ -23,7 +36,7 @@
     "name": "Muse media video",
     "priority": 2,
     "quality": 9,
-    "quota": "weekly quota exhausted 20Dec, ~27Dec freeing",
+    "quota": "weekly limit exhausted, proved 2026-12-27, no reset date",
     "requires_signup": true,
     "vram_gb_min": 0
    },
@@ -39,7 +52,7 @@
     "notes": "HERO provider: owner-confirmed lip sync proof PASS 2026-12-21 Meera Ward7. Licence gate: watermark India free + commercial unclear - proof/private until terms verified",
     "priority": 1,
     "quality": 9,
-    "quota": "50 credits/day, 12/clip observed 2026-12-21, 38 left that day, ~4 clips/day",
+    "quota": "50 credits/day; 12/clip observed 2026-12-21, Google published 10/clip Veo 3.1 Lite 8s (checked 2026-12-30) - verify in Settings; quota_cost_per_use kept at conservative 12 until Owner confirms",
     "quota_cost_per_use": 12,
     "requires_signup": true,
     "vram_gb_min": 0
@@ -1195,6 +1208,6 @@
    }
   ]
  },
- "updated": "2026-12-22",
+ "updated": "2026-12-27",
  "version": 2
 }

@@ -25,9 +25,9 @@ class TestEpisode1Bank(unittest.TestCase):
         s = bank.summary()
         self.assertEqual(s["banked"], 4)
         self.assertEqual(s["banked_hero"], 3)
-        self.assertEqual(s["planned_next"], 4)
-        self.assertEqual(s["planned_hero"], 2)
-        self.assertEqual(s["remaining_hero_after_planned"], 35)
+        self.assertEqual(s["planned_next"], 10)
+        self.assertEqual(s["planned_hero"], 8)
+        self.assertEqual(s["remaining_hero_after_planned"], 29)
         self.assertEqual(s["weekly_need_3eps"], 120)
         self.assertEqual(s["flow_weekly_max"], 28)
 
